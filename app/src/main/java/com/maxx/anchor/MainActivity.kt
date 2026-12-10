@@ -123,7 +123,20 @@ class MainActivity : Activity() {
             label.gravity = Gravity.CENTER
             label.setPadding(0, ui.dp(3f), 0, 0)
             item.addView(label)
-            item.setOnClickListener { open(i) }
+            // 底下那道短横：切页时点亮当前项
+            val mark = View(this)
+            mark.setBackgroundColor(if (active) pal.accent else Color.TRANSPARENT)
+            val mlp = LinearLayout.LayoutParams(ui.dp(16f), ui.dp(2f))
+            mlp.topMargin = ui.dp(4f)
+            item.addView(mark, mlp)
+            item.setOnClickListener {
+                it.animate().scaleX(0.92f).scaleY(0.92f).setDuration(70)
+                    .withEndAction {
+                        it.animate().scaleX(1f).scaleY(1f).setDuration(160)
+                            .setInterpolator(android.view.animation.OvershootInterpolator(2f)).start()
+                    }.start()
+                open(i)
+            }
             bar.addView(item, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
         }
         return bar
@@ -195,6 +208,12 @@ class MainActivity : Activity() {
                 setTextColor(if (active) pal.accent else pal.dim)
                 typeface = Typeface.create(Typeface.SANS_SERIF,
                     if (active) Typeface.BOLD else Typeface.NORMAL)
+            }
+            (item.getChildAt(2) as View).setBackgroundColor(if (active) pal.accent else Color.TRANSPARENT)
+            if (active) {
+                item.getChildAt(2).scaleX = 0.4f
+                item.getChildAt(2).animate().scaleX(1f).setDuration(220)
+                    .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
             }
         }
     }

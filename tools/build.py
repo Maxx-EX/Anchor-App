@@ -89,7 +89,7 @@ def pack_payload(pid, lang, title, note, ver, words):
 def main():
     os.makedirs(PACK_JSON, exist_ok=True)
     manifest = {
-        "app": {"versionCode": 7, "versionName": "1.6.0", "updated": UPDATED},
+        "app": {"versionCode": 8, "versionName": "1.7.0", "updated": UPDATED},
         "schema": SCHEMA,
         "packs": [],
     }

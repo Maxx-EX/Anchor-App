@@ -30,6 +30,23 @@ class RingView(ctx: Context, val pal: Pal, val ui: Ui) : View(ctx) {
     }
     private val sub = Paint(Paint.ANTI_ALIAS_FLAG)
 
+    private var anim: android.animation.ValueAnimator? = null
+
+    /** 进页面时从 0 涨到目标值，比直接画一根完成的环有生气 */
+    fun animateTo(target: Float, ms: Long = 850) {
+        anim?.cancel()
+        val from = progress
+        anim = android.animation.ValueAnimator.ofFloat(from, target.coerceIn(0f, 1f)).apply {
+            duration = ms
+            interpolator = android.view.animation.DecelerateInterpolator()
+            addUpdateListener {
+                progress = it.animatedValue as Float
+                invalidate()
+            }
+            start()
+        }
+    }
+
     override fun onDraw(canvas: Canvas) {
         val w = width.toFloat()
         val h = height.toFloat()
@@ -106,7 +123,8 @@ object ScreenHome {
         val goal = Pref.dayGoal.coerceAtLeast(1)
         val ringCard = ui.panel(24f)
         val ring = RingView(a, pal, ui)
-        ring.progress = done.toFloat() / goal
+        ring.progress = 0f
+        ring.animateTo(done.toFloat() / goal)
         ring.big = "$done"
         ring.caption = "/ $goal TODAY"
         ringCard.addView(ring, LinearLayout.LayoutParams(

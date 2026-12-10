@@ -93,7 +93,7 @@ object PackCatalog {
 
     /** 清单里写的 App 版本，词包页会显示，方便判断要不要更新本体 */
     @Volatile
-    var appVersion: String = "1.6.0"
+    var appVersion: String = "1.7.0"
         private set
 
     @Volatile

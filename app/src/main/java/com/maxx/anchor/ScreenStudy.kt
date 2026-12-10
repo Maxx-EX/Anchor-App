@@ -28,10 +28,14 @@ object Study {
     var right = 0
     var wrong = 0
     var building = false
+    var roundStart = 0L
+    val wrongIds = ArrayList<Int>()
 
     fun reset() {
         queue = IntArray(0); pos = 0; idx = -1; answered = false
         hintUsed = false; right = 0; wrong = 0; building = false
+        wrongIds.clear()
+        roundStart = 0L
     }
 }
 
@@ -108,6 +112,8 @@ object ScreenStudy {
                     Study.pos = 0
                     Study.right = 0
                     Study.wrong = 0
+                    Study.wrongIds.clear()
+                    Study.roundStart = System.currentTimeMillis()
                     if (Study.queue.isEmpty()) summary() else render()
                 }
             }.start()
@@ -142,6 +148,12 @@ object ScreenStudy {
                 2 -> typeIn(i, hint = false)
                 else -> cloze(i)
             }
+
+            // 换题的时候整块往上浮一点，眼睛能跟得上
+            body.alpha = 0f
+            body.translationY = a.ui.dp(10f).toFloat()
+            body.animate().alpha(1f).translationY(0f).setDuration(190)
+                .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
         }
 
         private fun channelName(c: Int) = when (c) {
@@ -195,7 +207,7 @@ object ScreenStudy {
             val answer = if (reverse) Repo.word[i] else gloss
             val opts = pickOptions(i, answer) { idx -> if (reverse) Repo.word[idx] else Repo.glossOf(idx).trim() }
 
-            for (o in opts) {
+            opts.forEachIndexed { k, o ->
                 val t = ui.tv(o, 14.5f, pal.text)
                 t.gravity = Gravity.CENTER_VERTICAL
                 t.maxLines = 2
@@ -217,6 +229,10 @@ object ScreenStudy {
                 body.addView(t, LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
                 body.addView(ui.space(9f))
+                t.alpha = 0f
+                t.translationX = ui.dp(-10f).toFloat()
+                t.animate().alpha(1f).translationX(0f).setStartDelay(60L + k * 45L)
+                    .setDuration(200).start()
             }
         }
 
@@ -350,6 +366,7 @@ object ScreenStudy {
             } catch (_: Throwable) {
             }
             val ok = score >= 0.6f
+            if (!ok && !Study.wrongIds.contains(i)) Study.wrongIds.add(i)
             Repo.logAnswer(i, Study.channel, ok)
             if (ok) Study.right++ else Study.wrong++
             if (NativeCore.seen(i) <= 1) Repo.dayNew++ else Repo.dayReview++
@@ -409,20 +426,61 @@ object ScreenStudy {
         private fun summary() {
             body.removeAllViews()
             val total = Study.right + Study.wrong
+            val rate = if (total == 0) 0 else Study.right * 100 / total
+            val mins = if (Study.roundStart == 0L) 0
+            else ((System.currentTimeMillis() - Study.roundStart) / 60000L).toInt()
+
             val c = ui.panel(22f)
             c.addView(ui.label("ROUND DONE", pal.accent))
             c.addView(ui.space(10f))
-            c.addView(ui.tv(Kao.pick(Kao.done), 14f, pal.accent))
-            c.addView(ui.space(10f))
-            c.addView(ui.tv("$total 题，对 ${Study.right} 题", 20f, pal.text, bold = true))
+            c.addView(ui.tv(Kao.pick(if (rate >= 80) Kao.done else Kao.hello), 14f, pal.accent))
+            c.addView(ui.space(8f))
+            c.addView(ui.tv("$total 题 · 对 $rate%", 26f, pal.text, bold = true))
             c.addView(ui.space(6f))
-            c.addView(ui.tv("错的词已经改了下次到期时间，晚点会自己冒出来。", 12.5f, pal.dim))
+            c.addView(ui.tv(
+                "对 ${Study.right} · 错 ${Study.wrong} · 用时 ${if (mins < 1) "不到 1" else "$mins"} 分钟",
+                12.5f, pal.dim
+            ))
+            c.addView(ui.space(12f))
+            c.addView(ui.bar(rate / 100f, pal.accent), LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(5f)))
             body.addView(c)
             body.addView(ui.space(12f))
-            body.addView(ui.primary("再来一轮") {
+
+            if (Study.wrongIds.isNotEmpty()) {
+                body.addView(ui.section("这轮错的 ${Study.wrongIds.size} 个"))
+                for (i in Study.wrongIds.take(10)) {
+                    val row = ui.card(15f)
+                    val top = LinearLayout(a)
+                    top.orientation = LinearLayout.HORIZONTAL
+                    top.gravity = Gravity.CENTER_VERTICAL
+                    top.addView(ui.tv(Repo.word[i], 15.5f, pal.text, bold = true),
+                        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                    top.addView(ui.pill(Repo.lv[i], pal.warn))
+                    row.addView(top)
+                    row.addView(ui.space(3f))
+                    row.addView(ui.tv(Repo.glossOf(i), 12f, pal.dim))
+                    row.setOnClickListener {
+                        Repo.onlyIds = intArrayOf(i)
+                        a.open(2)
+                    }
+                    body.addView(row)
+                    body.addView(ui.space(7f))
+                }
+                body.addView(ui.space(4f))
+                body.addView(ui.primary("只练这 ${Study.wrongIds.size} 个") {
+                    Repo.onlyIds = Study.wrongIds.toIntArray()
+                    Study.reset()
+                    build()
+                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(46f)))
+                body.addView(ui.space(8f))
+            }
+
+            body.addView(ui.ghost("再来一轮（重新排队）") {
+                Repo.onlyIds = null
                 Study.reset()
                 build()
-            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(50f)))
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(42f)))
             body.addView(ui.space(8f))
             body.addView(ui.ghost("回到今日") { a.open(0) },
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(38f)))
