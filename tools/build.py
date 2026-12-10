@@ -89,7 +89,13 @@ def pack_payload(pid, lang, title, note, ver, words):
 def main():
     os.makedirs(PACK_JSON, exist_ok=True)
     manifest = {
-        "app": {"versionCode": 8, "versionName": "1.7.0", "updated": UPDATED},
+        "app": {
+            "versionCode": 9,
+            "versionName": "1.8.0",
+            "updated": UPDATED,
+            "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.8.0/Anchor-v1.8.0.apk",
+            "notes": "应用内更新：检查版本、下载、直接装",
+        },
         "schema": SCHEMA,
         "packs": [],
     }

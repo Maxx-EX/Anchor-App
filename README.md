@@ -135,3 +135,22 @@ JAVA_HOME=/path/to/jdk17 ANDROID_HOME=/path/to/android-sdk ./gradlew assembleRel
 C 内核在 Linux 上用假 JNI 跑过：五万词解析（447 ms，含形近词分族与指纹表）、indexBlob 输出 2261592 B 且逐条自洽、底库拼词包、阶段过滤、ANC3 导出导入往返全命中、ANC2 老存档用映射表迁移后条目与 S 值一致。解密 11 MB 约 50 ms，CRC 全过；ja、zh 两门语言的容器也都单独解过。
 
 界面没在真机或模拟器上跑过（构建机没有 KVM）。逻辑和布局是照着代码写的，视觉只能装上去看。
+## 应用内更新（v1.8.0 起）
+
+App 启动会静默读一次 `packs/manifest.json` 的 `app` 段：
+
+```json
+"app": {
+  "versionCode": 9,
+  "versionName": "1.8.0",
+  "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.8.0/Anchor-v1.8.0.apk",
+  "notes": "一句话说明这版改了什么"
+}
+```
+
+- `versionCode` 大于本机的就判定为有新版，`apk` 缺省时按 `releases/download/v{versionName}/Anchor-v{versionName}.apk` 拼。
+- 下载走 `cacheDir/update/`，下完直接调系统安装器；APK 由自己的 `ApkProvider`（`content://com.maxx.anchor.apk/…`）喂给安装器，因为整个工程没有 androidx，用不了 FileProvider。
+- 首次安装要给「允许安装未知应用」，App 会自己跳设置页。
+- 升级是覆盖安装：签名一致，SharedPreferences 与 `files/anchor-*.anc` 都保留，装完接着学。
+
+发新版的顺序：改 `app/build.gradle` 的 versionCode/versionName → 改 `tools/build.py` 里 `manifest["app"]` → `python3 tools/build.py` → `gradle assembleRelease` → 打 tag 传资产 → 最后 push manifest（先传 APK 再改清单，否则老用户会拿到 404）。

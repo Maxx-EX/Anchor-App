@@ -1,8 +1,10 @@
 {
   "app": {
-    "versionCode": 8,
-    "versionName": "1.7.0",
-    "updated": "2026-12-10"
+    "versionCode": 9,
+    "versionName": "1.8.0",
+    "updated": "2026-12-10",
+    "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.8.0/Anchor-v1.8.0.apk",
+    "notes": "应用内更新：检查版本、下载、直接装"
   },
   "schema": 1,
   "packs": [

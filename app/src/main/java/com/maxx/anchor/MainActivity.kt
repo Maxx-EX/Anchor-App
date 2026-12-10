@@ -64,11 +64,27 @@ class MainActivity : Activity() {
             runOnUiThread {
                 if (Repo.ready) {
                     open(0)
+                    autoCheck()
                 } else {
                     swap(errorView(RuntimeException("词库没装进来，词条数 0")))
                 }
             }
         }.start()
+    }
+
+    private var autoChecked = false
+
+    /** 开机静默查一次；有新版只在下面提示一句，不打断 */
+    fun autoCheck() {
+        if (autoChecked) return
+        autoChecked = true
+        if (Updater.state != Updater.IDLE) return
+        Updater.check(this) {
+            runOnUiThread {
+                if (Updater.state == Updater.AVAILABLE)
+                    toast("有新版 ${Updater.latestName}，去「我的」里更新")
+            }
+        }
     }
 
     fun applyChrome() {
