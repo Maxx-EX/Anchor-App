@@ -31,7 +31,7 @@ PACKS_META = [
     ("root", "root.tsv", "root.anp", "en", "词根词缀", "166 条 · 前缀后缀拆开认词", 3),
     ("confus", "confus.tsv", "confus.anp", "en", "易混词", "150 条 · 差一两个字母的坑", 3),
     ("adv", "adv.tsv", "adv.anp", "en", "长难词", "300 条 · 论文与雅思阅读的高阶词", 3),
-    ("otk", "ja-otaku.tsv", "ja-otaku.anp", "ja", "二次元口语", "59 条 · 雑魚、ご主人様、草、エモい", 3),
+    ("otk", "ja-otaku.tsv", "ja-otaku.anp", "ja", "二次元口语", "305 条 · 敬称、弹幕、手游、中二、口癖", 4),
     ("h3", "zh-hsk3.tsv", "zh-hsk3.anp", "zh", "HSK3", "39 条 · 给外国朋友的中文扩展", 3),
 ]
 
@@ -89,7 +89,7 @@ def pack_payload(pid, lang, title, note, ver, words):
 def main():
     os.makedirs(PACK_JSON, exist_ok=True)
     manifest = {
-        "app": {"versionCode": 6, "versionName": "1.5.0", "updated": UPDATED},
+        "app": {"versionCode": 7, "versionName": "1.6.0", "updated": UPDATED},
         "schema": SCHEMA,
         "packs": [],
     }

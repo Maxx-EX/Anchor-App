@@ -170,12 +170,20 @@ class MainActivity : Activity() {
     }
 
     fun swap(v: View) {
+        val old = if (content.childCount > 0) content.getChildAt(0) else null
         content.removeAllViews()
         v.alpha = 0f
-        v.translationY = ui.dp(8f).toFloat()
+        v.translationY = ui.dp(14f).toFloat()
+        v.scaleX = 0.992f
+        v.scaleY = 0.992f
         content.addView(v, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        v.animate().alpha(1f).translationY(0f).setDuration(160).start()
+        v.animate()
+            .alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
+            .setDuration(210)
+            .setInterpolator(android.view.animation.DecelerateInterpolator())
+            .start()
+        old?.animate()?.alpha(0f)?.setDuration(90)?.start()
     }
 
     private fun refreshNav() {
@@ -231,9 +239,10 @@ class MainActivity : Activity() {
     fun stageStrip(onChange: () -> Unit): HorizontalScrollView {
         val hs = HorizontalScrollView(this)
         hs.isHorizontalScrollBarEnabled = false
+        hs.clipToPadding = false
         val row = LinearLayout(this)
         row.orientation = LinearLayout.HORIZONTAL
-        row.setPadding(0, ui.dp(2f), ui.dp(2f), ui.dp(2f))
+        row.setPadding(0, ui.dp(2f), ui.dp(18f), ui.dp(2f))
         for (st in Repo.stages()) {
             val active = st.id == Repo.stageId
             val n = Repo.stageCount(st.id)

@@ -101,6 +101,21 @@ class Ui(val ctx: Context, val pal: Pal) {
         return l
     }
 
+    /** 按下缩一点、松开弹回来，点哪儿都有回应 */
+    fun pressable(t: View) {
+        t.setOnTouchListener { v, e ->
+            when (e.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN ->
+                    v.animate().scaleX(0.975f).scaleY(0.975f).setDuration(70).start()
+                android.view.MotionEvent.ACTION_UP,
+                android.view.MotionEvent.ACTION_CANCEL ->
+                    v.animate().scaleX(1f).scaleY(1f).setDuration(130)
+                        .setInterpolator(android.view.animation.OvershootInterpolator(1.6f)).start()
+            }
+            false
+        }
+    }
+
     fun primary(text: String, onClick: () -> Unit): TextView {
         val t = tv(text, 15.5f, pal.onAccent, bold = true)
         t.gravity = Gravity.CENTER
@@ -108,6 +123,7 @@ class Ui(val ctx: Context, val pal: Pal) {
         t.background = RippleDrawable(ColorStateList.valueOf(pal.alpha(pal.onAccent, 0.18f)), d, null)
         t.isClickable = true
         t.setOnClickListener { onClick() }
+        pressable(t)
         return t
     }
 
@@ -118,6 +134,7 @@ class Ui(val ctx: Context, val pal: Pal) {
         t.background = RippleDrawable(ColorStateList.valueOf(pal.alpha(pal.accent, 0.16f)), d, null)
         t.isClickable = true
         t.setOnClickListener { onClick() }
+        pressable(t)
         return t
     }
 
@@ -130,6 +147,7 @@ class Ui(val ctx: Context, val pal: Pal) {
         t.background = RippleDrawable(ColorStateList.valueOf(pal.alpha(pal.accent, 0.2f)), d, null)
         t.isClickable = true
         t.setOnClickListener { onClick() }
+        pressable(t)
         return t
     }
 

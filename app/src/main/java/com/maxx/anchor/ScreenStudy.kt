@@ -2,6 +2,7 @@ package com.maxx.anchor
 
 import android.graphics.Typeface
 import android.text.InputType
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -174,45 +175,84 @@ object ScreenStudy {
         }
 
         private fun choice(i: Int) {
-            val w = Repo.word[i]
+            // 认、写两个方向轮着来：看词选义（认）／看义选词（写）。
+            // 释义太长的时候不反过来出，否则题目本身读不完。
+            val gloss = Repo.glossOf(i).trim()
+            val reverse = gloss.isNotEmpty() && gloss.length <= 30 && Math.random() < 0.32
+
             val sub = buildString {
-                if (Repo.phonOf(i).isNotEmpty()) append(Repo.phonOf(i))
-                if (Repo.posOf(i).isNotEmpty()) { if (isNotEmpty()) append("   "); append(Repo.posOf(i)) }
+                if (!reverse && Repo.phonOf(i).isNotEmpty()) append(Repo.phonOf(i))
+                if (Repo.posOf(i).isNotEmpty()) {
+                    if (isNotEmpty()) append("   ")
+                    append(Repo.posOf(i))
+                }
             }
-            body.addView(promptCard(w, sub, true))
+            body.addView(promptCard(if (reverse) gloss else Repo.word[i], sub, !reverse))
             body.addView(ui.space(14f))
-            body.addView(ui.tv("选一个正确的意思", 12f, pal.dim))
+            body.addView(ui.tv(if (reverse) "哪个词是这个意思" else "选一个正确的意思", 12f, pal.dim))
             body.addView(ui.space(8f))
 
-            val answer = Repo.glossOf(i)
-            val pool = ArrayList<String>()
-            pool.add(answer)
-            var guard = 0
-            while (pool.size < 4 && guard < 400) {
-                guard++
-                val r = (Math.random() * Repo.n).toInt()
-                if (r == i) continue
-                val m = Repo.glossOf(r)
-                if (m.isEmpty() || m == answer) continue
-                if (!pool.contains(m)) pool.add(m)
-            }
-            val opts = pool.shuffled()
+            val answer = if (reverse) Repo.word[i] else gloss
+            val opts = pickOptions(i, answer) { idx -> if (reverse) Repo.word[idx] else Repo.glossOf(idx).trim() }
 
             for (o in opts) {
-                val t = ui.tv(o, 14f, pal.text)
-                t.setPadding(ui.dp(14f), ui.dp(14f), ui.dp(14f), ui.dp(14f))
-                t.background = ui.round(14f, pal.surf, pal.line)
+                val t = ui.tv(o, 14.5f, pal.text)
+                t.gravity = Gravity.CENTER_VERTICAL
+                t.maxLines = 2
+                t.ellipsize = TextUtils.TruncateAt.END
+                t.setLineSpacing(ui.dp(2f).toFloat(), 1f)
+                t.setPadding(ui.dp(15f), ui.dp(14f), ui.dp(15f), ui.dp(14f))
+                t.minHeight = ui.dp(58f)
+                t.background = ui.round(15f, pal.surf, pal.line)
                 t.isClickable = true
                 t.setOnClickListener {
                     if (Study.answered) return@setOnClickListener
                     Study.answered = true
+                    t.animate().scaleX(0.985f).scaleY(0.985f).setDuration(70)
+                        .withEndAction { t.animate().scaleX(1f).scaleY(1f).setDuration(90).start() }
+                        .start()
                     val ok = o == answer
                     finish(i, if (ok) 1f else 0f, "正确答案：$answer")
                 }
                 body.addView(t, LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-                body.addView(ui.space(8f))
+                body.addView(ui.space(9f))
             }
+        }
+
+        /**
+         * 干扰项：先按长度接近挑（短词配短词，长释义配长释义），
+         * 太长的、重复的、跟答案一样的都剔掉；挑不满再放宽一轮。
+         * 之前直接随机全库取，才会出现“胃蛋白酶原”这种离谱选项。
+         */
+        private fun pickOptions(i: Int, answer: String, text: (Int) -> String): List<String> {
+            val out = ArrayList<String>(4)
+            out.add(answer)
+            val seen = HashSet<String>()
+            seen.add(answer)
+            val ansLen = answer.length
+
+            fun take(idx: Int, slack: Int, cap: Int): Boolean {
+                if (idx == i) return false
+                val m = text(idx)
+                if (m.isEmpty() || m.length > cap) return false
+                if (Math.abs(m.length - ansLen) > slack) return false
+                if (!seen.add(m)) return false
+                out.add(m)
+                return true
+            }
+
+            var guard = 0
+            while (out.size < 4 && guard < 400) {
+                guard++
+                take((Math.random() * Repo.n).toInt(), Math.max(6, ansLen / 2), 24)
+            }
+            guard = 0
+            while (out.size < 4 && guard < 400) {
+                guard++
+                take((Math.random() * Repo.n).toInt(), 9999, 36)
+            }
+            return out.shuffled()
         }
 
         private fun typeIn(i: Int, hint: Boolean) {
@@ -309,7 +349,9 @@ object ScreenStudy {
                     if (Study.hintUsed) 1 else 0, Repo.load, System.currentTimeMillis())
             } catch (_: Throwable) {
             }
-            if (score >= 0.6f) Study.right++ else Study.wrong++
+            val ok = score >= 0.6f
+            Repo.logAnswer(i, Study.channel, ok)
+            if (ok) Study.right++ else Study.wrong++
             if (NativeCore.seen(i) <= 1) Repo.dayNew++ else Repo.dayReview++
             Repo.bumpStreak()
             Repo.saveDay()

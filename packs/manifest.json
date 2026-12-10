@@ -1,7 +1,7 @@
 {
   "app": {
-    "versionCode": 6,
-    "versionName": "1.5.0",
+    "versionCode": 7,
+    "versionName": "1.6.0",
     "updated": "2026-12-10"
   },
   "schema": 1,
@@ -80,15 +80,15 @@
       "id": "otk",
       "lang": "ja",
       "name": "二次元口语",
-      "note": "59 条 · 雑魚、ご主人様、草、エモい",
+      "note": "305 条 · 敬称、弹幕、手游、中二、口癖",
       "file": "ja-otaku.anp",
-      "version": 3,
-      "size": 9620,
-      "crc": 2712305390,
-      "words": 59,
+      "version": 4,
+      "size": 56727,
+      "crc": 639359041,
+      "words": 305,
       "fmt": "json",
       "schema": 1,
-      "sha256": "8e7bde5edc951c41"
+      "sha256": "6f55b2a8277cbee1"
     },
     {
       "id": "h3",

@@ -66,7 +66,11 @@ object PackJson {
     /** 一列里不能有制表符和换行，否则会把行拆歪 */
     private fun cell(s: String): String {
         if (s.isEmpty()) return s
-        if (s.indexOf('\t') < 0 && s.indexOf('\n') < 0 && s.indexOf('\r') < 0) return s
-        return s.replace('\t', ' ').replace('\n', ' ').replace('\r', ' ')
+        // 除了真换行，还要挡 ECDICT 里那种字面量 "\n"（两个字符）
+        var v = s.replace("\\n", "；")
+        if (v.indexOf('\t') >= 0) v = v.replace('\t', ' ')
+        if (v.indexOf('\n') >= 0) v = v.replace('\n', '；')
+        if (v.indexOf('\r') >= 0) v = v.replace('\r', ' ')
+        return v
     }
 }

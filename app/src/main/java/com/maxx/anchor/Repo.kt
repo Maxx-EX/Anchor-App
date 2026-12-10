@@ -253,6 +253,7 @@ object Repo {
     }
 
     fun setStage(id: String) {
+        onlyIds = null
         stageId = id
         Pref.p(ctx).edit().putString("stage_$langId", id).apply()
         queue = IntArray(0)
@@ -267,9 +268,12 @@ object Repo {
 
     fun stageCount(id: String): Int = stageIdx[id]?.size ?: 0
 
+    /** 只练指定的一批词（每日回忆里的错词）；null = 回到正常阶段 */
+    var onlyIds: IntArray? = null
+
     /** 组队。规模上去以后这一步放到后台线程跑。 */
     fun buildQueue(newLimit: Int, reviewLimit: Int, ratio: Int) {
-        val f = stageFilter()
+        val f = onlyIds ?: stageFilter()
         NativeCore.setFilter(if (f.isEmpty()) null else f)
         val now = System.currentTimeMillis()
         val pack = NativeCore.buildQueue(newLimit, reviewLimit, ratio, now)
@@ -374,8 +378,12 @@ object Repo {
             dayReview = sp.getInt("dayReview_$langId", 0)
             dayRight = sp.getInt("dayRight_$langId", 0)
             dayWrong = sp.getInt("dayWrong_$langId", 0)
+            todayLog.clear()
+            todayLog.addAll(decodeLog(sp.getString("log_$langId", "") ?: ""))
         } else {
             dayNew = 0; dayReview = 0; dayRight = 0; dayWrong = 0
+            todayLog.clear()
+            sp.edit().remove("log_$langId").apply()
         }
         streak = sp.getInt("streak_$langId", 0)
         lastDay = sp.getString("lastDay_$langId", "") ?: ""
@@ -389,6 +397,43 @@ object Repo {
             .putInt("dayRight_$langId", dayRight).putInt("dayWrong_$langId", dayWrong)
             .putInt("streak_$langId", streak).putString("lastDay_$langId", lastDay)
             .apply()
+    }
+
+    /** 今日流水：谁、哪个通道、对不对、什么时候。给「每日回忆」页用。 */
+    class Answer(val idx: Int, val ch: Int, val ok: Boolean, val ts: Long)
+
+    val todayLog = ArrayList<Answer>()
+
+    fun logAnswer(idx: Int, ch: Int, ok: Boolean) {
+        if (todayLog.size >= 4 && todayLog.last().idx == idx && todayLog.last().ok == ok) return
+        todayLog.add(Answer(idx, ch, ok, System.currentTimeMillis()))
+        if (todayLog.size > 600) todayLog.removeAt(0)
+        Pref.p(ctx).edit().putString("log_$langId", encodeLog()).apply()
+    }
+
+    private fun encodeLog(): String =
+        todayLog.joinToString("|") { "${it.idx},${it.ch},${if (it.ok) 1 else 0},${it.ts}" }
+
+    private fun decodeLog(raw: String): ArrayList<Answer> {
+        val out = ArrayList<Answer>()
+        for (part in raw.split("|")) {
+            val f = part.split(",")
+            if (f.size != 4) continue
+            val idx = f[0].toIntOrNull() ?: continue
+            val ch = f[1].toIntOrNull() ?: 0
+            val ts = f[3].toLongOrNull() ?: 0L
+            if (idx in 0 until n) out.add(Answer(idx, ch, f[2] == "1", ts))
+        }
+        return out
+    }
+
+    /** 今天错过的词（去重，按最后一次错的时间倒序） */
+    fun missedToday(): List<Int> {
+        val seen = LinkedHashMap<Int, Boolean>()
+        for (a in todayLog) {
+            if (!a.ok) seen[a.idx] = true else if (seen[a.idx] == true) seen.remove(a.idx)
+        }
+        return seen.keys.toList().reversed()
     }
 
     fun bumpStreak() {

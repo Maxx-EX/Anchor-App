@@ -87,6 +87,19 @@ object ScreenHome {
         col.addView(a.header("今天", "连续 ${Repo.streak} 天 · ${Repo.mode().nativeName} · ${stage.name}"))
         col.addView(ui.space(12f))
         col.addView(a.stageStrip { a.open(0) })
+        col.addView(ui.space(12f))
+        val recall = ui.card(18f)
+        val rTop = LinearLayout(a)
+        rTop.orientation = LinearLayout.HORIZONTAL
+        rTop.gravity = Gravity.CENTER_VERTICAL
+        rTop.addView(ui.label("今日回忆", pal.accent2),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        rTop.addView(ui.tv("${Repo.todayLog.size} 条记录 ›", 11.5f, pal.dim, mono = true))
+        recall.addView(rTop)
+        recall.addView(ui.space(6f))
+        recall.addView(ui.tv("把今天错的词捞出来，只练那一批。", 12f, pal.dim))
+        recall.setOnClickListener { a.showSub(ScreenRecall.view(a)) { a.open(0) } }
+        col.addView(recall)
         col.addView(ui.space(14f))
 
         val done = Repo.dayNew + Repo.dayReview

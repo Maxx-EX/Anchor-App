@@ -216,3 +216,7 @@ open("mine.anp", "wb").write(blob)
 或者放进 `packs/` 并在 `manifest.json` 里登记，别人也能远程更新到。
 
 打包器是 `tools/anp.py`，一键重打全部资源和清单是 `tools/build.py`。
+
+不想开电脑也行：App 里「我的 → 拓展词包 → 自己做一包」是同一个格式，界面是 Kotlin，
+加密走 `NativeCore.sealPack()`（C 里算 CRC32、随机 salt/nonce、派生子密钥、ChaCha20），
+出来的字节和上面这段 Python 完全互通，导出的 `.anp` 也能被 `anp.unpack()` 解开。

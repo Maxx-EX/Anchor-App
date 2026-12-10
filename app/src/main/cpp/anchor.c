@@ -18,6 +18,7 @@
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <time.h>
 
 #define DAY_MS 86400000.0
 
@@ -587,6 +588,63 @@ static int queue_build(double now, int new_limit, int review_limit, int ratio,
     return outn;
 }
 
+
+/* ---------- 打包：把一份明文封成 ANPK v2 ---------- */
+static void st32(unsigned char *p, uint32_t v) {
+    p[0] = (unsigned char) (v & 0xff); p[1] = (unsigned char) ((v >> 8) & 0xff);
+    p[2] = (unsigned char) ((v >> 16) & 0xff); p[3] = (unsigned char) ((v >> 24) & 0xff);
+}
+
+static void st64(unsigned char *p, uint64_t v) {
+    st32(p, (uint32_t) (v & 0xffffffffu));
+    st32(p + 4, (uint32_t) ((v >> 32) & 0xffffffffu));
+}
+
+/* salt / nonce 不保密，只要每次不同；优先 /dev/urandom，没有就退到 LCG */
+static void fill_rand(unsigned char *p, int n) {
+    FILE *f = fopen("/dev/urandom", "rb");
+    if (f) {
+        size_t got = fread(p, 1, (size_t) n, f);
+        fclose(f);
+        if ((int) got == n) return;
+    }
+    static uint32_t seed = 0;
+    if (!seed) seed = (uint32_t) time(NULL) ^ (uint32_t) (size_t) p;
+    for (int i = 0; i < n; i++) {
+        seed = seed * 1103515245u + 12345u;
+        p[i] = (unsigned char) ((seed >> 16) & 0xff);
+    }
+}
+
+/* 明文 → ANPK v2 容器（64 字节头 + ChaCha20 密文），返回 malloc 的 blob */
+static unsigned char *anp_seal(const unsigned char *raw, int len, int lang, int kind, int version, int *outLen) {
+    if (len < 0) return NULL;
+    unsigned char *out = (unsigned char *) malloc((size_t) len + 64);
+    if (!out) return NULL;
+    unsigned char salt[8], nonce[12];
+    fill_rand(salt, 8);
+    fill_rand(nonce, 12);
+
+    memcpy(out, "ANPK", 4);
+    out[4] = 2; out[5] = 1; out[6] = 0; out[7] = 0;
+    st32(out + 8, (uint32_t) version);
+    st32(out + 12, crc32_buf(raw, len));
+    st64(out + 16, (uint64_t) len);
+    memcpy(out + 24, salt, 8);
+    memcpy(out + 32, nonce, 12);
+    out[44] = (unsigned char) (lang & 0xff); out[45] = (unsigned char) ((lang >> 8) & 0xff);
+    out[46] = (unsigned char) (kind & 0xff); out[47] = (unsigned char) ((kind >> 8) & 0xff);
+    memset(out + 48, 0, 16);
+
+    unsigned char key[32];
+    anp_key(key);
+    anp_subkey(key, salt, key);
+    memcpy(out + 64, raw, (size_t) len);
+    chacha_xor(key, nonce, out + 64, len);
+    *outLen = len + 64;
+    return out;
+}
+
 /* ---------- JNI ---------- */
 #ifndef ANCHOR_HOST_TEST
 
@@ -718,6 +776,26 @@ Java_com_maxx_anchor_NativeCore_packInfo(JNIEnv *env, jclass cl, jbyteArray blob
     jintArray arr = (*env)->NewIntArray(env, 6);
     (*env)->SetIntArrayRegion(env, arr, 0, 6, (const jint *) out);
     return arr;
+}
+
+
+/* 手机上自己打包：明文 JSON 进来，ANPK 容器出去。
+   lang: 1=en 2=ja 3=zh 0=不分；kind: 1=词包；version 由界面填。 */
+JNIEXPORT jbyteArray JNICALL
+Java_com_maxx_anchor_NativeCore_sealPack(JNIEnv *env, jclass cl, jbyteArray plain, jint lang, jint kind, jint version) {
+    if (!plain) return NULL;
+    jsize n = (*env)->GetArrayLength(env, plain);
+    if (n <= 0 || n > (32 << 20)) return NULL;
+    jbyte *buf = (*env)->GetByteArrayElements(env, plain, NULL);
+    if (!buf) return NULL;
+    int olen = 0;
+    unsigned char *blob = anp_seal((const unsigned char *) buf, (int) n, (int) lang, (int) kind, (int) version, &olen);
+    (*env)->ReleaseByteArrayElements(env, plain, buf, JNI_ABORT);
+    if (!blob) return NULL;
+    jbyteArray out = (*env)->NewByteArray(env, olen);
+    (*env)->SetByteArrayRegion(env, out, 0, olen, (const jbyte *) blob);
+    free(blob);
+    return out;
 }
 
 /* 给 Kotlin 用的解密入口（语法表走这条）：失败返回 null */

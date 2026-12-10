@@ -29,6 +29,16 @@ object ScreenPacks {
         col.addView(ui.tv("装好之后会多出一个阶段，能单独练，也能和底库混着排。", 12.5f, pal.dim))
         col.addView(ui.space(12f))
 
+        col.addView(ui.card(18f).apply {
+            addView(ui.tv("自己做一包", 15f, pal.text, bold = true))
+            addView(ui.space(4f))
+            addView(ui.tv("手机上直接抄词，C 里加密成 .anp，装成新阶段或导出给别人。", 12f, pal.dim))
+            addView(ui.space(10f))
+        }.apply {
+            setOnClickListener { a.showSub(ScreenMake.view(a)) { a.open(4) } }
+        })
+        col.addView(ui.space(12f))
+
         /* 格式卡：词包里面到底长什么样，摆一份真的在这儿 */
         val fmt = ui.card(18f)
         val fmtTop = LinearLayout(a)

@@ -35,6 +35,9 @@ object NativeCore {
 
     /** ANPK 容器解密；返回 null 表示不是容器或校验失败 */
     external fun decryptBytes(blob: ByteArray): ByteArray?
+
+    /** 自己打包：明文 → ANPK 容器（lang 1=en 2=ja 3=zh，kind 1=词包） */
+    external fun sealPack(plain: ByteArray, lang: Int, kind: Int, version: Int): ByteArray?
     external fun count(): Int
 
     /** 一次拿到 (level, word, meaning) 三列，格式见 anchor.c */
