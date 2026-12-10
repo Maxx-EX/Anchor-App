@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(anchorC C)
+add_library(anchor SHARED anchor.c)
+find_library(log-lib log)
+target_link_libraries(anchor ${log-lib})
