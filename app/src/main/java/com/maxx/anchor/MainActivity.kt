@@ -278,6 +278,8 @@ class MainActivity : Activity() {
         val row = LinearLayout(this)
         row.orientation = LinearLayout.HORIZONTAL
         row.setPadding(0, ui.dp(2f), ui.dp(18f), ui.dp(2f))
+        var activeAt = 0
+        var k = 0
         for (st in Repo.stages()) {
             val active = st.id == Repo.stageId
             val n = Repo.stageCount(st.id)
@@ -289,8 +291,15 @@ class MainActivity : Activity() {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             lp.rightMargin = ui.dp(8f)
             row.addView(chip, lp)
+            if (active) activeAt = k
+            k++
         }
         hs.addView(row)
+        // 当前阶段可能在屏幕外，进来先滚到它，省得以为没有这个词表
+        hs.post {
+            val c = row.getChildAt(activeAt) ?: return@post
+            hs.smoothScrollTo((c.left - ui.dp(10f)).coerceAtLeast(0), 0)
+        }
         return hs
     }
 

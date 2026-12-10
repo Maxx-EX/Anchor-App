@@ -97,6 +97,10 @@ object Repo {
     /** 英语模式下可以切成英文释义（给学英语的外国人用） */
     var glossEn = false
 
+    /** 搜索和高频取义用这个：不碰 JNI，直接吃内存里的数组 */
+    fun glossFast(i: Int): String =
+        if (langId == "en" && glossEn) extOf(i) else mean[i]
+
     fun glossOf(i: Int): String {
         if (langId == "en" && glossEn) {
             val d = extOf(i)

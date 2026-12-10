@@ -24,7 +24,7 @@ object ScreenDeck {
         col.addView(ui.space(12f))
 
         val search = EditText(a)
-        search.hint = "搜词、搜释义，中日文都能搜"
+        search.hint = "搜词、搜释义，中日文都行"
         search.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14f)
         search.setTextColor(pal.text)
         search.setHintTextColor(pal.alpha(pal.dim, 0.8f))
@@ -61,36 +61,72 @@ object ScreenDeck {
             }
         }
 
-        fun rebuild(q: String) {
+        // 一次进页面只取一次阶段索引，换阶段才重算
+        val baseArr = Repo.stageFilter()
+        var token = 0
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        var pending: Runnable? = null
+
+        fun paint(arr: IntArray, key: String) {
             list.removeAllViews()
             shown = 0
-            val key = q.trim()
-            val base = Repo.stageFilter()
-            val out = ArrayList<Int>()
-            for (i in base) {
-                if (key.isEmpty() ||
-                    Repo.word[i].contains(key, true) ||
-                    Repo.glossOf(i).contains(key, true) ||
-                    Repo.phonOf(i).contains(key, true)
-                ) out.add(i)
-            }
-            filtered = out.toIntArray()
-            if (filtered.isEmpty()) {
+            filtered = arr
+            if (arr.isEmpty()) {
                 val t = ui.tv(if (key.isEmpty()) Kao.pick(Kao.empty) else "没搜到「$key」 (´･_･`)", 13f, pal.dim)
                 t.gravity = Gravity.CENTER
                 list.addView(t)
                 return
             }
-            val info = ui.tv("${filtered.size} 个结果", 11.5f, pal.dim)
+            val info = ui.tv(
+                when {
+                    key.isEmpty() -> "${arr.size} 个词 · 往下翻"
+                    arr.size >= 300 -> "前 300 个，再写几个字缩小范围"
+                    else -> "${arr.size} 个结果"
+                },
+                11.5f, pal.dim)
             list.addView(info)
             list.addView(ui.space(6f))
             append()
         }
 
+        /** 五万词在 UI 线程上扫一遍要卡顿，扔后台去，带 token 丢弃过期结果 */
+        fun rebuild(q: String) {
+            val key = q.trim()
+            val tk = ++token
+            if (key.isEmpty()) { paint(baseArr, ""); return }
+            val waiting = ui.tv("在 ${baseArr.size} 个词里搜「$key」…", 12f, pal.dim)
+            waiting.gravity = Gravity.CENTER
+            list.removeAllViews()
+            list.addView(waiting)
+            Thread {
+                val out = ArrayList<Int>(64)
+                var guard = 0
+                for (i in baseArr) {
+                    if (Repo.word[i].contains(key, true) ||
+                        Repo.glossFast(i).contains(key, true)) out.add(i)
+                    if (out.size >= 300) break
+                    guard++
+                    if (guard == 4096) {
+                        if (tk != token) return@Thread
+                        guard = 0
+                    }
+                }
+                val arr = out.toIntArray()
+                a.runOnUiThread { if (tk == token) paint(arr, key) }
+            }.start()
+        }
+
+        fun schedule(q: String) {
+            pending?.let { main.removeCallbacks(it) }
+            val r = Runnable { rebuild(q) }
+            pending = r
+            main.postDelayed(r, 180L)
+        }
+
         search.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, af: Int) {}
             override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) {}
-            override fun afterTextChanged(s: Editable?) { rebuild(s?.toString() ?: "") }
+            override fun afterTextChanged(s: Editable?) { schedule(s?.toString() ?: "") }
         })
 
         rebuild("")

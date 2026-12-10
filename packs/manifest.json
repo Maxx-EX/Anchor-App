@@ -1,10 +1,10 @@
 {
   "app": {
-    "versionCode": 10,
-    "versionName": "1.9.0",
+    "versionCode": 11,
+    "versionName": "1.9.1",
     "updated": "2026-12-10",
-    "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.9.0/Anchor-v1.9.0.apk",
-    "notes": "弹窗统一成从底上来的卡片，单词详情、删除确认都换了"
+    "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.9.1/Anchor-v1.9.1.apk",
+    "notes": "搜索不再卡、阶段条自动滚到当前、能跳过不会的题"
   },
   "schema": 1,
   "packs": [

@@ -205,7 +205,7 @@ object ScreenStudy {
             body.addView(ui.space(8f))
 
             val answer = if (reverse) Repo.word[i] else gloss
-            val opts = pickOptions(i, answer) { idx -> if (reverse) Repo.word[idx] else Repo.glossOf(idx).trim() }
+            val opts = pickOptions(i, answer) { idx -> if (reverse) Repo.word[idx] else Repo.glossFast(idx).trim() }
 
             opts.forEachIndexed { k, o ->
                 val t = ui.tv(o, 14.5f, pal.text)
@@ -234,6 +234,14 @@ object ScreenStudy {
                 t.animate().alpha(1f).translationX(0f).setStartDelay(60L + k * 45L)
                     .setDuration(200).start()
             }
+
+            // 想不起来就别硬猜，看答案，算这题没拿下
+            body.addView(ui.space(4f))
+            body.addView(ui.ghost("想不起来，直接看答案") {
+                if (Study.answered) return@ghost
+                Study.answered = true
+                finish(i, 0f, "正确答案：$answer")
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(38f)))
         }
 
         /**
