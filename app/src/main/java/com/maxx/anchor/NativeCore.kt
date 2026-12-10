@@ -23,6 +23,9 @@ object NativeCore {
     const val CH_USE = 3
 
     external fun loadData(tsv: ByteArray): Int
+
+    /** ANPK 容器解密；返回 null 表示不是容器或校验失败 */
+    external fun decryptBytes(blob: ByteArray): ByteArray?
     external fun count(): Int
     external fun field(idx: Int, f: Int): String
     external fun mastery(idx: Int): Float

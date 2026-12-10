@@ -31,10 +31,10 @@ object ScreenPacks {
 
         col.addView(ui.section("自定义地址"))
         val c = ui.card(18f)
-        c.addView(ui.tv("手里有别人做的词表？给个 .tsv 直链就能装。格式：八列，第一列是层级。", 12f, pal.dim))
+        c.addView(ui.tv("手里有别人做的词表？给个直链就能装，.anp 容器或裸 .tsv 都认。", 12f, pal.dim))
         c.addView(ui.space(10f))
         val url = EditText(a)
-        url.hint = "https://…/my-words.tsv"
+        url.hint = "https://…/my-words.anp"
         url.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12.5f)
         url.setTextColor(pal.text)
         url.setSingleLine(true)

@@ -67,10 +67,13 @@ object PackCatalog {
     private const val BASE = "https://raw.githubusercontent.com/Maxx-EX/Anchor-App/main/packs/"
 
     val all = listOf(
-        PackOffer("en", "phr", "短语动词 240", "动词 + 介词的老搭配，阅读里最容易被卡住的那批", BASE + "phrasal.tsv"),
-        PackOffer("en", "biz", "商务与邮件 90", "开会、报价、催进度、道歉，写邮件直接抄", BASE + "biz.tsv"),
-        PackOffer("ja", "otk", "二次元口语 70", "雑魚、ご主人様、草、エモい，看番和弹幕用", BASE + "ja-otaku.tsv"),
-        PackOffer("zh", "h3", "HSK3 补充 60", "给外国朋友的中文扩展，日常对话高频", BASE + "zh-hsk3.tsv")
+        PackOffer("en", "phr", "短语动词", "240 条 · 动词 + 介词的老搭配，阅读里最容易被卡住的那批", BASE + "phrasal.anp"),
+        PackOffer("en", "biz", "商务邮件", "60 条 · 开会、报价、催进度、道歉，写邮件直接抄", BASE + "biz.anp"),
+        PackOffer("en", "root", "词根词缀", "166 条 · re-/un-/trans-/inter- 前缀挨个拆，认词速度靠它", BASE + "root.anp"),
+        PackOffer("en", "confus", "易混词", "150 条 · 拼写差一两个字母、意思两码事，专治看错", BASE + "confus.anp"),
+        PackOffer("en", "adv", "长难词", "300 条 · 九个字母以上，论文和雅思阅读绕不开的高阶词", BASE + "adv.anp"),
+        PackOffer("ja", "otk", "二次元口语", "59 条 · 雑魚、ご主人様、草、エモい，看番和弹幕用", BASE + "ja-otaku.anp"),
+        PackOffer("zh", "h3", "HSK3", "39 条 · 给外国朋友的中文扩展，日常对话高频", BASE + "zh-hsk3.anp")
     )
 
     fun forLang(lang: String): List<PackOffer> = all.filter { it.lang == lang }

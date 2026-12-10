@@ -164,7 +164,7 @@ object ScreenSettings {
         col.addView(ui.section("关于"))
         val about = ui.panel(18f)
         about.addView(ui.tv("ANCHOR", 18f, pal.text, bold = true, mono = true))
-        about.addView(ui.tv("1.1.0 · Kotlin 画界面，C 算记忆", 11.5f, pal.dim))
+        about.addView(ui.tv("1.2.0 · Kotlin 画界面，C 算记忆与解密", 11.5f, pal.dim))
         about.addView(ui.space(10f))
         about.addView(ui.tv("当前语言 ${Repo.mode().nativeName} · ${Repo.n} 词 · 语法 ${Grammar.forLang(Repo.langId).size} 条",
             12f, pal.dim))

@@ -21,7 +21,8 @@ object Grammar {
     fun load(a: MainActivity) {
         if (loaded) return
         try {
-            val text = a.assets.open("grammar.tsv").bufferedReader().readText()
+            val blob = a.assets.open("grammar.anp").readBytes()
+            val text = String(Repo.plainOf(blob), Charsets.UTF_8)
             for (line in text.split('\n')) {
                 if (line.isBlank()) continue
                 val p = line.split('\t')

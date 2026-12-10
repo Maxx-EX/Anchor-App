@@ -29,7 +29,7 @@ object Repo {
 
     val modes = arrayListOf(
         LangMode(
-            "en", "英语", "English", "words.tsv", arrayListOf(
+            "en", "英语", "English", "words.anp", arrayListOf(
                 Stage("p", "小学", "PEP 3–6"),
                 Stage("j", "初中", "PEP 7–9"),
                 Stage("h", "高中", "必修 + 选修"),
@@ -39,14 +39,14 @@ object Repo {
             )
         ),
         LangMode(
-            "ja", "日语", "日本語", "words_ja.tsv", arrayListOf(
+            "ja", "日语", "日本語", "words_ja.anp", arrayListOf(
                 Stage("n5", "入门", "N5 基础"),
                 Stage("n4", "进阶", "N4 日常"),
                 Stage("n3", "熟练", "N3 表达")
             )
         ),
         LangMode(
-            "zh", "中文", "中文 · 给外国人", "words_zh.tsv", arrayListOf(
+            "zh", "中文", "中文 · 给外国人", "words_zh.anp", arrayListOf(
                 Stage("h1", "起步", "HSK1"),
                 Stage("h2", "日常", "HSK2")
             )
@@ -129,10 +129,12 @@ object Repo {
         val dir = File(ctx.filesDir, "packs/$langId")
         if (!dir.isDirectory) return
         dir.listFiles()?.sortedBy { it.name }?.forEach { f ->
-            if (f.name.endsWith(".tsv")) {
-                val id = f.name.removeSuffix(".tsv")
-                packs[id] = Pref.p(ctx).getString("packname_$id", null) ?: id
+            val id = when {
+                f.name.endsWith(".anp") -> f.name.removeSuffix(".anp")
+                f.name.endsWith(".tsv") -> f.name.removeSuffix(".tsv")
+                else -> null
             }
+            if (id != null) packs[id] = Pref.p(ctx).getString("packname_$id", null) ?: id
         }
     }
 
@@ -144,7 +146,7 @@ object Repo {
         ready = false
         val buf = ByteArrayOutputStream(1 shl 21)
         try {
-            buf.write(ctx.assets.open(mode().asset).readBytes())
+            buf.write(plainOf(ctx.assets.open(mode().asset).readBytes()))
         } catch (t: Throwable) {
             n = 0
             return
@@ -152,9 +154,13 @@ object Repo {
         val dir = File(ctx.filesDir, "packs/$langId")
         if (dir.isDirectory) {
             dir.listFiles()?.sortedBy { it.name }?.forEach { f ->
-                if (!f.name.endsWith(".tsv")) return@forEach
+                val id = when {
+                    f.name.endsWith(".anp") -> f.name.removeSuffix(".anp")
+                    f.name.endsWith(".tsv") -> f.name.removeSuffix(".tsv")
+                    else -> return@forEach
+                }
                 try {
-                    val t = f.readBytes()
+                    val t = retag(plainOf(f.readBytes()), id)
                     if (t.isNotEmpty()) {
                         if (buf.size() > 0) buf.write('\n'.code)
                         buf.write(t)
@@ -334,11 +340,47 @@ object Repo {
     }
 
     /** 装好的词包：写文件 + 立刻重建索引 */
+    /** 容器解密；不是 ANPK 的原样返回（兼容别人给的裸 tsv） */
+    fun plainOf(bytes: ByteArray): ByteArray {
+        if (bytes.size < 4 || bytes[0] != 0x41.toByte() || bytes[1] != 0x4E.toByte() ||
+            bytes[2] != 0x50.toByte() || bytes[3] != 0x4B.toByte()
+        ) return bytes
+        return try {
+            NativeCore.decryptBytes(bytes) ?: ByteArray(0)
+        } catch (t: Throwable) {
+            ByteArray(0)
+        }
+    }
+
+    /** 词包第一列统一改成包 id，外层怎么写的都不影响阶段 */
+    private fun retag(text: ByteArray, id: String): ByteArray {
+        if (text.isEmpty()) return text
+        val out = StringBuilder(text.size + 32)
+        String(text, Charsets.UTF_8).lineSequence().forEach { line ->
+            if (line.isEmpty()) return@forEach
+            val tab = line.indexOf('\t')
+            out.append(id).append(if (tab >= 0) line.substring(tab) else "").append('\n')
+        }
+        return out.toString().toByteArray(Charsets.UTF_8)
+    }
+
+    fun countPack(bytes: ByteArray): Int {
+        val t = String(plainOf(bytes), Charsets.UTF_8)
+        return t.count { it == '\n' } + if (t.isNotEmpty() && !t.endsWith("\n")) 1 else 0
+    }
+
+    fun isContainer(bytes: ByteArray): Boolean =
+        bytes.size > 28 && bytes[0] == 0x41.toByte() && bytes[1] == 0x4E.toByte() &&
+            bytes[2] == 0x50.toByte() && bytes[3] == 0x4B.toByte()
+
     fun installPack(id: String, title: String, bytes: ByteArray): Boolean {
+        val plain = plainOf(bytes)
+        if (plain.isEmpty()) return false
         return try {
             val dir = File(ctx.filesDir, "packs/$langId")
             if (!dir.isDirectory) dir.mkdirs()
-            File(dir, "$id.tsv").writeBytes(normalize(bytes, id))
+            val ext = if (isContainer(bytes)) "anp" else "tsv"
+            File(dir, "$id.$ext").writeBytes(bytes)
             Pref.p(ctx).edit().putString("packname_$id", title).apply()
             scanPacks()
             load()
@@ -349,23 +391,9 @@ object Repo {
         }
     }
 
-    /** 不管下载来的第一列写成什么，统一改成包 id，阶段过滤才对得上 */
-    private fun normalize(bytes: ByteArray, id: String): ByteArray {
-        val text = String(bytes, Charsets.UTF_8)
-        val sb = StringBuilder(text.length + 64)
-        for (line in text.split('\n')) {
-            val t = line.trimEnd('\r')
-            if (t.isBlank()) continue
-            val f = t.split('\t').toMutableList()
-            if (f.size < 6) continue
-            f[0] = id
-            sb.append(f.joinToString("\t")).append('\n')
-        }
-        return sb.toString().toByteArray(Charsets.UTF_8)
-    }
-
     fun removePack(id: String) {
         try {
+            File(ctx.filesDir, "packs/$langId/$id.anp").delete()
             File(ctx.filesDir, "packs/$langId/$id.tsv").delete()
         } catch (_: Throwable) {
         }

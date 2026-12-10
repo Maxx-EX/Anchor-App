@@ -53,8 +53,141 @@ static double clampd(double x, double lo, double hi) { return x < lo ? lo : (x >
 static float  clampf(float x, float lo, float hi) { return x < lo ? lo : (x > hi ? hi : x); }
 
 static void state_fresh(int i);
+static int parse_tsv(const char *src, int len);
 static void fam_key(int i, char *key);
 static void build_fams(void);
+
+/* ---------- ANPK 容器 ----------
+   28 字节头 + ChaCha20 密文。密钥以异或散射形式存在，源码里看不到原值。 */
+static const unsigned char ANP_KEY_OBF[32] = {
+    0xDC, 0x96, 0x70, 0xCB, 0xF5, 0xB7, 0xFD, 0xF8,
+    0x42, 0xF1, 0x3B, 0x61, 0x18, 0xCA, 0x5B, 0x5B,
+    0x42, 0xC5, 0xA1, 0x65, 0x91, 0x6D, 0xCA, 0x0C,
+    0x3A, 0x88, 0x05, 0x77, 0x2C, 0x2E, 0x38, 0x91
+};
+
+static void anp_key(unsigned char out[32]) {
+    for (int i = 0; i < 32; i++)
+        out[i] = (unsigned char) (ANP_KEY_OBF[i] ^ ((i * 29 + 17) & 0xff) ^ 0xA7);
+}
+
+#define ROTL32(v, n) ((uint32_t) (((v) << (n)) | ((v) >> (32 - (n)))))
+
+static void chacha_block(const uint32_t in[16], uint32_t out[16]) {
+    uint32_t x[16];
+    memcpy(x, in, 64);
+    for (int i = 0; i < 10; i++) {
+        x[0] += x[4]; x[12] = ROTL32(x[12] ^ x[0], 16);
+        x[8] += x[12]; x[4] = ROTL32(x[4] ^ x[8], 12);
+        x[0] += x[4]; x[12] = ROTL32(x[12] ^ x[0], 8);
+        x[8] += x[12]; x[4] = ROTL32(x[4] ^ x[8], 7);
+        x[1] += x[5]; x[13] = ROTL32(x[13] ^ x[1], 16);
+        x[9] += x[13]; x[5] = ROTL32(x[5] ^ x[9], 12);
+        x[1] += x[5]; x[13] = ROTL32(x[13] ^ x[1], 8);
+        x[9] += x[13]; x[5] = ROTL32(x[5] ^ x[9], 7);
+        x[2] += x[6]; x[14] = ROTL32(x[14] ^ x[2], 16);
+        x[10] += x[14]; x[6] = ROTL32(x[6] ^ x[10], 12);
+        x[2] += x[6]; x[14] = ROTL32(x[14] ^ x[2], 8);
+        x[10] += x[14]; x[6] = ROTL32(x[6] ^ x[10], 7);
+        x[3] += x[7]; x[15] = ROTL32(x[15] ^ x[3], 16);
+        x[11] += x[15]; x[7] = ROTL32(x[7] ^ x[11], 12);
+        x[3] += x[7]; x[15] = ROTL32(x[15] ^ x[3], 8);
+        x[11] += x[15]; x[7] = ROTL32(x[7] ^ x[11], 7);
+
+        x[0] += x[5]; x[15] = ROTL32(x[15] ^ x[0], 16);
+        x[10] += x[15]; x[5] = ROTL32(x[5] ^ x[10], 12);
+        x[0] += x[5]; x[15] = ROTL32(x[15] ^ x[0], 8);
+        x[10] += x[15]; x[5] = ROTL32(x[5] ^ x[10], 7);
+        x[1] += x[6]; x[12] = ROTL32(x[12] ^ x[1], 16);
+        x[11] += x[12]; x[6] = ROTL32(x[6] ^ x[11], 12);
+        x[1] += x[6]; x[12] = ROTL32(x[12] ^ x[1], 8);
+        x[11] += x[12]; x[6] = ROTL32(x[6] ^ x[11], 7);
+        x[2] += x[7]; x[13] = ROTL32(x[13] ^ x[2], 16);
+        x[8] += x[13]; x[7] = ROTL32(x[7] ^ x[8], 12);
+        x[2] += x[7]; x[13] = ROTL32(x[13] ^ x[2], 8);
+        x[8] += x[13]; x[7] = ROTL32(x[7] ^ x[8], 7);
+        x[3] += x[4]; x[14] = ROTL32(x[14] ^ x[3], 16);
+        x[9] += x[14]; x[4] = ROTL32(x[4] ^ x[9], 12);
+        x[3] += x[4]; x[14] = ROTL32(x[14] ^ x[3], 8);
+        x[9] += x[14]; x[4] = ROTL32(x[4] ^ x[9], 7);
+    }
+    for (int i = 0; i < 16; i++) out[i] = x[i] + in[i];
+}
+
+static uint32_t ld32(const unsigned char *p) {
+    return (uint32_t) p[0] | ((uint32_t) p[1] << 8) | ((uint32_t) p[2] << 16) | ((uint32_t) p[3] << 24);
+}
+
+static void chacha_xor(const unsigned char key[32], const unsigned char nonce[12],
+                       unsigned char *buf, int len) {
+    uint32_t st[16], ks[16];
+    unsigned char kb[64];
+    st[0] = 0x61707865u; st[1] = 0x3320646eu; st[2] = 0x79622d32u; st[3] = 0x6b206574u;
+    for (int i = 0; i < 8; i++) st[4 + i] = ld32(key + i * 4);
+    st[13] = ld32(nonce); st[14] = ld32(nonce + 4); st[15] = ld32(nonce + 8);
+    uint32_t ctr = 0;
+    int off = 0;
+    while (off < len) {
+        st[12] = ctr++;
+        chacha_block(st, ks);
+        for (int i = 0; i < 16; i++) {
+            kb[i * 4]     = (unsigned char) (ks[i] & 0xff);
+            kb[i * 4 + 1] = (unsigned char) ((ks[i] >> 8) & 0xff);
+            kb[i * 4 + 2] = (unsigned char) ((ks[i] >> 16) & 0xff);
+            kb[i * 4 + 3] = (unsigned char) ((ks[i] >> 24) & 0xff);
+        }
+        int take = len - off < 64 ? len - off : 64;
+        for (int i = 0; i < take; i++) buf[off + i] ^= kb[i];
+        off += take;
+    }
+}
+
+static uint32_t g_crc_tab[256];
+static int g_crc_ready = 0;
+
+static uint32_t crc32_buf(const unsigned char *p, int n) {
+    if (!g_crc_ready) {
+        for (uint32_t i = 0; i < 256; i++) {
+            uint32_t c = i;
+            for (int k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320u ^ (c >> 1)) : (c >> 1);
+            g_crc_tab[i] = c;
+        }
+        g_crc_ready = 1;
+    }
+    uint32_t c = 0xFFFFFFFFu;
+    for (int i = 0; i < n; i++) c = g_crc_tab[(c ^ p[i]) & 0xff] ^ (c >> 8);
+    return c ^ 0xFFFFFFFFu;
+}
+
+/* 解一个 ANPK；返回 malloc 的明文（尾部补 0），长度给 outLen。失败给 NULL。 */
+static unsigned char *anp_open(const unsigned char *blob, int len, int *outLen) {
+    if (len < 28 || memcmp(blob, "ANPK", 4) != 0) return NULL;
+    if (blob[4] != 1 || blob[5] != 1) return NULL;
+    uint32_t plen = ld32(blob + 20), crc = ld32(blob + 24);
+    if (plen > (64u << 20) || (uint32_t) (len - 28) < plen) return NULL;
+    unsigned char *raw = (unsigned char *) malloc((size_t) plen + 1);
+    if (!raw) return NULL;
+    memcpy(raw, blob + 28, plen);
+    unsigned char key[32];
+    anp_key(key);
+    chacha_xor(key, blob + 8, raw, (int) plen);
+    if (crc32_buf(raw, (int) plen) != crc) { free(raw); return NULL; }
+    raw[plen] = 0;
+    *outLen = (int) plen;
+    return raw;
+}
+
+/* 传入的可能是 .anp，也可能是没加密的 tsv；统一变成可解析文本 */
+static int parse_any(const unsigned char *data, int len) {
+    int plen = 0;
+    unsigned char *raw = anp_open(data, len, &plen);
+    if (raw) {
+        int r = parse_tsv((const char *) raw, plen);
+        free(raw);
+        return r;
+    }
+    return parse_tsv((const char *) data, len);
+}
 
 static void free_words(void) {
     if (g_text) { free(g_text); g_text = NULL; }
@@ -346,9 +479,24 @@ JNIEXPORT jint JNICALL
 Java_com_maxx_anchor_NativeCore_loadData(JNIEnv *env, jclass cl, jbyteArray data) {
     jsize n = (*env)->GetArrayLength(env, data);
     jbyte *buf = (*env)->GetByteArrayElements(env, data, NULL);
-    int r = parse_tsv((const char *) buf, (int) n);
+    int r = parse_any((const unsigned char *) buf, (int) n);
     (*env)->ReleaseByteArrayElements(env, data, buf, JNI_ABORT);
     return r < 0 ? -1 : g_word_count;
+}
+
+/* 给 Kotlin 用的解密入口（语法表走这条）：失败返回 null */
+JNIEXPORT jbyteArray JNICALL
+Java_com_maxx_anchor_NativeCore_decryptBytes(JNIEnv *env, jclass cl, jbyteArray in) {
+    jsize n = (*env)->GetArrayLength(env, in);
+    jbyte *buf = (*env)->GetByteArrayElements(env, in, NULL);
+    int olen = 0;
+    unsigned char *raw = anp_open((const unsigned char *) buf, (int) n, &olen);
+    (*env)->ReleaseByteArrayElements(env, in, buf, JNI_ABORT);
+    if (!raw) return NULL;
+    jbyteArray out = (*env)->NewByteArray(env, olen);
+    (*env)->SetByteArrayRegion(env, out, 0, olen, (const jbyte *) raw);
+    free(raw);
+    return out;
 }
 
 JNIEXPORT jint JNICALL
