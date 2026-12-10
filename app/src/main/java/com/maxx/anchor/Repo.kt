@@ -188,7 +188,11 @@ object Repo {
                 }
                 try {
                     val b = f.readBytes()
-                    if (NativeCore.addPack(b, id) > 0) {
+                    // 载荷可能是 JSON（1.5 起）也可能是老的 TSV，按首字符分流；
+                    // 解密仍在 C 里做，这里只把明文转成 C 能吃的 9 列。
+                    val text = String(plainOf(b), Charsets.UTF_8)
+                    val tsv = if (PackJson.looksLikeJson(text)) PackJson.toTsv(text) else text
+                    if (NativeCore.addPack(tsv.toByteArray(Charsets.UTF_8), id) > 0) {
                         NativeCore.packInfo(b)?.let { packVer[id] = it[1] }
                     }
                 } catch (_: Throwable) {
@@ -420,6 +424,7 @@ object Repo {
 
     fun countPack(bytes: ByteArray): Int {
         val t = String(plainOf(bytes), Charsets.UTF_8)
+        if (PackJson.looksLikeJson(t)) return PackJson.count(t, 0)
         return t.count { it == '\n' } + if (t.isNotEmpty() && !t.endsWith("\n")) 1 else 0
     }
 
@@ -430,6 +435,10 @@ object Repo {
     fun installPack(id: String, title: String, bytes: ByteArray): Boolean {
         val plain = plainOf(bytes)
         if (plain.isEmpty()) return false
+        val text = String(plain, Charsets.UTF_8)
+        val usable =
+            if (PackJson.looksLikeJson(text)) PackJson.toTsv(text).isNotEmpty() else text.isNotBlank()
+        if (!usable) return false
         return try {
             val dir = File(ctx.filesDir, "packs/$langId")
             if (!dir.isDirectory) dir.mkdirs()

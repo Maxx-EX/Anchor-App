@@ -1,19 +1,24 @@
 {
   "app": {
-    "versionCode": 5,
-    "versionName": "1.4.0"
+    "versionCode": 6,
+    "versionName": "1.5.0",
+    "updated": "2026-12-10"
   },
+  "schema": 1,
   "packs": [
     {
       "id": "phr",
       "lang": "en",
       "name": "短语动词",
-      "note": "240 条 · 动词 + 介词的老搭配",
+      "note": "164 条 · 动词 + 介词的老搭配",
       "file": "phrasal.anp",
-      "version": 2,
-      "size": 30808,
-      "crc": 3862009502,
-      "words": 240
+      "version": 3,
+      "size": 23404,
+      "crc": 4084578174,
+      "words": 164,
+      "fmt": "json",
+      "schema": 1,
+      "sha256": "d568f8b56a88c17a"
     },
     {
       "id": "biz",
@@ -21,10 +26,13 @@
       "name": "商务邮件",
       "note": "60 条 · 开会、报价、催进度、道歉",
       "file": "biz.anp",
-      "version": 2,
-      "size": 4730,
-      "crc": 2403718542,
-      "words": 60
+      "version": 3,
+      "size": 9708,
+      "crc": 3980538611,
+      "words": 60,
+      "fmt": "json",
+      "schema": 1,
+      "sha256": "2d8da8767e543fe3"
     },
     {
       "id": "root",
@@ -32,10 +40,13 @@
       "name": "词根词缀",
       "note": "166 条 · 前缀后缀拆开认词",
       "file": "root.anp",
-      "version": 2,
-      "size": 36641,
-      "crc": 98770169,
-      "words": 166
+      "version": 3,
+      "size": 52803,
+      "crc": 2807901073,
+      "words": 166,
+      "fmt": "json",
+      "schema": 1,
+      "sha256": "dd145cd1b8e34433"
     },
     {
       "id": "confus",
@@ -43,10 +54,13 @@
       "name": "易混词",
       "note": "150 条 · 差一两个字母的坑",
       "file": "confus.anp",
-      "version": 2,
-      "size": 24430,
-      "crc": 4160591733,
-      "words": 150
+      "version": 3,
+      "size": 39280,
+      "crc": 1627191617,
+      "words": 150,
+      "fmt": "json",
+      "schema": 1,
+      "sha256": "86e9aa380de085e9"
     },
     {
       "id": "adv",
@@ -54,10 +68,13 @@
       "name": "长难词",
       "note": "300 条 · 论文与雅思阅读的高阶词",
       "file": "adv.anp",
-      "version": 2,
-      "size": 54213,
-      "crc": 3300561998,
-      "words": 300
+      "version": 3,
+      "size": 82218,
+      "crc": 3058982748,
+      "words": 300,
+      "fmt": "json",
+      "schema": 1,
+      "sha256": "3ebbf1f4baa28301"
     },
     {
       "id": "otk",
@@ -65,10 +82,13 @@
       "name": "二次元口语",
       "note": "59 条 · 雑魚、ご主人様、草、エモい",
       "file": "ja-otaku.anp",
-      "version": 2,
-      "size": 4715,
-      "crc": 125541100,
-      "words": 59
+      "version": 3,
+      "size": 9620,
+      "crc": 2712305390,
+      "words": 59,
+      "fmt": "json",
+      "schema": 1,
+      "sha256": "8e7bde5edc951c41"
     },
     {
       "id": "h3",
@@ -76,10 +96,13 @@
       "name": "HSK3",
       "note": "39 条 · 给外国朋友的中文扩展",
       "file": "zh-hsk3.anp",
-      "version": 2,
-      "size": 2178,
-      "crc": 856737234,
-      "words": 39
+      "version": 3,
+      "size": 5521,
+      "crc": 665634732,
+      "words": 39,
+      "fmt": "json",
+      "schema": 1,
+      "sha256": "01c816113349ea9b"
     }
   ]
 }

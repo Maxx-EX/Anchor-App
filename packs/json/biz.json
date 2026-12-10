@@ -1,0 +1,433 @@
+{
+  "format": "anchor/pack",
+  "schema": 1,
+  "id": "biz",
+  "lang": "en",
+  "title": "商务邮件",
+  "note": "60 条 · 开会、报价、催进度、道歉",
+  "version": 3,
+  "updated": "2026-12-10",
+  "count": 60,
+  "words": [
+    {
+      "w": "agenda",
+      "pos": "n.",
+      "m": "议程",
+      "e": "Let's run through the agenda first.",
+      "ec": "先把议程过一遍。"
+    },
+    {
+      "w": "quote",
+      "pos": "n.",
+      "m": "报价",
+      "e": "The quote expires on Friday.",
+      "ec": "报价周五前有效。"
+    },
+    {
+      "w": "invoice",
+      "pos": "n.",
+      "m": "发票",
+      "e": "Please send the invoice to accounts.",
+      "ec": "发票发财务。"
+    },
+    {
+      "w": "deadline",
+      "pos": "n.",
+      "m": "截止时间",
+      "e": "The deadline slipped by two days.",
+      "ec": "截止时间拖了两天。"
+    },
+    {
+      "w": "milestone",
+      "pos": "n.",
+      "m": "里程碑",
+      "e": "We hit the first milestone.",
+      "ec": "第一个里程碑达成了。"
+    },
+    {
+      "w": "scope",
+      "pos": "n.",
+      "m": "范围",
+      "e": "That's outside the scope.",
+      "ec": "这不在范围内。"
+    },
+    {
+      "w": "stakeholder",
+      "pos": "n.",
+      "m": "相关方",
+      "e": "Loop in the stakeholders early.",
+      "ec": "相关方早点拉进来。"
+    },
+    {
+      "w": "deliverable",
+      "pos": "n.",
+      "m": "交付物",
+      "e": "The deliverable is a one-pager.",
+      "ec": "交付物就一页纸。"
+    },
+    {
+      "w": "bandwidth",
+      "pos": "n.",
+      "m": "可投入精力",
+      "e": "We don't have bandwidth this week.",
+      "ec": "这周没精力接。"
+    },
+    {
+      "w": "blocker",
+      "pos": "n.",
+      "m": "卡点",
+      "e": "Any blockers on your side?",
+      "ec": "你那边有卡点吗？"
+    },
+    {
+      "w": "escalate",
+      "pos": "v.",
+      "m": "上报升级",
+      "e": "Escalate it to the sponsor.",
+      "ec": "上报给项目发起人。"
+    },
+    {
+      "w": "follow",
+      "pos": "v.",
+      "m": "跟进",
+      "e": "I'll follow up by email.",
+      "ec": "我邮件跟进。"
+    },
+    {
+      "w": "align",
+      "pos": "v.",
+      "m": "对齐",
+      "e": "Let's align on the numbers.",
+      "ec": "数字先对齐。"
+    },
+    {
+      "w": "sign",
+      "pos": "v.",
+      "m": "签字",
+      "e": "Both sides signed yesterday.",
+      "ec": "昨天双方签了。"
+    },
+    {
+      "w": "negotiate",
+      "pos": "v.",
+      "m": "谈判",
+      "e": "We negotiated a discount.",
+      "ec": "谈下来一个折扣。"
+    },
+    {
+      "w": "renew",
+      "pos": "v.",
+      "m": "续约",
+      "e": "The contract renews in June.",
+      "ec": "合同六月续。"
+    },
+    {
+      "w": "cancel",
+      "pos": "v.",
+      "m": "取消",
+      "e": "They cancelled the order.",
+      "ec": "他们取消了订单。"
+    },
+    {
+      "w": "refund",
+      "pos": "n.",
+      "m": "退款",
+      "e": "The refund takes five days.",
+      "ec": "退款要五天。"
+    },
+    {
+      "w": "deposit",
+      "pos": "n.",
+      "m": "定金",
+      "e": "We paid a 30% deposit.",
+      "ec": "付了三成定金。"
+    },
+    {
+      "w": "budget",
+      "pos": "n.",
+      "m": "预算",
+      "e": "The budget is tight this quarter.",
+      "ec": "这季度预算紧。"
+    },
+    {
+      "w": "forecast",
+      "pos": "n.",
+      "m": "预测",
+      "e": "Our forecast was too optimistic.",
+      "ec": "我们预测太乐观了。"
+    },
+    {
+      "w": "revenue",
+      "pos": "n.",
+      "m": "营收",
+      "e": "Revenue grew nine percent.",
+      "ec": "营收涨了百分之九。"
+    },
+    {
+      "w": "margin",
+      "pos": "n.",
+      "m": "毛利",
+      "e": "The margin is thinner than last year.",
+      "ec": "毛利比去年薄。"
+    },
+    {
+      "w": "overhead",
+      "pos": "n.",
+      "m": "固定开销",
+      "e": "Overhead eats half the budget.",
+      "ec": "固定开销吃掉一半预算。"
+    },
+    {
+      "w": "headcount",
+      "pos": "n.",
+      "m": "人员编制",
+      "e": "Headcount is frozen.",
+      "ec": "编制冻住了。"
+    },
+    {
+      "w": "onboarding",
+      "pos": "n.",
+      "m": "入职",
+      "e": "Onboarding takes two weeks.",
+      "ec": "入职流程要两周。"
+    },
+    {
+      "w": "handover",
+      "pos": "n.",
+      "m": "交接",
+      "e": "The handover doc is in the drive.",
+      "ec": "交接文档在网盘里。"
+    },
+    {
+      "w": "kickoff",
+      "pos": "n.",
+      "m": "启动会",
+      "e": "Kickoff is Monday at ten.",
+      "ec": "周一十点启动会。"
+    },
+    {
+      "w": "recap",
+      "pos": "n.",
+      "m": "回顾要点",
+      "e": "Quick recap before we close.",
+      "ec": "收尾前快速回顾。"
+    },
+    {
+      "w": "minutes",
+      "pos": "n.",
+      "m": "会议纪要",
+      "e": "I'll circulate the minutes.",
+      "ec": "纪要我发给大家。"
+    },
+    {
+      "w": "action",
+      "pos": "n.",
+      "m": "待办项",
+      "e": "Three actions came out of it.",
+      "ec": "出了三个待办。"
+    },
+    {
+      "w": "owner",
+      "pos": "n.",
+      "m": "负责人",
+      "e": "Who is the owner here?",
+      "ec": "这里谁负责？"
+    },
+    {
+      "w": "priority",
+      "pos": "n.",
+      "m": "优先级",
+      "e": "This drops to low priority.",
+      "ec": "这个降到低优先级。"
+    },
+    {
+      "w": "capacity",
+      "pos": "n.",
+      "m": "产能",
+      "e": "We're at full capacity.",
+      "ec": "产能满了。"
+    },
+    {
+      "w": "pipeline",
+      "pos": "n.",
+      "m": "销售管道",
+      "e": "The pipeline looks thin.",
+      "ec": "管道看着有点薄。"
+    },
+    {
+      "w": "lead",
+      "pos": "n.",
+      "m": "线索",
+      "e": "We got twenty leads.",
+      "ec": "拿到二十条线索。"
+    },
+    {
+      "w": "convert",
+      "pos": "v.",
+      "m": "转化",
+      "e": "Only one in ten converts.",
+      "ec": "十个里只转化一个。"
+    },
+    {
+      "w": "retain",
+      "pos": "v.",
+      "m": "留住",
+      "e": "Discounts help retain users.",
+      "ec": "折扣有助于留存。"
+    },
+    {
+      "w": "churn",
+      "pos": "n.",
+      "m": "流失率",
+      "e": "Churn dropped after the fix.",
+      "ec": "修完之后流失率降了。"
+    },
+    {
+      "w": "feedback",
+      "pos": "n.",
+      "m": "反馈",
+      "e": "Early feedback is positive.",
+      "ec": "早期反馈不错。"
+    },
+    {
+      "w": "iteration",
+      "pos": "n.",
+      "m": "迭代",
+      "e": "Ship a small iteration weekly.",
+      "ec": "每周发一个小迭代。"
+    },
+    {
+      "w": "rollout",
+      "pos": "n.",
+      "m": "推广",
+      "e": "The rollout covers three cities.",
+      "ec": "这轮推广覆盖三个城市。"
+    },
+    {
+      "w": "launch",
+      "pos": "n.",
+      "m": "上线",
+      "e": "Launch moved to next month.",
+      "ec": "上线推到下个月。"
+    },
+    {
+      "w": "incident",
+      "pos": "n.",
+      "m": "事故",
+      "e": "The incident lasted eleven minutes.",
+      "ec": "事故持续了十一分钟。"
+    },
+    {
+      "w": "outage",
+      "pos": "n.",
+      "m": "宕机",
+      "e": "The outage hit checkout.",
+      "ec": "宕机影响了结账。"
+    },
+    {
+      "w": "root",
+      "pos": "n.",
+      "m": "根因",
+      "e": "We found the root cause.",
+      "ec": "找到根因了。"
+    },
+    {
+      "w": "postmortem",
+      "pos": "n.",
+      "m": "复盘",
+      "e": "Write a short postmortem.",
+      "ec": "写个简短复盘。"
+    },
+    {
+      "w": "compliance",
+      "pos": "n.",
+      "m": "合规",
+      "e": "Compliance signed off.",
+      "ec": "合规通过了。"
+    },
+    {
+      "w": "audit",
+      "pos": "n.",
+      "m": "审计",
+      "e": "The audit starts next week.",
+      "ec": "审计下周开始。"
+    },
+    {
+      "w": "policy",
+      "pos": "n.",
+      "m": "制度",
+      "e": "Read the travel policy.",
+      "ec": "看下差旅制度。"
+    },
+    {
+      "w": "reimburse",
+      "pos": "v.",
+      "m": "报销",
+      "e": "Submit receipts to get reimbursed.",
+      "ec": "交小票报销。"
+    },
+    {
+      "w": "approve",
+      "pos": "v.",
+      "m": "批准",
+      "e": "My manager approved it.",
+      "ec": "我经理批了。"
+    },
+    {
+      "w": "decline",
+      "pos": "v.",
+      "m": "婉拒",
+      "e": "We had to decline the offer.",
+      "ec": "只能婉拒这个提议。"
+    },
+    {
+      "w": "postpone",
+      "pos": "v.",
+      "m": "推迟",
+      "e": "Let's postpone to Thursday.",
+      "ec": "推到周四吧。"
+    },
+    {
+      "w": "confirm",
+      "pos": "v.",
+      "m": "确认",
+      "e": "Please confirm by noon.",
+      "ec": "中午前确认。"
+    },
+    {
+      "w": "clarify",
+      "pos": "v.",
+      "m": "澄清",
+      "e": "Could you clarify the second point?",
+      "ec": "第二点能澄清一下吗？"
+    },
+    {
+      "w": "attach",
+      "pos": "v.",
+      "m": "附上",
+      "e": "I attached the file below.",
+      "ec": "文件附在下面了。"
+    },
+    {
+      "w": "circulate",
+      "pos": "v.",
+      "m": "传阅",
+      "e": "Circulate it to the team.",
+      "ec": "发给团队传阅。"
+    },
+    {
+      "w": "cc",
+      "pos": "v.",
+      "m": "抄送",
+      "e": "Cc me on that thread.",
+      "ec": "那串邮件抄送我。"
+    },
+    {
+      "w": "signature",
+      "pos": "n.",
+      "m": "签名",
+      "e": "Add your signature block.",
+      "ec": "加上签名栏。"
+    }
+  ]
+}

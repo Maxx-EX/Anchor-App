@@ -1,0 +1,2369 @@
+{
+  "format": "anchor/pack",
+  "schema": 1,
+  "id": "adv",
+  "lang": "en",
+  "title": "长难词",
+  "note": "300 条 · 论文与雅思阅读的高阶词",
+  "version": 3,
+  "updated": "2026-12-10",
+  "count": 300,
+  "words": [
+    {
+      "w": "celebrity",
+      "ph": "sɪ'lebrɪtɪ",
+      "pos": "n",
+      "m": "名人，名流；著名，名声，名望",
+      "e": "a sporting celebrity",
+      "ec": "体育明星"
+    },
+    {
+      "w": "superfluous",
+      "ph": "suː'pɜːflʊəs; sjuː-",
+      "pos": "adj",
+      "m": "多余的；不必要的；奢侈的",
+      "e": "a modern building with no superfluous decoration",
+      "ec": "一栋没有多余装饰的现代建筑"
+    },
+    {
+      "w": "credential",
+      "ph": "krɪ'denʃ(ə)l",
+      "pos": "n",
+      "m": "证书；凭据；国书"
+    },
+    {
+      "w": "harassment",
+      "ph": "'hærəsm(ə)nt; hə'ræsm(ə)nt",
+      "pos": "n",
+      "m": "骚扰；烦恼",
+      "e": "African-Americans have been complaining about police harassment for years.",
+      "ec": "美国黑人多年来一直抱怨受到警察的骚扰。",
+      "p": "sexual harassment 性骚扰"
+    },
+    {
+      "w": "characterise",
+      "ph": "'kærəktəraɪz",
+      "pos": "vt",
+      "m": "表示…的特性； 描述…的特性"
+    },
+    {
+      "w": "credentials",
+      "ph": "krə'denʃlz",
+      "pos": "n",
+      "m": "证明书； 证件；资格",
+      "e": "Her academic credentials include an MA and a PhD.",
+      "ec": "她的学历是文学硕士和哲学博士。",
+      "p": "credentials committee 资格审查委员会；证件审核委员会"
+    },
+    {
+      "w": "contagious",
+      "ph": "kən'teɪdʒəs",
+      "pos": "adj",
+      "m": "传染性的， 会蔓延的",
+      "e": "The patient is still highly contagious.",
+      "ec": "这个病人仍然有很强的传染性。",
+      "p": "contagious disease 接触传染病"
+    },
+    {
+      "w": "devastate",
+      "ph": "'devəsteɪt",
+      "pos": "v",
+      "m": "破坏，蹂躏",
+      "e": "The city centre was devastated by the bomb.",
+      "ec": "市中心被这枚炸弹摧毁了。"
+    },
+    {
+      "w": "palpitate",
+      "ph": "'pælpɪteɪt",
+      "pos": "v",
+      "m": "心脏急速跳动；人擅抖",
+      "e": "He felt suddenly faint, and his heart began to palpitate.",
+      "ec": "他突然感到晕厥，心脏也开始悸动。"
+    },
+    {
+      "w": "rehabilitate",
+      "ph": "riːə'bɪlɪteɪt",
+      "pos": "v",
+      "m": "恢复地位；使残疾者恢复正常的生活",
+      "e": "a special unit for rehabilitating stroke patients",
+      "ec": "协助中风患者康复的特殊病房"
+    },
+    {
+      "w": "tributary",
+      "ph": "'trɪbjʊt(ə)rɪ",
+      "pos": "n&a",
+      "m": "支流(的)",
+      "e": "...the Napo river, a tributary of the Amazon.",
+      "ec": "...纳波河，亚马孙河的一条支流。"
+    },
+    {
+      "w": "excrement",
+      "ph": "'ekskrɪm(ə)nt",
+      "pos": "n",
+      "m": "排泄物，粪便",
+      "e": "The cage smelled of excrement.",
+      "ec": "这个笼子闻起来有粪便味。",
+      "p": "human excrement 人类排泄物"
+    },
+    {
+      "w": "meticulous",
+      "ph": "mə'tɪkjələs",
+      "pos": "adj",
+      "m": "谨小慎微的；过细的",
+      "e": "He was so meticulous about everything.",
+      "ec": "他对任何事情都很小心谨慎。"
+    },
+    {
+      "w": "oscillate",
+      "ph": "'ɒsɪleɪt",
+      "pos": "v",
+      "m": "摆动，振动；踌躇，犹豫",
+      "e": "The stock market is oscillating wildly at the moment.",
+      "ec": "股票市场现在正急剧波动。"
+    },
+    {
+      "w": "rendezvous",
+      "ph": "'rɒndɪvuː; -deɪvuː",
+      "pos": "n",
+      "m": "约会；集会，聚会之地点",
+      "e": "plans for a secret rendezvous",
+      "ec": "秘密约会的计划"
+    },
+    {
+      "w": "congruent",
+      "ph": "'kɒŋgrʊənt",
+      "pos": "adj",
+      "m": "适合的，一致的，全等的",
+      "e": "They want to work in an organization whose values are congruent with their own.",
+      "ec": "他们想在一家与他们自己的价值观相同的组织里工作。"
+    },
+    {
+      "w": "hereditary",
+      "ph": "hɪ'redɪt(ə)rɪ",
+      "pos": "adj",
+      "m": "遗传的; 世袭的",
+      "e": "a hereditary peer",
+      "ec": "世袭贵族",
+      "p": "hereditary disease [医]遗传性疾病"
+    },
+    {
+      "w": "misappropriate",
+      "ph": "mɪsə'prəʊprɪeɪt",
+      "pos": "v",
+      "m": "滥用，误用",
+      "e": "He claimed the finance manager had misappropriated company funds.",
+      "ec": "他声称财务经理挪用了公司资金。"
+    },
+    {
+      "w": "picturesque",
+      "ph": ",pɪktʃə'resk",
+      "pos": "adj",
+      "m": "似画的，生动的",
+      "e": "a quiet fishing village with a picturesque harbour",
+      "ec": "拥有一座美丽港口的宁静渔村",
+      "p": "picturesque scenery 山清水秀；景色如画"
+    },
+    {
+      "w": "scapegoat",
+      "ph": "'skeɪpgəʊt",
+      "pos": "n",
+      "m": "替罪羊",
+      "e": "I don't think I deserve to be made the scapegoat for a couple of bad results.",
+      "ec": "我认为我不该为出现的一些不良后果充当替罪羊。"
+    },
+    {
+      "w": "tolerable",
+      "ph": "'tɒl(ə)rəb(ə)l",
+      "pos": "adj",
+      "m": "可忍受的，可容许的，尚好的",
+      "e": "The apartment is really too small, but it’s tolerable for the time being.",
+      "ec": "这套公寓实在太小，不过暂时还能凑合。"
+    },
+    {
+      "w": "commotion",
+      "ph": "kə'məʊʃ(ə)n",
+      "pos": "n",
+      "m": "混乱，动乱",
+      "e": "They heard a commotion downstairs.",
+      "ec": "他们听见楼下一阵骚动。",
+      "p": "civil commotion 民众骚乱"
+    },
+    {
+      "w": "exuberant",
+      "ph": "ɪg'z(j)uːb(ə)r(ə)nt; eg-",
+      "pos": "adj",
+      "m": "茂盛的，精力充沛的",
+      "e": "So the exuberant young girl with dark hair and blue eyes decided to become a screen actress.",
+      "ec": "因此，这个充满活力的年轻黑发碧眼女孩决定成为一名荧屏演员。"
+    },
+    {
+      "w": "lucrative",
+      "ph": "'luːkrətɪv",
+      "pos": "adj",
+      "m": "有利的，赚钱的",
+      "e": "Thousands of ex-army officers have found lucrative jobs in private security firms.",
+      "ec": "成千上万的退役军官在私人保安公司找到了薪水丰厚的工作。"
+    },
+    {
+      "w": "percussion",
+      "ph": "pə'kʌʃ(ə)n",
+      "pos": "n",
+      "m": "碰撞；震动",
+      "p": "percussion instrument 打击乐器"
+    },
+    {
+      "w": "prestigious",
+      "ph": "pre'stɪdʒəs",
+      "pos": "adj",
+      "m": "有威信的；有声望的",
+      "e": "a prestigious literary award",
+      "ec": "享有盛名的文学奖"
+    },
+    {
+      "w": "transfuse",
+      "ph": "træns'fjuːz; trɑːns-; -nz-",
+      "pos": "v",
+      "m": "给输血",
+      "e": "There are no rules about when to transfuse and who to do it to.",
+      "ec": "从来没有相关规定，在什么时候什么人应该被输血。"
+    },
+    {
+      "w": "unparalleled",
+      "ph": "ʌn'pærəleld",
+      "pos": "adj",
+      "m": "无双的， 无比的， 空前的",
+      "e": "an achievement unparalleled in sporting history",
+      "ec": "体育史上空前的成就"
+    },
+    {
+      "w": "extinguisher",
+      "ph": "ɪk'stɪŋgwɪʃə(r)",
+      "pos": "n",
+      "m": "灭火器； 灭火者",
+      "e": "Check the expiry date for all foam extinguisher.",
+      "ec": "检查所有泡沫灭火器的过期时间。",
+      "p": "fire extinguisher 灭火器"
+    },
+    {
+      "w": "stabilise",
+      "ph": "'steɪbəlaɪz",
+      "pos": "v",
+      "m": "稳定， 稳固",
+      "e": "However, after three weeks of cold exposure, body weight began to stabilise.",
+      "ec": "不过，暴露在寒冷中三周后，体重就开始稳定下来。"
+    },
+    {
+      "w": "suppression",
+      "ph": "sə'preʃn",
+      "pos": "n",
+      "m": "镇压， 压制， 抑制； 扑灭",
+      "p": "noise suppression 噪声抑制"
+    },
+    {
+      "w": "perpetrate",
+      "ph": "'pɜːpətreɪt",
+      "pos": "vt",
+      "m": "做， 犯",
+      "e": "Who could have perpetrated such a dreadful crime?",
+      "ec": "谁会犯下如此可怕的罪行？"
+    },
+    {
+      "w": "influenza",
+      "ph": "ˌɪnflu'enzə",
+      "pos": "n",
+      "m": "流行性感冒",
+      "e": "All the medical workers in the region helped to put down the influenza epidemic.",
+      "ec": "这个地区的所有医务工作者参加了消灭流行性感冒的工作。",
+      "p": "influenza virus 流感病毒"
+    },
+    {
+      "w": "cultivation",
+      "ph": "ˌkʌltɪ'veɪʃn",
+      "pos": "n",
+      "m": "耕种， 耕作； 培养， 教育",
+      "e": "soil cultivation",
+      "ec": "土壤耕作",
+      "p": "intensive cultivation 精耕细作；密集耕作"
+    },
+    {
+      "w": "simplistic",
+      "ph": "sɪm'plɪstɪk",
+      "pos": "adj",
+      "m": "过分单纯化的， 过分简单化的",
+      "e": "This is a very simplistic approach to the problem.",
+      "ec": "这应该对该问题过分简单化的处理办法。"
+    },
+    {
+      "w": "propellant",
+      "ph": "prə'pelənt",
+      "pos": "n",
+      "m": "喷射剂； 推进物， 推进剂",
+      "e": "...a propellant for nuclear rockets.",
+      "ec": "...一批核火箭燃料。",
+      "p": "aerosol propellant 气溶胶喷射剂；气溶胶火箭燃料"
+    },
+    {
+      "w": "accreditation",
+      "ph": "əˌkredɪ'teɪʃn",
+      "pos": "n",
+      "m": "证明合格， 鉴定合格",
+      "p": "accreditation system 制证系统；认可体系"
+    },
+    {
+      "w": "abstraction",
+      "ph": "æb'strækʃn",
+      "pos": "n",
+      "m": "抽象",
+      "e": "He’s always talking in abstractions.",
+      "ec": "他老是谈抽象的东西。",
+      "p": "data abstraction 数据抽象"
+    },
+    {
+      "w": "germinate",
+      "ph": "'dʒɜːmɪneɪt",
+      "pos": "v",
+      "m": "发芽， 生长； 发展",
+      "e": "The idea of setting up his own company began to germinate in his mind.",
+      "ec": "他萌生了自己开公司的想法。"
+    },
+    {
+      "w": "absenteeism",
+      "ph": "ˌæbsən'tiːɪzəm",
+      "pos": "n",
+      "m": "旷课； 旷工",
+      "e": "Alcohol is associated with many serious social and developmental issues, including violence, child neglect and abuse, and absenteeism in the workplace.",
+      "ec": "酒精造成许多严重的社会和发展问题，如暴力、儿童遭受忽视和虐待以及旷工等问题。"
+    },
+    {
+      "w": "presuppose",
+      "ph": "ˌpriːsə'pəuz",
+      "pos": "vt",
+      "m": "预先假定…属实； 认为， 假设； 以…为先决条件， 以…为前提",
+      "e": "The idea of heaven presupposes the existence of God.",
+      "ec": "天堂的说法首先认定了上帝的存在。"
+    },
+    {
+      "w": "overlapping",
+      "ph": "ˌəuvə'læpɪŋ",
+      "pos": "adj",
+      "m": "重叠的； 共通的",
+      "e": "That is one difference between timeboxed iterations and overlapping iterations.",
+      "ec": "那是时间框迭代和重叠迭代的一个区别。",
+      "p": "overlap ratio 纵向重合度；重叠比"
+    },
+    {
+      "w": "calibrate",
+      "ph": "'kælɪbreɪt",
+      "pos": "vt",
+      "m": "标定， 划分； 校准刻度",
+      "e": "...instructions on how to calibrate a thermometer.",
+      "ec": "…校准温度计的说明。"
+    },
+    {
+      "w": "recalcitrant",
+      "ph": "rɪ'kælsɪtrənt",
+      "pos": "adj",
+      "m": "顽抗的， 反抗的",
+      "e": "a recalcitrant pupil",
+      "ec": "一名不服管教的学生"
+    },
+    {
+      "w": "prominence",
+      "ph": "'prɒmɪnəns",
+      "pos": "n",
+      "m": "突出， 显著； 卓越； 重要",
+      "e": "He came to prominence during the World Cup.",
+      "ec": "他在该世界杯期间一举成名。"
+    },
+    {
+      "w": "overshadow",
+      "ph": "ˌəuvə'ʃædəu",
+      "pos": "vt",
+      "m": "给…蒙上阴影； 使扫兴； 使黯然失色",
+      "e": "Fears for the president's safety could overshadow his peace-making mission.",
+      "ec": "对总统安全的担心会给他的和平促进任务蒙上阴影。"
+    },
+    {
+      "w": "subsidise",
+      "ph": "'sʌbsɪdaɪz",
+      "pos": "vt",
+      "m": "津贴， 资助",
+      "e": "Now the questions are: why should northern European taxpayers be required to subsidise Greek voters given their failure to control their own government?",
+      "ec": "现在的问题是：希腊的选民未能看管好自己的政府，为什么要北欧国家的纳税人去资助他们？"
+    },
+    {
+      "w": "internationalist",
+      "ph": "ˌɪntə'næʃnəlɪst",
+      "pos": "adj",
+      "m": "国际主义者的",
+      "e": "...a more genuinely internationalist view of U.S. participation in peacekeeping.",
+      "ec": "...一种美国参与维和的更真诚的国际主义观点。"
+    },
+    {
+      "w": "gregarious",
+      "ph": "grɪ'geəriəs",
+      "pos": "adj",
+      "m": "群居的； 合群的； 爱交际的",
+      "e": "She is such a gregarious and outgoing person.",
+      "ec": "她就是这样一个爱社交而且外向的人。"
+    },
+    {
+      "w": "holistically",
+      "ph": "həu'lɪstɪkli",
+      "pos": "adv",
+      "m": "整体地， 全盘地",
+      "e": "This lets us see more of the whole picture, look at problems more holistically, and take corrective action sooner.",
+      "ec": "这使得我们可以看到更多的整体画面，更轻松地查看问题，更快地采取适当的行动。"
+    },
+    {
+      "w": "refinement",
+      "ph": "rɪ'faɪnmənt",
+      "pos": "n",
+      "m": "精巧的附件， 精制的改良品； 精炼； 文雅",
+      "e": "Some further refinement is needed.",
+      "ec": "需要进一步的改进。",
+      "p": "grain refinement 晶粒细化"
+    },
+    {
+      "w": "stockpile",
+      "ph": "'stɒkpaɪl",
+      "pos": "n",
+      "m": "〔物资的大量〕储备",
+      "e": "The two leaders also approved treaties to cut stockpiles of chemical weapons.",
+      "ec": "两位领导人也都赞同削减化学武器储备的条约。"
+    },
+    {
+      "w": "arthritis",
+      "ph": "ɑː'θraɪtɪs",
+      "pos": "n",
+      "m": "关节炎",
+      "e": "I have a touch of arthritis in the wrist.",
+      "ec": "我的手腕有轻微关节炎。",
+      "p": "rheumatoid arthritis 风湿性关节炎"
+    },
+    {
+      "w": "incendiary",
+      "ph": "ɪn'sendɪəri",
+      "pos": "adj",
+      "m": "放火的， 能引起燃烧的； 煽动性的",
+      "e": "a hip-hop album with incendiary lyrics",
+      "ec": "充满煽动性歌词的嘻哈乐专辑"
+    },
+    {
+      "w": "materialistic",
+      "ph": "məˌtɪəriə'lɪstɪk",
+      "pos": "adj",
+      "m": "唯物主义的； 物质享乐主义的， 贪图享乐的",
+      "e": "He’s so materialistic.",
+      "ec": "他太实利主义了。"
+    },
+    {
+      "w": "generative",
+      "ph": "'dʒenərətɪv",
+      "pos": "adj",
+      "m": "生殖的， 生产的； 有生产能力的",
+      "e": "the generative power of the life force",
+      "ec": "生命力的生成能力",
+      "p": "generative grammar 生成文法；衍生语法"
+    },
+    {
+      "w": "utilisation",
+      "ph": "ˌjuːtəlaɪ'zeɪʃn",
+      "pos": "n",
+      "m": "利用",
+      "e": "The two sides have also pledged to enhance cooperation in tourism, and the protection and utilisation of cultural heritage.",
+      "ec": "双方承诺在旅游、文化遗产保护和利用等领域加强交流合作。"
+    },
+    {
+      "w": "breakwater",
+      "ph": "'breɪkwɔːtə(r)",
+      "pos": "n",
+      "m": "防浪堤",
+      "e": "They riprapped the breakwater with stone.",
+      "ec": "他们以乱石基巩固防波堤。",
+      "p": "mound breakwater 堆石防波堤；斜坡式防波堤"
+    },
+    {
+      "w": "discerning",
+      "ph": "dɪ'sɜːnɪŋ",
+      "pos": "adj",
+      "m": "有识别力的， 眼光敏锐的",
+      "e": "an ideal tour for the discerning traveller",
+      "ec": "对具鉴赏品位的游客而言一次理想之旅"
+    },
+    {
+      "w": "dissemination",
+      "ph": "dɪˌsemɪ'neɪʃn",
+      "pos": "n",
+      "m": "散布， 传播",
+      "e": "He had their own uniqueness and vitality, and dissemination of a value concept.",
+      "ec": "他有了自己的独特性和生命力，并传播一种价值理念。",
+      "p": "information dissemination 信息传递；情报传播；资讯发布"
+    },
+    {
+      "w": "earthworm",
+      "ph": "'ɜːθwɜːm",
+      "pos": "n",
+      "m": "蚯蚓； 小人",
+      "e": "That chick pecks out an earthworm from the earth.",
+      "ec": "那只小鸡从土里啄出一条蚯蚓。"
+    },
+    {
+      "w": "washington",
+      "ph": "ˈwɒʃɪŋtən",
+      "pos": "n",
+      "m": "华盛顿",
+      "e": "What time does the train get into Washington?",
+      "ec": "这趟火车什么时间到达华盛顿?",
+      "p": "george washington 乔治·华盛顿（美国第一位总统）"
+    },
+    {
+      "w": "accumulation",
+      "ph": "əkjuːmjʊ'leɪʃ(ə)n",
+      "pos": "n",
+      "m": "积聚,堆积物",
+      "e": "...an accumulation of experience and knowledge.",
+      "ec": "…经验和知识的一种积累。",
+      "p": "accumulation fund 公积金；积累基金"
+    },
+    {
+      "w": "fossilization",
+      "pos": "n",
+      "m": "化石作用"
+    },
+    {
+      "w": "symbiotic",
+      "ph": "sɪmbaɪ'ɒtɪk",
+      "pos": "adj",
+      "m": "共生的",
+      "e": "...fungi that have a symbiotic relationship with the trees of these northwestern forests.",
+      "ec": "...与这些位于西北部的森林里的树木存在共生关系的真菌。",
+      "p": "symbiotic relationship 共生关系；共栖关系"
+    },
+    {
+      "w": "sociologist",
+      "ph": ",səʊsɪ'ɒlədʒɪst",
+      "pos": "n",
+      "m": "社会学家",
+      "e": "Not only is social class supposed not to exist in America, it is almost a dirty word—“America's forbidden thought”, in the words of one sociologist.",
+      "ec": "美国不仅不应该存在社会阶级，而且那几乎是一个肮脏的词——用一位社会学家的话来说就是“美国所禁忌的思想”。"
+    },
+    {
+      "w": "egalitarian",
+      "ph": "ɪ,gælɪ'teərɪən",
+      "pos": "adj",
+      "m": "平等主义的",
+      "e": "an egalitarian society",
+      "ec": "人人平等的社会"
+    },
+    {
+      "w": "wavelength",
+      "ph": "'weɪvleŋθ; -leŋkθ",
+      "pos": "n",
+      "m": "波长",
+      "e": "Sunlight consists of different wavelengths of radiation.",
+      "ec": "阳光由波长不同的射线组成。",
+      "p": "wavelength division 波分"
+    },
+    {
+      "w": "equatorial",
+      "ph": ",ekwə'tɔːrɪəl",
+      "pos": "adj",
+      "m": "(近)赤道的",
+      "e": "equatorial rain forests",
+      "ec": "赤道雨林",
+      "p": "equatorial guinea n. 赤道几内亚（西非国家）"
+    },
+    {
+      "w": "adulthood",
+      "ph": "'ædʌlthʊd",
+      "pos": "n",
+      "m": "成人期",
+      "e": "Few people nowadays are able to maintain friendships into adulthood.",
+      "ec": "现今很少有人能够把友谊维持到成年。",
+      "p": "young adulthood 成年早期"
+    },
+    {
+      "w": "illumination",
+      "ph": "ɪ,ljuːmɪ'neɪʃən",
+      "pos": "n",
+      "m": "阐明, 启发",
+      "e": "The only illumination came from a small window high in the opposite wall.",
+      "ec": "惟一的照明来自对面墙上位于高处的一扇小窗户。",
+      "p": "illumination intensity 光照强度；照度"
+    },
+    {
+      "w": "naturalistic",
+      "ph": "nætʃ(ə)rə'lɪstɪk",
+      "pos": "adj",
+      "m": "自然的, 自然主义的",
+      "e": "These drawings are among his most naturalistic.",
+      "ec": "这是他最具写实主义色彩作品中的几幅。"
+    },
+    {
+      "w": "subtractive",
+      "ph": "səbːtræktɪv",
+      "pos": "adj",
+      "m": "减去的,负的"
+    },
+    {
+      "w": "incubation",
+      "ph": "ɪŋkjʊ'beɪʃ(ə)n",
+      "pos": "n",
+      "m": "孵化, 熟虑",
+      "e": "Resourcing incubation has to be a part of planning – otherwise the natural tendency is to suck up all the resources for the critical activity of the day.",
+      "ec": "为孵化项目分配资源必须是计划的一部分，否则所有的资源都会被日常紧要事务所占用，这是自然的趋势。",
+      "p": "incubation period 发酵周期；孵育期；保温培养期"
+    },
+    {
+      "w": "alertness",
+      "ph": "ə'lɜːtnəs",
+      "pos": "n",
+      "m": "警戒, 机敏",
+      "e": "Environmental issues such as noise and level of alertness may interfere with learning new behaviors.",
+      "ec": "环境问题诸如噪音和警戒的水平也许会妨碍新行为的学习。"
+    },
+    {
+      "w": "interstellar",
+      "ph": ",ɪntə'stelə",
+      "pos": "adj",
+      "m": "星际的",
+      "e": "...interstellar space.",
+      "ec": "...星际空间。",
+      "p": "interstellar dust [天]星际尘埃"
+    },
+    {
+      "w": "lithosphere",
+      "ph": "'lɪθəsfɪə",
+      "pos": "n",
+      "m": "[地]岩石圈",
+      "e": "Even the planet's outer skin, or lithosphere, has been transformed.",
+      "ec": "甚至于地球的表层——岩石圈——也已经被改变了。"
+    },
+    {
+      "w": "amplification",
+      "ph": ",æmplɪfɪ'keɪʃən",
+      "pos": "n",
+      "m": "扩大",
+      "e": "Since the Greek language in which John wrote had no exclamation marks, he used an amplification technique that is common in Scriptures.",
+      "ec": "后来约翰用希腊语写作没有惊叹的标志，他在经文中普片的使用用一种放大的手法。",
+      "p": "amplification factor [计]放大系数；放大因数"
+    },
+    {
+      "w": "diversification",
+      "ph": "daɪ,vɜːsɪfɪ'keɪʃən",
+      "pos": "n",
+      "m": "变化, 多样化",
+      "e": "The idea behind diversification is to invest in a large number of assets so that a loss in any particular investment is minimized by gains in others.",
+      "ec": "多元化背后的想法是投资一个数额巨大的资产，这样任何特定投资的损失都被其他投资获得的收益最小化了。",
+      "p": "business diversification 多元化经营；经营多角化"
+    },
+    {
+      "w": "photosynthesis",
+      "ph": ",fəʊtə(ʊ)'sɪnθɪsɪs",
+      "pos": "n",
+      "m": "光合作用",
+      "e": "It has at least one gene necessary for photosynthesis—so far it’s the only animal known with this ability.",
+      "ec": "它有至少一个基因是光合作用所必需的——到目前为止这是唯一被发现具有此项能力的动物。",
+      "p": "net photosynthesis 净光合作用；净光能合成"
+    },
+    {
+      "w": "centralize",
+      "ph": "'sentrəlaiz",
+      "pos": "v",
+      "m": "集聚, 集中",
+      "e": "plans to centralize the company’s U.S. activities",
+      "ec": "公司对在美国的业务活动进行统一管理的计划"
+    },
+    {
+      "w": "parasitism",
+      "ph": "'pærəsaɪtɪzəm",
+      "pos": "n",
+      "m": "寄生状态, 寄生病"
+    },
+    {
+      "w": "homestead",
+      "ph": "'həʊmsted",
+      "pos": "n",
+      "m": "家宅，宅基",
+      "e": "He looked around, not just up the road but toward the homestead and edge of the woods.",
+      "ec": "他向四周看了看，看了看路上也看了看宅基地和树林的边缘。",
+      "p": "homestead act （美）宅地法"
+    },
+    {
+      "w": "interglacial",
+      "ph": "ɪntə'gleɪsɪəl; -ʃ(ə)l",
+      "pos": "adj",
+      "m": "间冰期的",
+      "e": "This new investigation shows temperature 'spikes' within some of the interglacial periods over the last 340,000 years.",
+      "ec": "这项新的调查显示在过去的340,000年气温都“被钉在”间冰期内。"
+    },
+    {
+      "w": "navigational",
+      "ph": ",nævɪ'geɪʃnəl",
+      "pos": "adj",
+      "m": "导航的, 航行的",
+      "e": "The crash was a direct result of inadequate navigational aids.",
+      "ec": "坠机是导航不力的直接后果。",
+      "p": "navigational aid 导航辅助设备"
+    },
+    {
+      "w": "wallpaper",
+      "ph": "'wɔːlpeɪpə",
+      "pos": "n",
+      "m": "墙纸",
+      "e": "...the wallpaper in the bedroom.",
+      "ec": "…卧室里的墙纸。"
+    },
+    {
+      "w": "saltwater",
+      "ph": "'sɔːlt'wɔːtə",
+      "pos": "adj",
+      "m": "盐水的, 海产的",
+      "e": "saltwater fish",
+      "ec": "海鱼",
+      "p": "saltwater fish 咸水鱼"
+    },
+    {
+      "w": "hampshire",
+      "ph": "'hæmpʃə",
+      "pos": "n",
+      "m": "汉普郡(英国南部之一郡)",
+      "e": "Only in 1809, when she returned to Hampshire and settled in the cottage on the Chawton estate of her brother Edward, could she devote herself to her work again.",
+      "ec": "在那儿，写作几不可能。 直到1809年，她回到汉普郡，安置在兄长爱德华在查顿的一所小屋中，才能够再次全心投入到自己的工作中去。",
+      "p": "university of new hampshire 新罕布什尔大学"
+    },
+    {
+      "w": "incursion",
+      "ph": "ɪn'kɜːʃ(ə)n",
+      "pos": "n",
+      "m": "侵犯，入侵",
+      "e": "...armed incursions into border areas by rebel forces.",
+      "ec": "...叛军武装入侵边境地区。"
+    },
+    {
+      "w": "retrieval",
+      "ph": "rɪ'triːvl",
+      "pos": "n",
+      "m": "取回，补偿",
+      "e": "...electronic storage and retrieval systems.",
+      "ec": "…电子存储和读取系统。",
+      "p": "information retrieval 信息检索；情报检索"
+    },
+    {
+      "w": "grandiose",
+      "ph": "'grændɪəʊs",
+      "pos": "adj",
+      "m": "宏伟的,堂皇的",
+      "e": "These proposals have nothing to do with grandiose schemes for reinventing market capitalism.",
+      "ec": "这些提议与改造市场资本主义的宏伟计划毫不相干。"
+    },
+    {
+      "w": "officially",
+      "ph": "ə'fɪʃəlɪ",
+      "pos": "adv",
+      "m": "职务上, 正式",
+      "e": "The new church was officially opened on July 5th.",
+      "ec": "新教堂于7月5日正式启用。"
+    },
+    {
+      "w": "amendment",
+      "ph": "ə'men(d)m(ə)nt",
+      "pos": "n",
+      "m": "改善, 改正",
+      "e": "constitutional amendments",
+      "ec": "宪法修正案",
+      "p": "first amendment 第一修正案（美国宪法，内容有关新闻、出版自由等）"
+    },
+    {
+      "w": "germanium",
+      "ph": "dʒɜː'meɪnɪəm",
+      "pos": "n",
+      "m": "锗",
+      "e": "It s also the first germanium laser to operate at room temperature.",
+      "ec": "这同样也是第一速在室温下得到控制的锗激光。"
+    },
+    {
+      "w": "romanticism",
+      "ph": "rə(ʊ)'mæntɪsɪz(ə)m",
+      "pos": "n",
+      "m": "浪漫精神, 浪漫主义",
+      "e": "Her determined romanticism was worrying me.",
+      "ec": "她坚定的浪漫主义正让我担心着呢。"
+    },
+    {
+      "w": "biologically",
+      "pos": "adv",
+      "m": "生物学地",
+      "e": "We also, biologically, don't compensate for these calories when we eat.",
+      "ec": "而且，生物学上，我们在吃时不赔偿这些卡路里。"
+    },
+    {
+      "w": "overcrowd",
+      "ph": "əʊvə'kraʊd",
+      "pos": "v",
+      "m": "过度拥挤",
+      "e": "Do not overcrowd the fish.",
+      "ec": "不要过度拥挤的鱼。"
+    },
+    {
+      "w": "manifestation",
+      "ph": ",mænɪfe'steɪʃ(ə)n",
+      "pos": "n",
+      "m": "显示, 表现",
+      "e": "Different animals in the colony had different manifestations of the disease.",
+      "ec": "同一群体的不同动物对同一疾病有不同的表现形式。",
+      "p": "clinical manifestation 临床表现"
+    },
+    {
+      "w": "afterlife",
+      "ph": "'ɑːftəlaɪf",
+      "pos": "n",
+      "m": "来世, 后来的岁月"
+    },
+    {
+      "w": "multicellular",
+      "ph": "mʌltɪ'seljʊlə",
+      "pos": "adj",
+      "m": "多细胞的",
+      "e": "a multicellular organism",
+      "ec": "多细胞有机体",
+      "p": "multicellular organism 多细胞生物"
+    },
+    {
+      "w": "herbaceous",
+      "ph": "hɜː'beɪʃəs",
+      "pos": "adj",
+      "m": "草本植物的",
+      "e": "To their surprise, Ms Sagot and Dr Stevens found that all four of the most sociable species are among those forced to use herbaceous plants, and thus to build ramshackle homes.",
+      "ec": "令他们吃惊的是，萨戈女士和史蒂文斯博士发现，所有最善群居的四个种群是那些迫使运用草本植物并因此建造摇摇欲坠的巢穴的蝙蝠。",
+      "p": "herbaceous plant 草本植物"
+    },
+    {
+      "w": "indirectly",
+      "ph": ",ɪndɪ'rek(t)lɪ",
+      "pos": "adv",
+      "m": "间接地",
+      "e": "I heard the news indirectly.",
+      "ec": "这消息我是间接听来的。"
+    },
+    {
+      "w": "persuasively",
+      "ph": "pə'sweisivli",
+      "pos": "adv",
+      "m": "有说服力的"
+    },
+    {
+      "w": "collaborator",
+      "ph": "kə'læbəreɪtə",
+      "pos": "n",
+      "m": "合作者",
+      "e": "collaborators on a biography of Dickens",
+      "ec": "狄更斯传记的合著者"
+    },
+    {
+      "w": "commandment",
+      "ph": "kə'mɑːndmənt",
+      "pos": "n",
+      "m": "戒律",
+      "e": "So you would not break the third commandment.",
+      "ec": "那么你就不会违反第三条戒律。"
+    },
+    {
+      "w": "inconclusive",
+      "ph": "ɪnkən'kluːsɪv",
+      "pos": "adj",
+      "m": "非决定性的,不确定的",
+      "e": "The evidence against the two men was inconclusive.",
+      "ec": "针对这两个人的不利证据并不令人信服。"
+    },
+    {
+      "w": "rehabilitation",
+      "ph": "'riːhə,bɪlɪ'teɪʃən",
+      "pos": "n",
+      "m": "复原",
+      "e": "A second evaluation at the end of this period determines the length of time a detainee must spend in community rehabilitation.",
+      "ec": "这一时期结束时的第二次评估被用来确定被拘留者必须花多少时间进行社区康复。",
+      "p": "rehabilitation center 修复中心"
+    },
+    {
+      "w": "foresightedness",
+      "pos": "n",
+      "m": "先见之明"
+    },
+    {
+      "w": "pointillist",
+      "pos": "n",
+      "m": "点彩派画家",
+      "e": "The book is composed, like a pointillist painting, of thousands of factual details.",
+      "ec": "这本书像是一副点彩画，由成千上万证据确凿的细节组合而成。"
+    },
+    {
+      "w": "landowner",
+      "ph": "'lændəʊnə",
+      "pos": "n",
+      "m": "土地所有者",
+      "e": "wealthy landowners",
+      "ec": "有钱的地主"
+    },
+    {
+      "w": "rhythmical",
+      "ph": "'rɪðmɪkəl",
+      "pos": "adj",
+      "m": "节奏的, 合拍的",
+      "e": "Good breathing is slow, rhythmic and deep.",
+      "ec": "良好的呼吸缓慢、有节奏并且深沉。"
+    },
+    {
+      "w": "legitimately",
+      "ph": "li'dʒitimitli",
+      "pos": "adv",
+      "m": "正当地, 合理地",
+      "e": "Methods that use this comparator legitimately depend on it to compare two files, without throwing any exceptions.",
+      "ec": "使用这个比较器的方法合理地依靠它来比较两个文件，而不抛出任何异常。"
+    },
+    {
+      "w": "discoloration",
+      "ph": ",dɪskʌlə'reɪʃn",
+      "pos": "n",
+      "m": "变色, 污点",
+      "e": "Vitamin K is helpful in reducing discoloration and the appearance of capillaries.",
+      "ec": "维生素K能够帮助减少污点和外观毛细血管。"
+    },
+    {
+      "w": "sensibility",
+      "ph": ",sensɪ'bɪlɪtɪ",
+      "pos": "n",
+      "m": "敏感性,识别力",
+      "e": "her religious sensibilities",
+      "ec": "她的宗教感情"
+    },
+    {
+      "w": "immersion",
+      "ph": "ɪ'mɜːʃ(ə)n",
+      "pos": "n",
+      "m": "沉浸,专心",
+      "e": "...long-term assignments that allowed them total immersion in their subjects.",
+      "ec": "...可使他们能潜心钻研自己课题的长期任务。",
+      "p": "immersion test 浸渍试验，浸泡试验；浸没试验"
+    },
+    {
+      "w": "realistically",
+      "ph": ",riə'listikəli",
+      "pos": "adv",
+      "m": "现实地,逼真地",
+      "e": "You can’t realistically expect to win the whole competition.",
+      "ec": "你指望场场比赛都赢是不现实的。"
+    },
+    {
+      "w": "excellence",
+      "ph": "'eks(ə)l(ə)ns",
+      "pos": "n",
+      "m": "优秀, 卓越",
+      "e": "centres of academic excellence",
+      "ec": "成就卓著的学术中心",
+      "p": "operational excellence 卓越运营"
+    },
+    {
+      "w": "receptive",
+      "ph": "rɪ'septɪv",
+      "pos": "adj",
+      "m": "善于接受的,能容纳的",
+      "e": "You might find them in a more receptive mood tomorrow.",
+      "ec": "也许他们明天会更乐于接受意见。",
+      "p": "receptive field 感受野；接受域"
+    },
+    {
+      "w": "individually",
+      "ph": "ɪndɪ'vɪdjʊ(ə)lɪ",
+      "pos": "adv",
+      "m": "个别地,单独地",
+      "e": "The bridegroom thanked them all individually.",
+      "ec": "新郎向他们一一道谢。"
+    },
+    {
+      "w": "readership",
+      "ph": "'riːdəʃɪp",
+      "pos": "n",
+      "m": "读者的身分, 读者人数",
+      "e": "They are hoping that the paper will have quite a wide readership .",
+      "ec": "他们希望这份报纸会有很多读者。"
+    },
+    {
+      "w": "resilient",
+      "ph": "rɪ'zɪlɪənt",
+      "pos": "n",
+      "m": "帕特森（美国一座城市）"
+    },
+    {
+      "w": "lengthwise",
+      "ph": "'leŋθwaɪz; -ŋkθ-",
+      "pos": "adj",
+      "m": "纵长的",
+      "e": "His nose also bore a long cut lengthwise.",
+      "ec": "他的鼻腔也有一道纵向的长伤痕。"
+    },
+    {
+      "w": "obliterate",
+      "ph": "ə'blɪtəreɪt",
+      "pos": "v",
+      "m": "涂去, 删除, 使湮没"
+    },
+    {
+      "w": "predicament",
+      "ph": "prɪ'dɪkəm(ə)nt",
+      "pos": "n",
+      "m": "困境,窘状",
+      "e": "the country’s economic predicament",
+      "ec": "该国的经济困境"
+    },
+    {
+      "w": "interestingly",
+      "ph": "'ɪntrəstɪŋlɪ",
+      "pos": "adv",
+      "m": "有趣地",
+      "e": "Interestingly, none of their three children ever married.",
+      "ec": "有趣的是，他们的三个孩子都一直没有结婚。"
+    },
+    {
+      "w": "preoccupation",
+      "ph": "prɪ,ɒkjʊ'peɪʃ(ə)n",
+      "pos": "n",
+      "m": "全神贯注,当务之急",
+      "e": "Karouzos's poetry shows a profound preoccupation with the Orthodox Church.",
+      "ec": "卡鲁佐斯的诗歌表现出对东正教的深切关注。"
+    },
+    {
+      "w": "microscopy",
+      "ph": "maɪ'krɒskəpɪ",
+      "pos": "n",
+      "m": "显微镜检查,显微镜使用",
+      "e": "Not only might it have applications in fields such as microscopy, but it apparently also has the ability to optically store data forever.",
+      "ec": "它不仅可以在诸如显微镜之类的领域得到应用，显然它同时也具有实现永久性光存储的能力。",
+      "p": "electron microscopy 电子显微镜学，电子显微镜"
+    },
+    {
+      "w": "katherine",
+      "ph": "'kæθərin",
+      "pos": "n",
+      "m": "凯瑟琳（女子名）",
+      "e": "She chummed around with Katherine.",
+      "ec": "她与凯瑟琳结为密友。"
+    },
+    {
+      "w": "gondwanaland",
+      "ph": "ɡɔnd'wɑ:nəlænd",
+      "pos": "n",
+      "m": "[地]冈瓦纳大陆"
+    },
+    {
+      "w": "resentment",
+      "ph": "rɪ'zentm(ə)nt",
+      "pos": "n",
+      "m": "怨恨,愤恨",
+      "e": "She expressed resentment at being interviewed by a social worker.",
+      "ec": "她对于被一个社会工作者面试表示了怨恨。"
+    },
+    {
+      "w": "chondritic",
+      "pos": "adj",
+      "m": "球粒状陨石的",
+      "e": "The main features of a rare meteorite is rare: 1, non-chondritic meteorites were structure;",
+      "ec": "罕见珍稀陨石的主要特征是：1、陨石呈无球粒结构；"
+    },
+    {
+      "w": "preponderance",
+      "ph": "prɪ'pɒnd(ə)r(ə)ns",
+      "pos": "n",
+      "m": "优势,占优势",
+      "e": "There is a preponderance of female students in the music department.",
+      "ec": "在音乐系里女学生占大多数。"
+    },
+    {
+      "w": "confederate",
+      "ph": "kən'fed(ə)rət",
+      "pos": "n",
+      "m": "同盟者,同盟国",
+      "e": "The young woman was his confederate, of course.",
+      "ec": "这个年轻女子当然是他的同谋。",
+      "p": "confederate states of america 美利坚联盟国"
+    },
+    {
+      "w": "versatility",
+      "ph": ",vɜːsə'tɪləti:",
+      "pos": "n",
+      "m": "多功能性",
+      "e": "Its versatility, flexibility, and wide range of implementations and environments make it difficult to describe procedures to cover all cases.",
+      "ec": "其通用性、灵活性以及广泛的实现和环境，使得描述能涵盖所有情况的过程非常困难。"
+    },
+    {
+      "w": "nonfunctional",
+      "pos": "adj",
+      "m": "不运行的"
+    },
+    {
+      "w": "tremendously",
+      "ph": "tri'mendəsli",
+      "pos": "adv",
+      "m": "非常地,可怕地,惊人地"
+    },
+    {
+      "w": "militarily",
+      "pos": "adv",
+      "m": "以武力, 以军事行动"
+    },
+    {
+      "w": "pancreatic",
+      "ph": ",pænkrɪ'ætɪk",
+      "pos": "adj",
+      "m": "胰的,胰腺的",
+      "e": "...pancreatic juices.",
+      "ec": "...胰液。",
+      "p": "pancreatic cancer 胰腺癌；胰脏癌"
+    },
+    {
+      "w": "uppermost",
+      "ph": "'ʌpəməʊst",
+      "pos": "a&ad",
+      "m": "至上的，最高的",
+      "e": "President Lee says the economic benefits of that agreement were uppermost in his mind when he made the beef deal.",
+      "ec": "李明博说，他决定这项自由贸易协议时，该协议的经济利益在他心中是最重要的。"
+    },
+    {
+      "w": "affordable",
+      "ph": "ə'fɔːdəbəl",
+      "pos": "adj",
+      "m": "负担得起的",
+      "e": "...the availability of affordable housing.",
+      "ec": "…多数人支付得起的房产的供应。",
+      "p": "affordable price 可承受价"
+    },
+    {
+      "w": "viability",
+      "ph": ",vaɪə'bɪlətɪ",
+      "pos": "n",
+      "m": "生存能力",
+      "e": "It evaluates the basic viability of the project.",
+      "ec": "它估计了项目的基本生存能力。",
+      "p": "financial viability 财政活力；财务可行性"
+    },
+    {
+      "w": "enhancement",
+      "ph": "ɪn'hɑːnsm(ə)nt; en-",
+      "pos": "n",
+      "m": "增进, 增加",
+      "e": "Progressive enhancement helps us to do that because it forces us to focus on the content and build out from there.",
+      "ec": "渐进增强能够帮助我们做到这一点，因为它让我们关注内容并且从内容开始构建。",
+      "p": "image enhancement 图象增强"
+    },
+    {
+      "w": "conductivity",
+      "ph": "kɒndʌk'tɪvɪtɪ",
+      "pos": "n",
+      "m": "传导性, 传导率",
+      "e": "It possesses incredible strength and elasticity, while its exceptionally high conductivity and use in flexible semiconductors could soup up computing.",
+      "ec": "它具有难以置信的强度和弹性，而其异常的高导电性和半导体中灵活的应用可以提高计算能力。",
+      "p": "thermal conductivity 导热系数；热导率"
+    },
+    {
+      "w": "reorganize",
+      "ph": ",ri:'ɔ:ɡənaiz",
+      "pos": "v",
+      "m": "改组, 整顿",
+      "e": "Our office is being completely reorganized.",
+      "ec": "我们办公室正在彻底改组。"
+    },
+    {
+      "w": "healthful",
+      "ph": "'helθfʊl; -f(ə)l",
+      "pos": "adj",
+      "m": "有益健康的",
+      "e": "healthful mountain air",
+      "ec": "有利于健康的山区空气"
+    },
+    {
+      "w": "cohesiveness",
+      "ph": "kəu'hi:sivnis",
+      "pos": "n",
+      "m": "粘合, 凝聚性",
+      "e": "We see human civilizations begin throughout both North and South America with different levels of complexity, technology and cohesiveness.",
+      "ec": "我们看到北美洲和南美洲的人类文明在复杂性、技术力和凝聚力上以不同的水平展开。"
+    },
+    {
+      "w": "classicism",
+      "ph": "'klæsɪsɪz(ə)m",
+      "pos": "n",
+      "m": "古典主义,古典风格",
+      "e": "The great thing about classicism for Gadamer, or what he calls \"tradition,\" is that it's something we can share.",
+      "ec": "对于伽达默尔来说古典主义，或者传统，最伟大之处是这是我们可以分享的。"
+    },
+    {
+      "w": "vegetative",
+      "ph": "'vedʒɪtətɪv; -teɪtɪv",
+      "pos": "adj",
+      "m": "植物生长的,植物人状态的",
+      "e": "She was in what was described as a vegetative state.",
+      "ec": "她处于一种被称为植物人的状态。",
+      "p": "vegetative growth 营养生长"
+    },
+    {
+      "w": "attractiveness",
+      "ph": "ə'træktivnis",
+      "pos": "n",
+      "m": "魅力, 吸引力",
+      "e": "Do people believe anyone has one and only one measure of attractiveness?",
+      "ec": "难道人们真的认为吸引力只有一个衡量的尺度吗？",
+      "p": "physical attractiveness 外表吸引力；体态吸引力"
+    },
+    {
+      "w": "exportation",
+      "ph": ",ekspɔː'teɪʃən",
+      "pos": "n",
+      "m": "出口",
+      "e": "\"The laws prohibiting such exportation must be reinstated as soon as possible, \" he said.",
+      "ec": "“关于禁止出口珍稀林木的法案必须尽快得到恢复，”他说。"
+    },
+    {
+      "w": "patriarch",
+      "ph": "'peɪtrɪɑːk",
+      "pos": "n",
+      "m": "家长, 族长, 创办人",
+      "e": "The patriarch of the house, Mr. Jawad, rules it with a ferocity renowned throughout the neighbourhood.",
+      "ec": "那户人家的家长贾瓦德先生治家严苛，名闻乡里。"
+    },
+    {
+      "w": "lifeblood",
+      "ph": "'laɪfblʌd",
+      "pos": "n",
+      "m": "生命必须的血液, 活力的源泉",
+      "e": "Small businesses are the lifeblood of the economy.",
+      "ec": "小型企业是经济的生力军。"
+    },
+    {
+      "w": "seclusion",
+      "ph": "sɪ'kluːʒ(ə)n",
+      "pos": "n",
+      "m": "隔离",
+      "e": "They enjoyed ten days of peace and seclusion.",
+      "ec": "他们享受了十天与世隔绝的宁静生活。"
+    },
+    {
+      "w": "caribbean",
+      "pos": "n",
+      "m": "加勒比海",
+      "e": "Then either you go relax on your Caribbean island, or you try to start another one.",
+      "ec": "你或者可以在你的加勒比海小岛上悠哉游哉下去，或者可以考虑开始下一个生意。",
+      "p": "caribbean sea 加勒比海"
+    },
+    {
+      "w": "eradication",
+      "ph": "ɪ,rædɪ'keɪʃ(ə)n",
+      "pos": "n",
+      "m": "连根拔除, 根除"
+    },
+    {
+      "w": "superorganisms",
+      "ph": ",sjuːpə'rɔːɡənɪzəm",
+      "pos": "n",
+      "m": "[生]超个体(指群居昆虫等的群体)",
+      "e": "we're being lured away by other people — people on Facebook, people in our inbox, people who write columns about giant superorganisms.",
+      "ec": "我们也被其他人所诱惑，他们是飞播上的人，站内邮箱中的人以及巨大的超个体专栏作者。"
+    },
+    {
+      "w": "petticoat",
+      "ph": "'petɪkəʊt",
+      "pos": "n",
+      "m": "衬裙, 裙子",
+      "e": "She stood there, in her red petticoat, with a smile on her face.",
+      "ec": "她站在那里，穿着红色的衬裙，脸上带着微笑。"
+    },
+    {
+      "w": "awkwardly",
+      "ph": "'ɔ:kwə:dli",
+      "pos": "adv",
+      "m": "笨拙地, 无技巧地"
+    },
+    {
+      "w": "subfreezing",
+      "pos": "adj",
+      "m": "低于冰点的"
+    },
+    {
+      "w": "qualitatively",
+      "ph": "'kwɔliteitivli",
+      "pos": "adv",
+      "m": "质量上",
+      "e": "When you automate content generation or processing, you open up new possibilities for customization and qualitatively better service.",
+      "ec": "将内容生成或处理过程自动化时，在定制和更佳质量的服务方面，会出现新的可能性。"
+    },
+    {
+      "w": "nationalistic",
+      "ph": ",næʃnə'lɪstɪk",
+      "pos": "adj",
+      "m": "国家主义的",
+      "e": "They were encouraging nationalistic sentiment among the students.",
+      "ec": "他们在鼓动学生们的民族主义情绪。"
+    },
+    {
+      "w": "carbonization",
+      "pos": "n",
+      "m": "碳化(物)",
+      "e": "This entails the destruction of the equipment tested, through carbonization of the insulating material.",
+      "ec": "这意味着测试设备因绝缘部分的碳化而被破坏。"
+    },
+    {
+      "w": "modernist",
+      "ph": "'mɑdɚnɪst",
+      "pos": "n",
+      "m": "现代主义者, 现代人",
+      "e": "There was a return to ornamentation—and there was a frivolity—something over and above the brutal structural form of the old modernist designs.",
+      "ec": "有对装饰的回归——有轻浮——那是一些凌驾于老套的现代主义设计这种残忍的结构形式的东西。"
+    },
+    {
+      "w": "unwillingness",
+      "pos": "n",
+      "m": "不愿意, 不情愿",
+      "e": "This may, however, not be entirely due to the unwillingness of government's to use their gold reserves to pay back debt.",
+      "ec": "然而，这可能不完完全全是由于政府不愿意动用他们的黄金储备来偿还债务。"
+    },
+    {
+      "w": "overproduction",
+      "pos": "n",
+      "m": "生产过剩",
+      "e": "the systematic overproduction of food",
+      "ec": "有计划的食物生产过剩"
+    },
+    {
+      "w": "unfocused",
+      "pos": "adj",
+      "m": "未聚焦的,无焦点的",
+      "e": "The discussion was becom­ing unfocused.",
+      "ec": "讨论的焦点越来越分散。"
+    },
+    {
+      "w": "pantomimic",
+      "pos": "adj",
+      "m": "哑剧的",
+      "e": "A closely related theory sees theater as evolving out of dances that are primarily pantomimic, rhythmical or gymnastic, or from imitations of animal noises and sounds.",
+      "ec": "另外一相关理论认为，戏剧主要是从哑剧舞蹈、有节奏的舞蹈、体操、或动物声音的模仿过程中逐渐演变而来。"
+    },
+    {
+      "w": "threadlike",
+      "pos": "adj",
+      "m": "线状的",
+      "e": "Genes are spiraled, threadlike particles made of DNA (deoxyribonucleic acid).",
+      "ec": "基因是由DNA（脱氧核糖核酸）组成的丝状螺旋微粒。"
+    },
+    {
+      "w": "unsureness",
+      "pos": "n",
+      "m": "不确定, 缺乏自信",
+      "e": "The public psychosocial status is mostly affected by the unsureness of information in the event of epidemic outbreak.",
+      "ec": "面对疫情及突发事件，信息的不确定性是影响民众心态变化的主要因素。"
+    },
+    {
+      "w": "feverishly",
+      "pos": "adv",
+      "m": "兴奋地, 发热地"
+    },
+    {
+      "w": "televisual",
+      "ph": "telɪ'vɪʒjʊəl; -zj-",
+      "pos": "adj",
+      "m": "电视的",
+      "e": "a major televisual event like the Olympics",
+      "ec": "奥运会等进行电视转播的大型活动"
+    },
+    {
+      "w": "republish",
+      "ph": "riː'pʌblɪʃ",
+      "pos": "v",
+      "m": "再版, 重新发表",
+      "e": "If you wish to switch the query mode for a package, you must republish the package with the desired setting.",
+      "ec": "如果您希望切换一个程序包的查询模式，必须使用要求的设置重新发布程序包。"
+    },
+    {
+      "w": "unfailingly",
+      "pos": "adv",
+      "m": "无穷尽地, 可靠地"
+    },
+    {
+      "w": "thunderous",
+      "ph": "'θʌnd(ə)rəs",
+      "pos": "adj",
+      "m": "打雷的, 雷鸣般的",
+      "e": "His speech was greeted with thunderous applause .",
+      "ec": "他的演讲赢得雷鸣般的掌声。"
+    },
+    {
+      "w": "adequately",
+      "ph": "'ædikwitli",
+      "pos": "adv",
+      "m": "充分地",
+      "e": "They had equipped their workers adequately for such dangerous condition.",
+      "ec": "他们让工人们充分装备起来， 以应付这样的危险情况。"
+    },
+    {
+      "w": "synthesizer",
+      "ph": "'sinθisaizə",
+      "pos": "n",
+      "m": "综合者, [电子]合成器",
+      "e": "Now he can only communicate through a voice synthesizer.",
+      "ec": "如今他只能通过声音合成器来进行交流。",
+      "p": "frequency synthesizer [电子]频率合成器"
+    },
+    {
+      "w": "shapeless",
+      "ph": "'ʃeɪplɪs",
+      "pos": "adj",
+      "m": "不成形的, 无定形的",
+      "e": "a shapeless dress",
+      "ec": "松松垮垮不成形的连衣裙"
+    },
+    {
+      "w": "repertory",
+      "ph": "'repət(ə)rɪ",
+      "pos": "n",
+      "m": "仓库"
+    },
+    {
+      "w": "wildflower",
+      "ph": "'waɪld,flaʊə",
+      "pos": "n",
+      "m": "野花",
+      "e": "And yes,if I see the blue flowers again,you can bet I'll stop and transplant them to my wildflower garden.",
+      "ec": "是的，如果我再次看到那些蓝色的花儿，你可以相信，我会停下来把它们移值到我的野花花园里。"
+    },
+    {
+      "w": "cheerless",
+      "ph": "'tʃɪəlɪs",
+      "pos": "adj",
+      "m": "不快活的",
+      "e": "This is a cold cheerless place.",
+      "ec": "这是个寒冷、阴郁的地方。"
+    },
+    {
+      "w": "nonconformity",
+      "ph": "nɒnkən'fɔːmɪtɪ",
+      "pos": "n",
+      "m": "不信奉国教"
+    },
+    {
+      "w": "barrelful",
+      "ph": "'bærəfʊl",
+      "pos": "n",
+      "m": "一桶之量, 大量",
+      "e": "Biotech pharmaceuticals require networked intelligence to manage living soups as they flow by the barrelful from one vat to the next.",
+      "ec": "生物技术制药也需要这种网络化的智慧来管理那些“活体基液”在大桶容器之间的流动。"
+    },
+    {
+      "w": "housewares",
+      "ph": "'haʊsweəz",
+      "pos": "n",
+      "m": "家用器皿",
+      "e": "The houses were left in haste and all the things were abandoned. It is so strange to see pieces of furniture, housewares and numerous photos with no people around.",
+      "ec": "匆忙中人们抛下了房子，任何东西都不可以带走。在空无一人的地方看着这些家具、生活用品和照片，感觉是如此诡异。"
+    },
+    {
+      "w": "idealistic",
+      "ph": ",aɪdɪə'lɪstɪk; aɪ,dɪə'lɪstɪk; aɪ,diːə'lɪstɪk",
+      "pos": "adj",
+      "m": "理想主义的, 空想的",
+      "e": "idealistic young doctors",
+      "ec": "充满理想主义的年轻医生"
+    },
+    {
+      "w": "centralization",
+      "pos": "n",
+      "m": "集中, 中央集权化"
+    },
+    {
+      "w": "comminute",
+      "ph": "'kɒmɪnjuːt",
+      "pos": "v",
+      "m": "使成粉末,粉碎"
+    },
+    {
+      "w": "vertically",
+      "ph": "'və:tikəli",
+      "pos": "adv",
+      "m": "垂直地",
+      "e": "Well, we cut it into vertically simple pieces.",
+      "ec": "我们把它分割为垂直简单的部分。"
+    },
+    {
+      "w": "pedagogical",
+      "ph": ",pedə'gɒdʒɪkl",
+      "pos": "adj",
+      "m": "教学(法)的",
+      "e": "The school district provides training to help teachers improve their pedagogical methods.",
+      "ec": "该学区提供培训以帮助教师们改进教学方法。"
+    },
+    {
+      "w": "multifunctional",
+      "pos": "adj",
+      "m": "多功能的",
+      "e": "This hormone is multifunctional, but one of its main tasks is to act as a neurotransmitter and regulate serotonin levels.",
+      "ec": "这种激素是多功能的，但它的主要功能是作为神经递质并调节血清素含量。"
+    },
+    {
+      "w": "irregularly",
+      "pos": "adv",
+      "m": "不规则地,不整齐地"
+    },
+    {
+      "w": "serigraphy",
+      "pos": "n",
+      "m": "绢印, 绢网印艺术"
+    },
+    {
+      "w": "recognizable",
+      "ph": "'rekəɡnaizəbl, ,rekəɡ'nai-",
+      "pos": "adj",
+      "m": "可辨认的,可认识的",
+      "e": "The vault was opened and the body found to be well preserved, his features easily recognizable.",
+      "ec": "地窖被打开了, 尸体被发现保存完好, 他的面容很容易辨认。"
+    },
+    {
+      "w": "epidermis",
+      "ph": ",epɪ'dɜːmɪs",
+      "pos": "n",
+      "m": "[生]表皮, 上皮",
+      "e": "The pigment in the upper layer of skin (epidermis) that gives your skin its normal color is called melanin.",
+      "ec": "在浅层皮肤（表皮）中有种色素能让你的皮肤保持其正常的颜色，称为黑色素。"
+    },
+    {
+      "w": "cincinnati",
+      "ph": ",sinsi'næti",
+      "pos": "n",
+      "m": "辛辛那提（美国俄亥俄州西南部城市）",
+      "e": "We never went back. Instead, we moved to a house near Cincinnati, far from the river.",
+      "ec": "我们再也没有回去，而是举家迁往离河很远的辛辛那提附近的另一幢房子。"
+    },
+    {
+      "w": "symphonic",
+      "ph": "sɪm'fɒnɪk",
+      "pos": "adj",
+      "m": "交响乐的, 和声的",
+      "e": "Of course, anyone knows that it is impossible to play a symphonic work with just three strings.",
+      "ec": "当然，每个人都知道，只用三根弦来演奏交响乐是不可能的。",
+      "p": "symphonic poem 交响诗"
+    },
+    {
+      "w": "torrential",
+      "ph": "tə'renʃ(ə)l",
+      "pos": "adj",
+      "m": "猛烈的,汹涌的",
+      "p": "torrential rain 暴雨；倾盆大雨；骤雨"
+    },
+    {
+      "w": "eviscerate",
+      "ph": "ɪ'vɪsəreɪt",
+      "pos": "v",
+      "m": "取出内脏, 除去精华",
+      "e": "...strangling and eviscerating rabbits for the pot.",
+      "ec": "...勒死并取出兔子的内脏以便下锅。"
+    },
+    {
+      "w": "pressurize",
+      "ph": "'preʃəraɪz",
+      "pos": "v",
+      "m": "增压, 密封",
+      "e": "After pinpointing their location via satellite tracker, rescue crews drilled a narrow hole down into the shaft, pumping in air to pressurize the chamber and keep the water at bay.",
+      "ec": "在通过卫星追踪器确定了矿工们在地下所处位置后，救援人员钻开了一个窄洞，然后泵入空气进行增压将水阻挡住；"
+    },
+    {
+      "w": "irreverent",
+      "ph": "ɪ'rev(ə)r(ə)nt",
+      "pos": "adj",
+      "m": "不敬的, 无礼的",
+      "e": "his irreverent sense of humour",
+      "ec": "他失礼的幽默感"
+    },
+    {
+      "w": "matrilinear",
+      "ph": ",mætrɪ'lɪniːə",
+      "pos": "adj",
+      "m": "母系的",
+      "e": "In matrilinear societies the real head of the family is the mother's brother.",
+      "ec": "在母系社会中，家庭里真正的头领是妈妈的兄弟。"
+    },
+    {
+      "w": "occupancy",
+      "ph": "'ɒkjəpənsɪ",
+      "pos": "n",
+      "m": "占有",
+      "e": "Hotels in Tokyo enjoy over 90% occupancy.",
+      "ec": "东京的宾馆入住率高达90%以上。",
+      "p": "occupancy rate 居住率；租用率"
+    },
+    {
+      "w": "wonderfully",
+      "ph": "'wʌndɚfəli",
+      "pos": "adv",
+      "m": "令人惊讶地；奇妙地"
+    },
+    {
+      "w": "skeletally",
+      "pos": "adj",
+      "m": "骨骼的, 梗概的",
+      "e": "Adolescent patients should be skeletally mature with documented closure of growth plates (eg, 15 years or older).",
+      "ec": "青少年患者应骨性）成熟的旧记录生长板关闭的（例如，15年。"
+    },
+    {
+      "w": "plainspoken",
+      "pos": "adj",
+      "m": "老实说的,直言的",
+      "e": "a straightforward, plainspoken man",
+      "ec": "一个性格坦率、有话直说的男人"
+    },
+    {
+      "w": "subduction",
+      "ph": "səb'dʌkʃ(ə)n",
+      "pos": "n",
+      "m": "[地]潜没(指地壳的板块沉到另一板块之下)",
+      "e": "In the past 300 years, no earthquake nearly that large — nothing larger than magnitude-eight — had struck in the Japan subduction zone.",
+      "ec": "在过去的300年里，在日本俯冲地区，从没发生过一个如此巨大的地震-没有一次比八级还大。",
+      "p": "subduction zone 俯冲带；隐没带；消减带"
+    },
+    {
+      "w": "venturesome",
+      "ph": "'ventʃəs(ə)m",
+      "pos": "adj",
+      "m": "危险的,冒险的",
+      "e": "...the venturesome graduate who is determined to succeed.",
+      "ec": "...敢闯敢干、下决心要成功的毕业生。"
+    },
+    {
+      "w": "homeownership",
+      "pos": "n",
+      "m": "房主",
+      "e": "First, a bit of background: I worked in the Bush White House and wrote speeches - cited in the Times piece - where the president extolled the virtues of homeownership.",
+      "ec": "作为背景，我先说明一下，我在布什领导下的白宫工作，撰写讲话稿，有时候《时代》会引用一下，当总统赞美房产政策的时候。"
+    },
+    {
+      "w": "improbable",
+      "ph": "ɪm'prɒbəb(ə)l",
+      "pos": "adj",
+      "m": "不大可能的, 不像会发生的, 似不可信的"
+    },
+    {
+      "w": "humanlike",
+      "pos": "adj",
+      "m": "似人类的",
+      "e": "In terms of career advice, the most obvious message is: Focus on jobs and areas of expertise that appear to require humanlike general intelligence.",
+      "ec": "从职业建议上将，最明显的一点是：关注与那些需要人类总体智能的工作或专业领域。"
+    },
+    {
+      "w": "unverified",
+      "ph": "ʌn'verɪfaɪd",
+      "pos": "adj",
+      "m": "未经证实的, 未经核对的",
+      "e": "The general goal was to close all \"unverified defects\" before a specific date.",
+      "ec": "主要的目标是在一个具体日期前消除所有“未经核对的缺陷”。"
+    },
+    {
+      "w": "consistency",
+      "ph": "kən'sɪst(ə)nsɪ",
+      "pos": "n",
+      "m": "坚固性, 浓度, 一致性",
+      "e": "She scores goals with remarkable consistency.",
+      "ec": "她以非凡的连贯性进球得分。",
+      "p": "internal consistency 內部一致性；内部相容性"
+    },
+    {
+      "w": "mainsheet",
+      "ph": "'meɪnʃiːt",
+      "pos": "n",
+      "m": "主桅帆操纵索"
+    },
+    {
+      "w": "playwright",
+      "ph": "'pleɪraɪt",
+      "pos": "n",
+      "m": "剧作家",
+      "e": "The playwright does something remarkable in this scene, but without any impression of straining after an effect.",
+      "ec": "剧作家在这场中有许多惊人妙笔，但并不给人留下竭力追求表面效果的印象。"
+    },
+    {
+      "w": "fanatical",
+      "ph": "fə'nætɪkəl",
+      "pos": "adj",
+      "m": "狂热的, 入迷的",
+      "e": "He is a fanatical fan of Mozart.",
+      "ec": "他是一名莫扎特音乐的狂热爱好者。"
+    },
+    {
+      "w": "seismograph",
+      "ph": "'saɪzməgræf",
+      "pos": "n",
+      "m": "地震仪， 测震仪",
+      "e": "On the right waist have a seismograph, it tender prior to the earthquake forecast the earthquake.",
+      "ec": "在右腰上有一个地震仪，它嫩在地震前预报地震。"
+    },
+    {
+      "w": "frivolous",
+      "ph": "'frɪvələs",
+      "pos": "adj",
+      "m": "琐碎的， 无关紧要的； 愚蠢的， 可笑的； 无聊的， 不严肃的， 轻佻的",
+      "e": "The court discourages frivolous law suits.",
+      "ec": "法院不鼓励随意上诉。"
+    },
+    {
+      "w": "patriarchic",
+      "ph": "'peɪtriɑːrkɪk",
+      "pos": "adj",
+      "m": "家长的， 族长的； 德高望重的"
+    },
+    {
+      "w": "monastery",
+      "ph": "'mɑːnəsteri",
+      "pos": "n",
+      "m": "男修道院， 寺院",
+      "e": "They found an icon in the monastery.",
+      "ec": "他们在修道院中发现了一个圣像。"
+    },
+    {
+      "w": "rejuvenate",
+      "ph": "rɪ'dʒuːvəneɪt",
+      "pos": "vt",
+      "m": "使年轻； 使恢复活力",
+      "e": "plans to rejuvenate the inner city areas",
+      "ec": "旧城区复兴计划"
+    },
+    {
+      "w": "noteworthy",
+      "ph": "'noutwɜːrði",
+      "pos": "adj",
+      "m": "显著的， 值得注目的",
+      "e": "a noteworthy achievement",
+      "ec": "显著的成就"
+    },
+    {
+      "w": "schematic",
+      "ph": "skiː'mætɪk",
+      "pos": "adj",
+      "m": "图解的； 纲要的； 严谨的",
+      "e": "a schematic diagram of DNA",
+      "ec": "脱氧核糖核酸结构简图",
+      "p": "schematic diagram 原理图，示意图"
+    },
+    {
+      "w": "chronical",
+      "ph": "'krɑːnɪkl",
+      "pos": "adj",
+      "m": "慢性的， 延续很长的"
+    },
+    {
+      "w": "weathering",
+      "ph": "'weðərɪŋ",
+      "pos": "n",
+      "m": "侵蚀， 风化",
+      "e": "Certain plants play an additional role in weathering .",
+      "ec": "某些植物起了风化作用的辅助作用。",
+      "p": "weathering crust 风化壳"
+    },
+    {
+      "w": "anomalous",
+      "ph": "ə'nɑːmələs",
+      "pos": "adj",
+      "m": "异常的； 不规则的",
+      "e": "a highly anomalous situation",
+      "ec": "极其反常的形势",
+      "p": "anomalous dispersion [物]反常色散"
+    },
+    {
+      "w": "extrinsic",
+      "ph": "eks'trɪnsɪk",
+      "pos": "adj",
+      "m": "外来的， 外在的， 非本质的",
+      "e": "Nowadays there are fewer extrinsic pressures to get married.",
+      "ec": "现在，结婚与否很少受到来自外部的压力。",
+      "p": "extrinsic motivation 外在动机；外在激励；外加激励"
+    },
+    {
+      "w": "derivative",
+      "ph": "dɪ'rɪvətɪv",
+      "pos": "adj",
+      "m": "派生的，引出的；无创意的",
+      "e": "a derivative text",
+      "ec": "依样画葫芦的文章",
+      "p": "second derivative 二次导数"
+    },
+    {
+      "w": "conciliate",
+      "ph": "kən'sɪlieɪt",
+      "pos": "vt",
+      "m": "安抚， 抚慰； 调和",
+      "e": "efforts to conciliate the unions",
+      "ec": "对工会进行调停的努力"
+    },
+    {
+      "w": "acquiesce",
+      "ph": "ˌækwi'es",
+      "pos": "vi",
+      "m": "默许， 默认",
+      "e": "Steve seemed to acquiesce in the decision.",
+      "ec": "斯蒂夫看样子默许了这个决定。",
+      "p": "acquiesce in 默认；默许"
+    },
+    {
+      "w": "hypocritical",
+      "ph": "ˌhɪpə'krɪtɪkl",
+      "pos": "adj",
+      "m": "伪善的， 虚伪的",
+      "e": "It would be hypocritical to say I travel at 70 mph simply because that is the law.",
+      "ec": "如果仅仅因为法律规定的时速是70英里我就说自己的行驶时速是70英里，那就太虚伪了。"
+    },
+    {
+      "w": "stratigraphy",
+      "ph": "strə'tɪgrəfɪ",
+      "pos": "n",
+      "m": "地层学； 地层中的岩石组成",
+      "e": "Seismic stratigraphy - the study of stratigraphy and depositional facies as interpreted from seismic data.",
+      "ec": "地震地层学-- 按照地震资料解释进行地层学和沉积相的研究。"
+    },
+    {
+      "w": "altimeter",
+      "ph": "'æltɪmiːtə",
+      "pos": "n",
+      "m": "测高仪，高度计",
+      "e": "And that is where the altimeter stayed for most of the 14-hour journey.",
+      "ec": "在14个小时旅途中的大部分时间里高度计都停留在那个位置。",
+      "p": "radar altimeter 雷达高度计"
+    },
+    {
+      "w": "censorious",
+      "ph": "sen'sɔːrɪəs",
+      "pos": "adj",
+      "m": "挑剔的；受批判的（名词censoriousness，副词censoriously）",
+      "e": "His tone was censorious.",
+      "ec": "他语气苛刻。"
+    },
+    {
+      "w": "pusillanimous",
+      "ph": ",pjuːsɪ'lænɪməs",
+      "pos": "adj",
+      "m": "胆怯的；懦弱的；优柔寡断的",
+      "e": "The authorities have been too pusillanimous in merely condemning the violence.",
+      "ec": "当局过于懦弱，仅仅谴责了这场暴力行为。"
+    },
+    {
+      "w": "appellation",
+      "ph": ",æpə'leɪʃ(ə)n",
+      "pos": "n",
+      "m": "称呼；名称；名目",
+      "e": "He earned the appellation \"rebel priest.\"",
+      "ec": "他得了一个“叛逆牧师”的称号。"
+    },
+    {
+      "w": "amphitheater",
+      "ph": "'æmfi,θiətə",
+      "pos": "n",
+      "m": "竞技场；[建] 圆形露天剧场；古罗马剧场"
+    },
+    {
+      "w": "preordain",
+      "ph": ",priːɔː'deɪn",
+      "pos": "v",
+      "m": "注定；预先决定"
+    },
+    {
+      "w": "gesticulation",
+      "ph": "dʒə,stɪkjʊ'leɪʃ(ə)n; dʒe,stɪkjʊ'leɪʃ(ə)n",
+      "pos": "n",
+      "m": "手势；姿势；示意动作"
+    },
+    {
+      "w": "trajectory",
+      "ph": "trə'dʒekt(ə)rɪ; 'trædʒɪkt(ə)rɪ",
+      "pos": "n",
+      "m": "[物] 轨道，轨线；[航][军] 弹道",
+      "e": "The decision was certain to affect the trajectory of French politics for some time to come.",
+      "ec": "这一决定在未来的一段时间里必将影响法国的政治轨迹。",
+      "p": "ballistic trajectory 射击弹导；弹道轨迹"
+    },
+    {
+      "w": "cerebellum",
+      "ph": ",serɪ'beləm",
+      "pos": "n",
+      "m": "[解剖] 小脑",
+      "e": "Damage to the cerebellum can disrupt motor activity in other ways.",
+      "ec": "小脑损伤可能连带影响运动机能。"
+    },
+    {
+      "w": "unconscionable",
+      "ph": "ʌn'kɒnʃ(ə)nəb(ə)l",
+      "pos": "adj",
+      "m": "不合理的；昧着良心的；肆无忌惮的；过度的",
+      "e": "The war caused an unconscionable amount of suffering.",
+      "ec": "战争造成了太多的苦难。"
+    },
+    {
+      "w": "trepidation",
+      "ph": ",trepɪ'deɪʃ(ə)n",
+      "pos": "n",
+      "m": "恐惧；惊恐；忧虑；颤抖",
+      "e": "With some trepidation, I opened the door.",
+      "ec": "我有些惴惴不安地打开了门。"
+    },
+    {
+      "w": "submersion",
+      "pos": "n",
+      "m": "淹没，浸没",
+      "e": "Drowning is the process of experiencing respiratory impairment from submersion/immersion in liquid; outcomes are classified as death, morbidity and no morbidity.",
+      "ec": "溺水是因淹没/浸入在液体中造成呼吸受阻的过程；其结果分为死亡、发病和安然无恙。"
+    },
+    {
+      "w": "stripling",
+      "ph": "'strɪplɪŋ",
+      "pos": "n",
+      "m": "年轻人，小伙子",
+      "e": "...a stripling of 20.",
+      "ec": "...一个20岁的毛头小伙子。"
+    },
+    {
+      "w": "organelle",
+      "ph": ",ɔːgə'nel",
+      "pos": "n",
+      "m": "[细胞] 细胞器；细胞器官",
+      "e": "Animal cell has a lot of organelle .",
+      "ec": "动物细胞有很多的细胞器官。"
+    },
+    {
+      "w": "callosity",
+      "ph": "kə'lɒsɪtɪ",
+      "pos": "n",
+      "m": "无情；老茧皮；硬结"
+    },
+    {
+      "w": "fortitude",
+      "ph": "'fɔːtɪtjuːd",
+      "pos": "n",
+      "m": "刚毅；不屈不挠；勇气",
+      "e": "Winnie is a woman of quiet fortitude who has endured a lot of suffering.",
+      "ec": "温妮是个坚强寡言的女子，她忍受了许多痛苦。"
+    },
+    {
+      "w": "odoriferous",
+      "ph": ",əʊdə'rɪf(ə)rəs",
+      "pos": "adj",
+      "m": "臭的，散发气味的；芬芳的"
+    },
+    {
+      "w": "imperious",
+      "ph": "ɪm'pɪərɪəs",
+      "pos": "adj",
+      "m": "专横的；迫切的；傲慢的",
+      "e": "She raised her hand in an imperious gesture.",
+      "ec": "她傲慢地扬起手。"
+    },
+    {
+      "w": "unbecoming",
+      "ph": "ʌnbɪ'kʌmɪŋ",
+      "pos": "adj",
+      "m": "不适当的，不相称的；不合身的，不得体的",
+      "e": "Austin displayed conduct unbecoming of an officer and a gentleman.",
+      "ec": "奥斯汀的行为不符合军官和绅士的身份。"
+    },
+    {
+      "w": "paradoxical",
+      "ph": ",pærə'dɒksɪk(ə)l",
+      "pos": "adj",
+      "m": "矛盾的；诡论的；似非而是的",
+      "e": "Some sedatives produce the paradoxical effect of making the person more anxious.",
+      "ec": "一些镇静剂产生出使人更紧张这样自相矛盾的结果。"
+    },
+    {
+      "w": "anhydrous",
+      "ph": "æn'haɪdrəs",
+      "pos": "adj",
+      "m": "无水的",
+      "e": "It is prepared by reacting anhydrous ammonia and carbon dioxide gas under very high pressure in the presence of a suitable catalyst.",
+      "ec": "它是在某种催化剂参与下，由无水氨和二氧化碳气体在高压条件下反应生成的。",
+      "p": "anhydrous alcohol 无水酒精"
+    },
+    {
+      "w": "fugacious",
+      "ph": "fjʊ'geɪʃəs",
+      "pos": "adj",
+      "m": "无常的；短暂的；易逃逸的",
+      "e": "We apperceive joy and cheers, apperceive variance of fugacious years during the life long journey.",
+      "ec": "生生不息中，我们悟到的是生命绽放的喜悦，岁月无常的变迁；"
+    },
+    {
+      "w": "anesthetic",
+      "ph": "ænɪsθetɪk",
+      "pos": "adj",
+      "m": "麻醉的；感觉缺失的",
+      "e": "What type of anesthetic will be used? How will it affect me?",
+      "ec": "手术过程中我将使用什么麻醉药？它会对我有何影响？",
+      "p": "local anesthetic [医]局部麻醉剂"
+    },
+    {
+      "w": "corpulent",
+      "ph": "'kɔːpjʊl(ə)nt",
+      "pos": "adj",
+      "m": "肥胖的",
+      "e": "...a rather corpulent farmer.",
+      "ec": "...一位颇为肥胖的农人。"
+    },
+    {
+      "w": "equivocate",
+      "ph": "ɪ'kwɪvəkeɪt",
+      "pos": "v",
+      "m": "说模棱两可的话；支吾， 躲闪；推诿；含糊其词",
+      "e": "He is equivocating a lot about what is going to happen if and when there are elections.",
+      "ec": "他含含糊糊地说着很多如果进行选举会发生的状况。"
+    },
+    {
+      "w": "centiliter",
+      "ph": "'sentili:tə",
+      "pos": "n",
+      "m": "[计量] 厘升，公勺"
+    },
+    {
+      "w": "opportune",
+      "ph": "'ɒpətjuːn; ,ɒpə'tjuːn",
+      "pos": "adj",
+      "m": "适当的；恰好的；合时宜的",
+      "e": "I waited, hoping for an opportune moment to discuss the possibility of a raise.",
+      "ec": "我等待着，希望会有一个合适的时机讨论加薪的事。",
+      "p": "opportune moment 恰当时机"
+    },
+    {
+      "w": "recondite",
+      "ph": "'rek(ə)ndaɪt; rɪ'kɒn-",
+      "pos": "adj",
+      "m": "深奥的；隐藏的；默默无闻的",
+      "e": "Her poems are modishly experimental in style and recondite in subject matter.",
+      "ec": "她的诗在风格上时尚朦胧，在主题上深奥难懂。"
+    },
+    {
+      "w": "parallelogram",
+      "ph": ",pærə'leləgræm",
+      "pos": "n",
+      "m": "平行四边形",
+      "e": "OK, so now what the area of this parallelogram?",
+      "ec": "那么现在这个平行四边形的面积是多少？"
+    },
+    {
+      "w": "tantalize",
+      "ph": "'tæntəlaiz",
+      "pos": "v",
+      "m": "逗弄；使干着急",
+      "e": "...the dreams of democracy that have so tantalized them.",
+      "ec": "…让他们可望而不可及的民主梦想。"
+    },
+    {
+      "w": "deleterious",
+      "ph": ",delɪ'tɪərɪəs",
+      "pos": "adj",
+      "m": "有毒的，有害的",
+      "e": "the deleterious effects of smoking",
+      "ec": "吸烟的害处",
+      "p": "deleterious effect 毒害身心的作用，有毒影响"
+    },
+    {
+      "w": "multiform",
+      "ph": "'mʌltɪfɔːm",
+      "pos": "adj",
+      "m": "多样的；多种形式的",
+      "e": "Conclusions Thus, it is very necessary to improve mothers knowledge on serious symptom of ARI and CDD and family nursing through multiform health education.",
+      "ec": "结论通过各种形式的健康教育来提高ARI、CDD重症识别知识及家庭护理知识知晓率是十分必要的。"
+    },
+    {
+      "w": "insurgent",
+      "ph": "ɪn'sɜːdʒ(ə)nt",
+      "pos": "adj",
+      "m": "叛乱的；起义的"
+    },
+    {
+      "w": "immoderate",
+      "ph": "ɪ'mɒd(ə)rət",
+      "pos": "adj",
+      "m": "无节制的，过度的；不适中的",
+      "e": "immoderate drinking",
+      "ec": "酗酒"
+    },
+    {
+      "w": "perspicacious",
+      "ph": ",pɜːspɪ'keɪʃəs",
+      "pos": "adj",
+      "m": "有洞察力的；聪颖的；敏锐的",
+      "e": "...one of the most perspicacious and perceptive historians of that period.",
+      "ec": "...那个时期最敏锐、最有洞察力的历史学家之一。"
+    },
+    {
+      "w": "relinquish",
+      "ph": "rɪ'lɪŋkwɪʃ",
+      "pos": "v",
+      "m": "放弃；放手；让渡",
+      "e": "No one wants to relinquish power once they have it.",
+      "ec": "人一旦有了权就不想放弃。"
+    },
+    {
+      "w": "anthropoid",
+      "ph": "'ænθrəpɒɪd",
+      "pos": "adj",
+      "m": "类人猿的；类人的；（猿等）似人类的",
+      "e": "From the point of view of evolution, men originated millions of years ago from the anthropoid, a species commonly referred to as the ape man.",
+      "ec": "从进化的观点来看，人类起源于几百万年前的类人猿，通常又称作猿人。"
+    },
+    {
+      "w": "liquidate",
+      "ph": "'lɪkwɪdeɪt",
+      "pos": "v",
+      "m": "清算；偿付；消除",
+      "e": "The stock was sold to liquidate the loan.",
+      "ec": "股票被卖出以偿还贷款。"
+    },
+    {
+      "w": "laudation",
+      "ph": "lɔː'deɪʃ(ə)n",
+      "pos": "n",
+      "m": "赞美；颂词；称赞",
+      "e": "Elaborate praise or laudation encomium.",
+      "ec": "精心的赞美或称赞；"
+    },
+    {
+      "w": "querulous",
+      "ph": "'kwerʊləs; 'kwerjʊləs",
+      "pos": "adj",
+      "m": "易怒的，暴躁的；爱发牢骚的，抱怨的；爱挑剔的",
+      "e": "‘But why can’t I go?’ he said in a querulous voice.",
+      "ec": "“可是为什么我不能去呢？”他抱怨道。"
+    },
+    {
+      "w": "solidification",
+      "pos": "n",
+      "m": "凝固；团结；浓缩",
+      "p": "solidification process 固结过程"
+    },
+    {
+      "w": "pictograph",
+      "ph": "'pɪktəgrɑːf",
+      "pos": "n",
+      "m": "[语] 象形文字；古代石壁画；统计图表",
+      "e": "...a pictogram of a pine tree.",
+      "ec": "…一幅代表一棵松树的象形图画。"
+    },
+    {
+      "w": "hypodermic",
+      "ph": "haɪpə(ʊ)'dɜːmɪk",
+      "pos": "n",
+      "m": "皮下注射；皮下注射器",
+      "e": "He held up a hypodermic to check the dosage.",
+      "ec": "他举起皮下注射器检查药剂量。",
+      "p": "hypodermic needle 皮下注射针，注射针"
+    },
+    {
+      "w": "contemplation",
+      "ph": ",kɒntem'pleɪʃ(ə)n",
+      "pos": "n",
+      "m": "沉思；注视；意图",
+      "e": "The monks spend an hour in contemplation each morning.",
+      "ec": "那些修道士每天早上默想一小时。"
+    },
+    {
+      "w": "abduction",
+      "ph": "əb'dʌkʃn",
+      "pos": "n",
+      "m": "诱拐，绑架；诱导"
+    },
+    {
+      "w": "backstage",
+      "ph": "bæk'steɪdʒ",
+      "pos": "adv",
+      "m": "在后台；向后台",
+      "e": "He went backstage and asked for her autograph.",
+      "ec": "他到后台去请她签名。"
+    },
+    {
+      "w": "omniscient",
+      "ph": "ɒm'nɪsɪənt",
+      "pos": "adj",
+      "m": "全知的；无所不知的",
+      "e": "the book’s omniscient narrator",
+      "ec": "本书中全知全能的叙事者"
+    },
+    {
+      "w": "intercede",
+      "ph": ",ɪntə'siːd",
+      "pos": "v",
+      "m": "调解，调停；求情，说项",
+      "e": "They asked my father to intercede with the king on their behalf.",
+      "ec": "他们请我父亲代他们向国王求情。"
+    },
+    {
+      "w": "interpolate",
+      "ph": "ɪn'tɜːpəleɪt",
+      "pos": "v",
+      "m": "篡改；插入新语句",
+      "e": "He started humming a tune, then interpolated the odd word as though having difficulty remembering.",
+      "ec": "他开始哼起一个曲调，尽管记得不太清楚，他又插入了几个词。"
+    },
+    {
+      "w": "attenuate",
+      "ph": "ə'tenjʊeɪt",
+      "pos": "adj",
+      "m": "减弱的；稀薄的；细小的",
+      "e": "The repetition of symbols was to be enough, without trauma, as well, perhaps, to attenuate it, or even jar it altogether loose from her memory.",
+      "ec": "象征的重复快要足够，即便没有可能的从她记忆中流出的创伤，去减弱它去刺激它。"
+    },
+    {
+      "w": "anachronistic",
+      "ph": "ə,nækrə'nɪstɪk",
+      "pos": "adj",
+      "m": "时代错误的",
+      "e": "Many of its practices seem anachronistic.",
+      "ec": "它的很多做法似乎过时了。"
+    },
+    {
+      "w": "afterthought",
+      "ph": "'ɑːftəθɔːt",
+      "pos": "n",
+      "m": "事后的想法；后来添加的东西",
+      "e": "He added as an afterthought, ‘Bring Melanie too.'",
+      "ec": "他想了想又说道: “把梅拉妮也带来。”"
+    },
+    {
+      "w": "protuberate",
+      "ph": "prəʊ'tjuːbəreɪt",
+      "pos": "v",
+      "m": "伸出的"
+    },
+    {
+      "w": "intoxicate",
+      "ph": "ɪn'tɒksɪkeɪt",
+      "pos": "v",
+      "m": "使陶醉；使喝醉；使中毒"
+    },
+    {
+      "w": "auricular",
+      "ph": "ɔː'rɪkjʊlə",
+      "pos": "adj",
+      "m": "耳的；耳状的"
+    },
+    {
+      "w": "compliant",
+      "ph": "kəm'plaɪənt",
+      "pos": "adj",
+      "m": "顺从的；服从的；应允的",
+      "e": "For years I had tried to be a compliant and dutiful wife.",
+      "ec": "多年来我都在努力做一个顺从尽职的妻子。"
+    },
+    {
+      "w": "circumnavigate",
+      "ph": "sɜːkəm'nævɪgeɪt",
+      "pos": "v",
+      "m": "环航",
+      "e": "For this year at least, our race to circumnavigate the globe in less than 80 days is over.",
+      "ec": "至少在今年，我们在八十天内完成环球航行结束了。"
+    },
+    {
+      "w": "battalion",
+      "ph": "bə'tælɪən",
+      "pos": "n",
+      "m": "营，军营；军队，部队",
+      "e": "Ten hours later Anthony was ordered to return to his battalion.",
+      "ec": "10小时之后安东尼被命令回营。"
+    },
+    {
+      "w": "doctrinaire",
+      "ph": ",dɒktrɪ'neə",
+      "pos": "adj",
+      "m": "教条主义的；空谈理论的",
+      "e": "The party followed an increasingly doctrinaire course.",
+      "ec": "该政党走的是一条越来越教条的路线。"
+    },
+    {
+      "w": "contrition",
+      "ph": "kən'trɪʃ(ə)n",
+      "pos": "n",
+      "m": "痛悔；悔悟",
+      "e": "Blankfein was clearly trying to placate the locals and show some kind of contrition.",
+      "ec": "布兰克费恩显然在尽力抚慰德国人，并表现出一定的悔悟。"
+    },
+    {
+      "w": "elocutionist",
+      "pos": "n",
+      "m": "演说家；雄辩家；朗诵者"
+    },
+    {
+      "w": "antibiotics",
+      "ph": ",æntɪbaɪ'ɒtɪks",
+      "pos": "n",
+      "m": "[药] 抗生素；抗生学",
+      "e": "Your doctor may prescribe antibiotics.",
+      "ec": "你的大夫可能会开抗生素。",
+      "p": "aminoglycoside antibiotics 氨基苷类抗生素"
+    },
+    {
+      "w": "veracious",
+      "ph": "və'reɪʃəs",
+      "pos": "adj",
+      "m": "诚实的；真实的"
+    },
+    {
+      "w": "appendage",
+      "ph": "ə'pendɪdʒ",
+      "pos": "n",
+      "m": "附加物；下属；[动][解剖] 附器（如植物的枝叶和动物的腿尾）",
+      "e": "Upon marriage, a woman automatically lost most of her legal rights and became an appendage of her husband.",
+      "ec": "结婚后，妇女自动失去自己大部分的法律权利，成为丈夫的附属品。"
+    },
+    {
+      "w": "contemptible",
+      "ph": "kən'tem(p)tɪb(ə)l",
+      "pos": "adj",
+      "m": "可鄙的；卑劣的；可轻视的",
+      "e": "They were portrayed as contemptible cowards.",
+      "ec": "他们被刻画成可鄙的胆小鬼。"
+    },
+    {
+      "w": "effervescent",
+      "ph": "efə'vesənt",
+      "pos": "adj",
+      "m": "冒泡的，沸腾的；兴奋的",
+      "e": "an effervescent personality",
+      "ec": "活泼乐观的个性",
+      "p": "effervescent tablets 泡腾片"
+    },
+    {
+      "w": "wearisome",
+      "ph": "'wɪərɪs(ə)m",
+      "pos": "adj",
+      "m": "使疲倦的；使厌倦的；乏味的",
+      "e": "a wearisome task",
+      "ec": "烦人的任务"
+    },
+    {
+      "w": "tangential",
+      "ph": "tæn'dʒenʃ(ə)l",
+      "pos": "adj",
+      "m": "[数] 切线的，[数] 正切的；离题的，扯远的",
+      "e": "He closed his office on the street tangential to the courthouse square and walked the two blocks to his house..",
+      "ec": "他关了与法院广场相切的那条街上的办公室门，走过了两条街回到家。",
+      "p": "tangential velocity 切向速度"
+    },
+    {
+      "w": "electrification",
+      "ph": "ɪ,lɛktrɪfɪ'keʃən",
+      "pos": "n",
+      "m": "电气化；带电；充电",
+      "e": "...rural electrification.",
+      "ec": "…乡村电气化。",
+      "p": "rural electrification 农村电气化"
+    },
+    {
+      "w": "commensurate",
+      "ph": "kə'menʃ(ə)rət; -sjə-",
+      "pos": "adj",
+      "m": "相称的；同量的；同样大小的",
+      "e": "Employees are paid salaries commensurate with those of teachers.",
+      "ec": "发给雇员的薪水与发给教师的薪水相当。",
+      "p": "commensurate with 与…相应；与…相当"
+    }
+  ]
+}

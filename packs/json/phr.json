@@ -1,0 +1,997 @@
+{
+  "format": "anchor/pack",
+  "schema": 1,
+  "id": "phr",
+  "lang": "en",
+  "title": "短语动词",
+  "note": "164 条 · 动词 + 介词的老搭配",
+  "version": 3,
+  "updated": "2026-12-10",
+  "count": 164,
+  "words": [
+    {
+      "w": "account for",
+      "m": "解释；占（比例）",
+      "e": "Women account for half the staff.",
+      "ec": "女性占了员工的一半。"
+    },
+    {
+      "w": "act up",
+      "m": "出毛病；耍脾气",
+      "e": "My laptop keeps acting up.",
+      "ec": "我笔记本老出毛病。"
+    },
+    {
+      "w": "add up",
+      "m": "加起来；说得通",
+      "e": "His story just doesn't add up.",
+      "ec": "他那套说法根本说不通。"
+    },
+    {
+      "w": "ask around",
+      "m": "四处打听",
+      "e": "I'll ask around and see who knows.",
+      "ec": "我打听一下看谁知道。"
+    },
+    {
+      "w": "ask for",
+      "m": "要求；找人",
+      "e": "She asked for a raise.",
+      "ec": "她要求加薪。"
+    },
+    {
+      "w": "back up",
+      "m": "备份；支持；倒车",
+      "e": "Back up the files before you update.",
+      "ec": "更新前先把文件备份。"
+    },
+    {
+      "w": "blow up",
+      "m": "爆炸；发火；放大",
+      "e": "He blew up at the meeting.",
+      "ec": "他在会上发了火。"
+    },
+    {
+      "w": "break down",
+      "m": "出故障；崩溃；细分",
+      "e": "The car broke down on the way.",
+      "ec": "车在半路抛锚了。"
+    },
+    {
+      "w": "break in",
+      "m": "闯入；磨合（新鞋）",
+      "e": "Someone broke in last night.",
+      "ec": "昨晚有人闯了进来。"
+    },
+    {
+      "w": "break off",
+      "m": "中断；断绝",
+      "e": "They broke off the talks.",
+      "ec": "他们把谈判中断了。"
+    },
+    {
+      "w": "break out",
+      "m": "爆发",
+      "e": "A fire broke out downstairs.",
+      "ec": "楼下起火了。"
+    },
+    {
+      "w": "break up",
+      "m": "分手；解散",
+      "e": "They broke up last month.",
+      "ec": "他们上个月分手了。"
+    },
+    {
+      "w": "bring about",
+      "m": "导致；带来",
+      "e": "The policy brought about big changes.",
+      "ec": "这项政策带来了很大变化。"
+    },
+    {
+      "w": "bring up",
+      "m": "提出；抚养",
+      "e": "Don't bring that up again.",
+      "ec": "别再提那件事了。"
+    },
+    {
+      "w": "call back",
+      "m": "回电话",
+      "e": "I'll call you back in ten minutes.",
+      "ec": "我十分钟后回你电话。"
+    },
+    {
+      "w": "call off",
+      "m": "取消",
+      "e": "They called off the trip.",
+      "ec": "他们把行程取消了。"
+    },
+    {
+      "w": "call on",
+      "m": "拜访；请（人）发言",
+      "e": "The teacher called on me.",
+      "ec": "老师点我回答。"
+    },
+    {
+      "w": "calm down",
+      "m": "冷静下来",
+      "e": "Calm down and breathe.",
+      "ec": "冷静点，先呼吸。"
+    },
+    {
+      "w": "carry on",
+      "m": "继续",
+      "e": "Carry on with what you were doing.",
+      "ec": "继续你刚才的事。"
+    },
+    {
+      "w": "carry out",
+      "m": "执行；实施",
+      "e": "They carried out the plan quietly.",
+      "ec": "他们悄悄执行了这个计划。"
+    },
+    {
+      "w": "catch on",
+      "m": "流行起来；明白过来",
+      "e": "The song caught on fast.",
+      "ec": "这首歌很快就火了。"
+    },
+    {
+      "w": "catch up",
+      "m": "赶上；补上进度",
+      "e": "Go ahead, I'll catch up.",
+      "ec": "你先走，我追上来。"
+    },
+    {
+      "w": "check in",
+      "m": "登记入住；报到",
+      "e": "We checked in at nine.",
+      "ec": "我们九点办的入住。"
+    },
+    {
+      "w": "check out",
+      "m": "退房；查看",
+      "e": "Check out this view.",
+      "ec": "看看这个景色。"
+    },
+    {
+      "w": "cheer up",
+      "m": "振作起来",
+      "e": "Cheer up, it's Friday.",
+      "ec": "振作点，周五了。"
+    },
+    {
+      "w": "clear up",
+      "m": "放晴；澄清",
+      "e": "It cleared up after lunch.",
+      "ec": "午后天放晴了。"
+    },
+    {
+      "w": "come across",
+      "m": "偶遇；给人…印象",
+      "e": "I came across an old photo.",
+      "ec": "我翻到一张老照片。"
+    },
+    {
+      "w": "come along",
+      "m": "一起来；进展",
+      "e": "Come along, we're late.",
+      "ec": "一起来吧，要迟到了。"
+    },
+    {
+      "w": "come down with",
+      "m": "患上（小病）",
+      "e": "She came down with a cold.",
+      "ec": "她感冒了。"
+    },
+    {
+      "w": "come up with",
+      "m": "想出",
+      "e": "He came up with a better name.",
+      "ec": "他想出一个更好的名字。"
+    },
+    {
+      "w": "count on",
+      "m": "依靠；指望",
+      "e": "You can count on me.",
+      "ec": "你可以指望我。"
+    },
+    {
+      "w": "cut down",
+      "m": "削减；砍倒",
+      "e": "Cut down on sugar.",
+      "ec": "少吃点糖。"
+    },
+    {
+      "w": "cut off",
+      "m": "切断；中断",
+      "e": "The call got cut off.",
+      "ec": "电话断了。"
+    },
+    {
+      "w": "deal with",
+      "m": "处理；应付",
+      "e": "I'll deal with it tomorrow.",
+      "ec": "我明天处理。"
+    },
+    {
+      "w": "drop by",
+      "m": "顺路拜访",
+      "e": "Drop by if you're free.",
+      "ec": "有空就过来坐坐。"
+    },
+    {
+      "w": "drop out",
+      "m": "退学；退出",
+      "e": "He dropped out in his second year.",
+      "ec": "他大二退学了。"
+    },
+    {
+      "w": "end up",
+      "m": "最终落到",
+      "e": "We ended up walking home.",
+      "ec": "最后我们走回了家。"
+    },
+    {
+      "w": "fall apart",
+      "m": "散架；崩溃",
+      "e": "The plan fell apart.",
+      "ec": "计划崩了。"
+    },
+    {
+      "w": "fall behind",
+      "m": "落后",
+      "e": "Don't fall behind on payments.",
+      "ec": "别拖欠还款。"
+    },
+    {
+      "w": "fall for",
+      "m": "上当；爱上",
+      "e": "I almost fell for it.",
+      "ec": "我差点就信了。"
+    },
+    {
+      "w": "figure out",
+      "m": "弄明白",
+      "e": "I can't figure out this app.",
+      "ec": "这软件我搞不懂。"
+    },
+    {
+      "w": "fill in",
+      "m": "填写；临时顶替",
+      "e": "Fill in your name here.",
+      "ec": "在这里填名字。"
+    },
+    {
+      "w": "fill out",
+      "m": "填（表）",
+      "e": "Fill out the form and sign.",
+      "ec": "填好表签字。"
+    },
+    {
+      "w": "find out",
+      "m": "查明",
+      "e": "Nobody found out.",
+      "ec": "没人发现。"
+    },
+    {
+      "w": "get along",
+      "m": "相处",
+      "e": "We get along fine.",
+      "ec": "我们处得挺好。"
+    },
+    {
+      "w": "get away",
+      "m": "逃脱；走开",
+      "e": "He got away with it.",
+      "ec": "他侥幸逃过了。"
+    },
+    {
+      "w": "get by",
+      "m": "勉强过活",
+      "e": "We get by on one salary.",
+      "ec": "我们靠一份工资过日子。"
+    },
+    {
+      "w": "get over",
+      "m": "克服；恢复",
+      "e": "It took a week to get over it.",
+      "ec": "缓了一周才好。"
+    },
+    {
+      "w": "get rid of",
+      "m": "摆脱；扔掉",
+      "e": "Get rid of that habit.",
+      "ec": "把那习惯改掉。"
+    },
+    {
+      "w": "get through",
+      "m": "接通；熬过",
+      "e": "I couldn't get through to you.",
+      "ec": "我电话打不通你。"
+    },
+    {
+      "w": "give in",
+      "m": "让步",
+      "e": "Don't give in to pressure.",
+      "ec": "别向压力低头。"
+    },
+    {
+      "w": "give up",
+      "m": "放弃",
+      "e": "Never give up on grammar.",
+      "ec": "语法别放弃。"
+    },
+    {
+      "w": "go ahead",
+      "m": "继续；请便",
+      "e": "Go ahead, I'm listening.",
+      "ec": "说吧，我听着。"
+    },
+    {
+      "w": "go over",
+      "m": "复习；检查",
+      "e": "Let's go over the numbers.",
+      "ec": "我们把数字过一遍。"
+    },
+    {
+      "w": "go through",
+      "m": "经历；仔细看",
+      "e": "She went through a hard year.",
+      "ec": "她熬过了艰难的一年。"
+    },
+    {
+      "w": "grow up",
+      "m": "长大",
+      "e": "I grew up in Sichuan.",
+      "ec": "我在四川长大。"
+    },
+    {
+      "w": "hand in",
+      "m": "上交",
+      "e": "Hand in your homework Monday.",
+      "ec": "周一把作业交上来。"
+    },
+    {
+      "w": "hand out",
+      "m": "分发",
+      "e": "They handed out flyers.",
+      "ec": "他们发了传单。"
+    },
+    {
+      "w": "hang on",
+      "m": "稍等；坚持",
+      "e": "Hang on, one second.",
+      "ec": "等一下，就一秒。"
+    },
+    {
+      "w": "hang out",
+      "m": "闲逛；一起玩",
+      "e": "We hung out all afternoon.",
+      "ec": "我们玩了一下午。"
+    },
+    {
+      "w": "hold on",
+      "m": "别挂；坚持",
+      "e": "Hold on, I'll check.",
+      "ec": "等等，我查一下。"
+    },
+    {
+      "w": "hold up",
+      "m": "耽搁；举起",
+      "e": "Sorry, traffic held me up.",
+      "ec": "抱歉，堵车耽搁了。"
+    },
+    {
+      "w": "keep up",
+      "m": "跟上",
+      "e": "Keep up with the class.",
+      "ec": "跟上课程进度。"
+    },
+    {
+      "w": "knock out",
+      "m": "击倒；淘汰",
+      "e": "The team got knocked out early.",
+      "ec": "那队早早被淘汰了。"
+    },
+    {
+      "w": "lay off",
+      "m": "裁员",
+      "e": "The factory laid off 200 people.",
+      "ec": "工厂裁了两百人。"
+    },
+    {
+      "w": "leave out",
+      "m": "漏掉",
+      "e": "You left out the best part.",
+      "ec": "你漏掉了最精彩的部分。"
+    },
+    {
+      "w": "let down",
+      "m": "让人失望",
+      "e": "I won't let you down.",
+      "ec": "我不会让你失望。"
+    },
+    {
+      "w": "look after",
+      "m": "照顾",
+      "e": "Look after yourself.",
+      "ec": "照顾好自己。"
+    },
+    {
+      "w": "look down on",
+      "m": "看不起",
+      "e": "Don't look down on small jobs.",
+      "ec": "别看不起小活儿。"
+    },
+    {
+      "w": "look forward to",
+      "m": "期待",
+      "e": "I look forward to your reply.",
+      "ec": "期待你的回复。"
+    },
+    {
+      "w": "look into",
+      "m": "调查",
+      "e": "We'll look into the bug.",
+      "ec": "我们会查这个 bug。"
+    },
+    {
+      "w": "look out",
+      "m": "当心",
+      "e": "Look out, the floor is wet.",
+      "ec": "当心，地是湿的。"
+    },
+    {
+      "w": "look up",
+      "m": "查（词）；抬头",
+      "e": "Look it up in the dictionary.",
+      "ec": "查一下词典。"
+    },
+    {
+      "w": "look up to",
+      "m": "敬佩",
+      "e": "I look up to her.",
+      "ec": "我很敬佩她。"
+    },
+    {
+      "w": "make out",
+      "m": "辨认；理解",
+      "e": "I can't make out the handwriting.",
+      "ec": "这字我认不出来。"
+    },
+    {
+      "w": "make up",
+      "m": "编造；化妆；和好",
+      "e": "Don't make up excuses.",
+      "ec": "别编借口。"
+    },
+    {
+      "w": "make up for",
+      "m": "弥补",
+      "e": "Nothing makes up for lost time.",
+      "ec": "失去的时间补不回来。"
+    },
+    {
+      "w": "move on",
+      "m": "往前走；换个话题",
+      "e": "Let's move on to page two.",
+      "ec": "我们看第二页。"
+    },
+    {
+      "w": "pass away",
+      "m": "去世",
+      "e": "Her grandfather passed away last year.",
+      "ec": "她爷爷去年走了。"
+    },
+    {
+      "w": "pass out",
+      "m": "昏倒",
+      "e": "He passed out from the heat.",
+      "ec": "他中暑晕了。"
+    },
+    {
+      "w": "pay back",
+      "m": "还钱；报复",
+      "e": "I'll pay you back Friday.",
+      "ec": "周五还你钱。"
+    },
+    {
+      "w": "pick up",
+      "m": "拿起；接人；学会",
+      "e": "I'll pick you up at six.",
+      "ec": "我六点来接你。"
+    },
+    {
+      "w": "point out",
+      "m": "指出",
+      "e": "She pointed out my typo.",
+      "ec": "她指出了我的错字。"
+    },
+    {
+      "w": "put off",
+      "m": "推迟",
+      "e": "Don't put it off again.",
+      "ec": "别再拖了。"
+    },
+    {
+      "w": "put on",
+      "m": "穿上；上演",
+      "e": "Put on your coat.",
+      "ec": "把外套穿上。"
+    },
+    {
+      "w": "put out",
+      "m": "扑灭",
+      "e": "They put out the fire fast.",
+      "ec": "他们很快把火扑灭了。"
+    },
+    {
+      "w": "put up with",
+      "m": "忍受",
+      "e": "I can't put up with the noise.",
+      "ec": "这噪音我受不了。"
+    },
+    {
+      "w": "reach out",
+      "m": "主动联系",
+      "e": "Reach out if you need help.",
+      "ec": "需要帮忙就说。"
+    },
+    {
+      "w": "run into",
+      "m": "撞见；遇到",
+      "e": "I ran into an old classmate.",
+      "ec": "我碰见了个老同学。"
+    },
+    {
+      "w": "run out of",
+      "m": "用完",
+      "e": "We ran out of coffee.",
+      "ec": "咖啡喝完了。"
+    },
+    {
+      "w": "set off",
+      "m": "出发；触发",
+      "e": "We set off before dawn.",
+      "ec": "我们天亮前出发。"
+    },
+    {
+      "w": "set up",
+      "m": "建立；设置",
+      "e": "Set up a new account.",
+      "ec": "注册一个新账号。"
+    },
+    {
+      "w": "show up",
+      "m": "出现；到场",
+      "e": "He never showed up.",
+      "ec": "他一直没出现。"
+    },
+    {
+      "w": "sign up",
+      "m": "报名；注册",
+      "e": "Sign up with your email.",
+      "ec": "用邮箱注册。"
+    },
+    {
+      "w": "sort out",
+      "m": "理清；解决",
+      "e": "We'll sort it out later.",
+      "ec": "我们晚点解决。"
+    },
+    {
+      "w": "stand for",
+      "m": "代表",
+      "e": "What does API stand for?",
+      "ec": "API 代表什么？"
+    },
+    {
+      "w": "stand out",
+      "m": "突出",
+      "e": "Her work stands out.",
+      "ec": "她的作品很出挑。"
+    },
+    {
+      "w": "stay up",
+      "m": "熬夜",
+      "e": "Don't stay up too late.",
+      "ec": "别熬太晚。"
+    },
+    {
+      "w": "take after",
+      "m": "长得像",
+      "e": "She takes after her mother.",
+      "ec": "她像她妈。"
+    },
+    {
+      "w": "take apart",
+      "m": "拆开",
+      "e": "He took the phone apart.",
+      "ec": "他把手机拆了。"
+    },
+    {
+      "w": "take off",
+      "m": "起飞；脱下",
+      "e": "The plane took off on time.",
+      "ec": "飞机准点起飞。"
+    },
+    {
+      "w": "take on",
+      "m": "承担；雇佣",
+      "e": "She took on too much work.",
+      "ec": "她揽了太多活。"
+    },
+    {
+      "w": "take over",
+      "m": "接管",
+      "e": "A new team took over.",
+      "ec": "新团队接手了。"
+    },
+    {
+      "w": "take up",
+      "m": "开始（爱好）；占用",
+      "e": "I took up the flute.",
+      "ec": "我开始学笛子。"
+    },
+    {
+      "w": "talk over",
+      "m": "商量",
+      "e": "Let's talk it over.",
+      "ec": "我们商量一下。"
+    },
+    {
+      "w": "tell off",
+      "m": "训斥",
+      "e": "The boss told him off.",
+      "ec": "老板训了他一顿。"
+    },
+    {
+      "w": "think over",
+      "m": "仔细考虑",
+      "e": "Think it over tonight.",
+      "ec": "今晚好好想想。"
+    },
+    {
+      "w": "throw away",
+      "m": "扔掉",
+      "e": "Don't throw away the receipt.",
+      "ec": "小票别扔。"
+    },
+    {
+      "w": "try on",
+      "m": "试穿",
+      "e": "Can I try this on?",
+      "ec": "我能试穿吗？"
+    },
+    {
+      "w": "try out",
+      "m": "试用",
+      "e": "Try out the new version.",
+      "ec": "试试新版本。"
+    },
+    {
+      "w": "turn down",
+      "m": "拒绝；调小",
+      "e": "He turned down the offer.",
+      "ec": "他拒了这个 offer。"
+    },
+    {
+      "w": "turn into",
+      "m": "变成",
+      "e": "The rain turned into snow.",
+      "ec": "雨变成了雪。"
+    },
+    {
+      "w": "turn out",
+      "m": "结果是",
+      "e": "It turned out fine.",
+      "ec": "结果还不错。"
+    },
+    {
+      "w": "turn up",
+      "m": "出现；调大",
+      "e": "He turned up an hour late.",
+      "ec": "他晚了一小时才到。"
+    },
+    {
+      "w": "use up",
+      "m": "用光",
+      "e": "We used up the paper.",
+      "ec": "纸用完了。"
+    },
+    {
+      "w": "wake up",
+      "m": "醒来；叫醒",
+      "e": "Wake me up at seven.",
+      "ec": "七点叫我。"
+    },
+    {
+      "w": "warm up",
+      "m": "热身",
+      "e": "Warm up before you run.",
+      "ec": "跑前先热身。"
+    },
+    {
+      "w": "wear out",
+      "m": "磨损；累坏",
+      "e": "My shoes wore out.",
+      "ec": "我鞋穿坏了。"
+    },
+    {
+      "w": "work out",
+      "m": "锻炼；解决",
+      "e": "It'll work out somehow.",
+      "ec": "总会有办法的。"
+    },
+    {
+      "w": "write down",
+      "m": "记下",
+      "e": "Write down the password.",
+      "ec": "把密码记下来。"
+    },
+    {
+      "w": "wrap up",
+      "m": "收尾",
+      "e": "Let's wrap up in five minutes.",
+      "ec": "我们五分钟内收尾。"
+    },
+    {
+      "w": "zoom in",
+      "m": "放大",
+      "e": "Zoom in on the map.",
+      "ec": "把地图放大。"
+    },
+    {
+      "w": "bring back",
+      "m": "带回；使想起",
+      "e": "This song brings back memories.",
+      "ec": "这歌让我想起很多。"
+    },
+    {
+      "w": "call for",
+      "m": "需要；呼吁",
+      "e": "This calls for a celebration.",
+      "ec": "这值得庆祝一下。"
+    },
+    {
+      "w": "cut back",
+      "m": "缩减",
+      "e": "Cut back on screen time.",
+      "ec": "少看点屏幕。"
+    },
+    {
+      "w": "draw up",
+      "m": "起草",
+      "e": "Draw up a short contract.",
+      "ec": "拟一份短合同。"
+    },
+    {
+      "w": "drop off",
+      "m": "放下；打盹",
+      "e": "Drop me off at the corner.",
+      "ec": "在路口放我下来。"
+    },
+    {
+      "w": "get across",
+      "m": "讲清楚",
+      "e": "I couldn't get my point across.",
+      "ec": "我没把意思讲清楚。"
+    },
+    {
+      "w": "get down to",
+      "m": "开始认真做",
+      "e": "Let's get down to business.",
+      "ec": "我们说正事。"
+    },
+    {
+      "w": "give away",
+      "m": "送掉；泄露",
+      "e": "He gave away the ending.",
+      "ec": "他把结局剧透了。"
+    },
+    {
+      "w": "go for",
+      "m": "选择；喜欢",
+      "e": "I'll go for the small one.",
+      "ec": "我选小的那个。"
+    },
+    {
+      "w": "go off",
+      "m": "（闹钟）响；变质",
+      "e": "My alarm went off at six.",
+      "ec": "闹钟六点响了。"
+    },
+    {
+      "w": "hold back",
+      "m": "抑制；隐瞒",
+      "e": "She held back tears.",
+      "ec": "她忍住了眼泪。"
+    },
+    {
+      "w": "keep on",
+      "m": "继续",
+      "e": "Keep on practicing.",
+      "ec": "继续练。"
+    },
+    {
+      "w": "kick off",
+      "m": "开始",
+      "e": "The event kicks off at noon.",
+      "ec": "活动中午开始。"
+    },
+    {
+      "w": "look over",
+      "m": "快速检查",
+      "e": "Look over the draft.",
+      "ec": "把稿子过一遍。"
+    },
+    {
+      "w": "pass on",
+      "m": "传递；转告",
+      "e": "Pass on my thanks.",
+      "ec": "替我道个谢。"
+    },
+    {
+      "w": "pull off",
+      "m": "成功做到",
+      "e": "They pulled it off.",
+      "ec": "他们真办成了。"
+    },
+    {
+      "w": "pull over",
+      "m": "靠边停车",
+      "e": "Pull over here.",
+      "ec": "在这儿靠边停。"
+    },
+    {
+      "w": "put down",
+      "m": "放下；写下",
+      "e": "Put down your phone.",
+      "ec": "把手机放下。"
+    },
+    {
+      "w": "rule out",
+      "m": "排除",
+      "e": "We can't rule it out.",
+      "ec": "不能排除这种可能。"
+    },
+    {
+      "w": "run over",
+      "m": "碾过；快速过一遍",
+      "e": "Let's run over the schedule.",
+      "ec": "我们把日程过一遍。"
+    },
+    {
+      "w": "see off",
+      "m": "送行",
+      "e": "I'll see you off at the station.",
+      "ec": "我去车站送你。"
+    },
+    {
+      "w": "sell out",
+      "m": "卖光；背叛",
+      "e": "The tickets sold out.",
+      "ec": "票卖光了。"
+    },
+    {
+      "w": "set aside",
+      "m": "留出；搁置",
+      "e": "Set aside ten minutes a day.",
+      "ec": "每天留十分钟。"
+    },
+    {
+      "w": "settle down",
+      "m": "安定下来",
+      "e": "They settled down in Chengdu.",
+      "ec": "他们在成都安了家。"
+    },
+    {
+      "w": "show off",
+      "m": "炫耀",
+      "e": "Stop showing off.",
+      "ec": "别显摆了。"
+    },
+    {
+      "w": "shut down",
+      "m": "关闭",
+      "e": "The app shut down itself.",
+      "ec": "应用自己关了。"
+    },
+    {
+      "w": "slow down",
+      "m": "放慢",
+      "e": "Slow down, I can't follow.",
+      "ec": "慢点，我跟不上。"
+    },
+    {
+      "w": "stand by",
+      "m": "支持；待命",
+      "e": "I'll stand by you.",
+      "ec": "我支持你。"
+    },
+    {
+      "w": "stand up for",
+      "m": "维护",
+      "e": "Stand up for yourself.",
+      "ec": "为自己说句话。"
+    },
+    {
+      "w": "start over",
+      "m": "重新开始",
+      "e": "Let's start over.",
+      "ec": "我们重来。"
+    },
+    {
+      "w": "stick to",
+      "m": "坚持",
+      "e": "Stick to the plan.",
+      "ec": "按计划来。"
+    },
+    {
+      "w": "take in",
+      "m": "吸收；理解",
+      "e": "I didn't take it in at first.",
+      "ec": "我一开始没反应过来。"
+    },
+    {
+      "w": "think through",
+      "m": "想透",
+      "e": "Think it through before you quit.",
+      "ec": "辞职前想清楚。"
+    },
+    {
+      "w": "tidy up",
+      "m": "收拾",
+      "e": "Tidy up your desk.",
+      "ec": "收拾下桌子。"
+    },
+    {
+      "w": "turn around",
+      "m": "扭转；转身",
+      "e": "They turned the company around.",
+      "ec": "他们把公司救回来了。"
+    },
+    {
+      "w": "watch out",
+      "m": "小心",
+      "e": "Watch out for the step.",
+      "ec": "小心台阶。"
+    },
+    {
+      "w": "wear off",
+      "m": "逐渐消失",
+      "e": "The coffee wore off by noon.",
+      "ec": "咖啡劲儿到中午就过了。"
+    },
+    {
+      "w": "work on",
+      "m": "致力于",
+      "e": "I'm working on my pronunciation.",
+      "ec": "我在练发音。"
+    },
+    {
+      "w": "write off",
+      "m": "报废；一笔勾销",
+      "e": "The car was written off.",
+      "ec": "车直接报废了。"
+    },
+    {
+      "w": "pay off",
+      "m": "见成效；还清",
+      "e": "The effort paid off.",
+      "ec": "努力有回报了。"
+    },
+    {
+      "w": "hand over",
+      "m": "移交",
+      "e": "Hand over the keys.",
+      "ec": "把钥匙交出来。"
+    },
+    {
+      "w": "break through",
+      "m": "突破",
+      "e": "We finally broke through.",
+      "ec": "我们终于突破了。"
+    }
+  ]
+}

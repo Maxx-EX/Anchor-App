@@ -9,14 +9,14 @@ import android.os.Build
  * 颜色都手调过，不用系统默认色，避免满屏 Material 味。
  */
 class Pal(val dark: Boolean) {
-    val bg = if (dark) 0xFF06080F.toInt() else 0xFFF5F8FD.toInt()
-    val surf = if (dark) 0xFF0D1220.toInt() else 0xFFFFFFFF.toInt()
-    val surf2 = if (dark) 0xFF131A2B.toInt() else 0xFFEDF2FA.toInt()
-    val line = if (dark) 0xFF1E2942.toInt() else 0xFFDCE5F2.toInt()
-    val text = if (dark) 0xFFE8F1FF.toInt() else 0xFF0C1524.toInt()
+    val bg = if (dark) 0xFF05070E.toInt() else 0xFFF4F7FD.toInt()
+    val surf = if (dark) 0xFF0C1322.toInt() else 0xFFFFFFFF.toInt()
+    val surf2 = if (dark) 0xFF141C2E.toInt() else 0xFFE9F0FA.toInt()
+    val line = if (dark) 0xFF212C45.toInt() else 0xFFD8E2F1.toInt()
+    val text = if (dark) 0xFFEAF2FF.toInt() else 0xFF0B1322.toInt()
     val dim = if (dark) 0xFF8195B4.toInt() else 0xFF64748B.toInt()
-    val accent = if (dark) 0xFF5CE7C0.toInt() else 0xFF08A88C.toInt()
-    val accent2 = if (dark) 0xFF9B8CFF.toInt() else 0xFF6355F0.toInt()
+    val accent = if (dark) 0xFF5AF2C4.toInt() else 0xFF00A98B.toInt()
+    val accent2 = if (dark) 0xFF9C8CFF.toInt() else 0xFF5B4DE8.toInt()
     val pink = if (dark) 0xFFFF8FB3.toInt() else 0xFFE7548A.toInt()
     val warn = if (dark) 0xFFFF8A6B.toInt() else 0xFFE2603C.toInt()
     val onAccent = if (dark) 0xFF04141A.toInt() else 0xFFFFFFFF.toInt()

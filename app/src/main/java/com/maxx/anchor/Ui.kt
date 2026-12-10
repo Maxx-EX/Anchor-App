@@ -78,11 +78,13 @@ class Ui(val ctx: Context, val pal: Pal) {
         return wrap
     }
 
-    fun card(radius: Float = 20f, fill: Int = pal.surf, stroke: Int? = pal.line): LinearLayout {
+    fun card(radius: Float = 21f, fill: Int = pal.surf, stroke: Int? = pal.line): LinearLayout {
         val l = LinearLayout(ctx)
         l.orientation = LinearLayout.VERTICAL
         l.background = round(radius, fill, stroke, 1f)
         l.setPadding(dp(16f), dp(16f), dp(16f), dp(16f))
+        // 一点点投影，卡片才不像一块贴纸；深色下几乎看不见，浅色下刚好
+        l.elevation = dp(if (pal.dark) 0f else 3f).toFloat()
         return l
     }
 

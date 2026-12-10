@@ -1,0 +1,37 @@
+{
+  "format": "anchor/pack",
+  "schema": 1,
+  "id": "phr",
+  "lang": "en",
+  "title": "短语动词",
+  "note": "示例：只截了前 4 条，真包是完整词表",
+  "version": 3,
+  "updated": "2026-12-10",
+  "count": 4,
+  "words": [
+    {
+      "w": "account for",
+      "m": "解释；占（比例）",
+      "e": "Women account for half the staff.",
+      "ec": "女性占了员工的一半。"
+    },
+    {
+      "w": "act up",
+      "m": "出毛病；耍脾气",
+      "e": "My laptop keeps acting up.",
+      "ec": "我笔记本老出毛病。"
+    },
+    {
+      "w": "add up",
+      "m": "加起来；说得通",
+      "e": "His story just doesn't add up.",
+      "ec": "他那套说法根本说不通。"
+    },
+    {
+      "w": "ask around",
+      "m": "四处打听",
+      "e": "I'll ask around and see who knows.",
+      "ec": "我打听一下看谁知道。"
+    }
+  ]
+}

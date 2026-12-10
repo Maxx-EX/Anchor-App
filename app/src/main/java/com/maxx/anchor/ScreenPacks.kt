@@ -1,11 +1,16 @@
 package com.maxx.anchor
 
+import android.app.Dialog
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.graphics.Color
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ScrollView
 
 /** 词包管理：从 GitHub 上拉扩展词表，装好就多一个阶段可选。 */
 object ScreenPacks {
@@ -22,13 +27,32 @@ object ScreenPacks {
         col.addView(ui.label("REMOTE · ${Repo.mode().nativeName}", pal.accent))
         col.addView(ui.space(8f))
         col.addView(ui.tv("装好之后会多出一个阶段，能单独练，也能和底库混着排。", 12.5f, pal.dim))
-        col.addView(ui.space(10f))
+        col.addView(ui.space(12f))
+
+        /* 格式卡：词包里面到底长什么样，摆一份真的在这儿 */
+        val fmt = ui.card(18f)
+        val fmtTop = LinearLayout(a)
+        fmtTop.orientation = LinearLayout.HORIZONTAL
+        fmtTop.gravity = Gravity.CENTER_VERTICAL
+        fmtTop.addView(ui.label("PACK FORMAT", pal.accent),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        fmtTop.addView(ui.pill("ANPK v2 + JSON", pal.accent2))
+        fmt.addView(fmtTop)
+        fmt.addView(ui.space(8f))
+        fmt.addView(ui.tv("64 字节头（版本 / CRC / salt / nonce）+ ChaCha20 密文。解开不是乱码，是一份缩进两格的 JSON：一条词一个对象，w 词、m 释义、e 例句、ec 例句中文、p 搭配。", 12f, pal.dim))
+        fmt.addView(ui.space(10f))
+        fmt.addView(ui.ghost("看一份解出来的包") { showJson(a) },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(38f)))
+        col.addView(fmt)
+        col.addView(ui.space(12f))
 
         val syncRow = LinearLayout(a)
         syncRow.orientation = LinearLayout.HORIZONTAL
         syncRow.gravity = Gravity.CENTER_VERTICAL
         val syncState = ui.tv(
-            if (PackCatalog.checkedAt > 0) "清单已同步" else "清单未同步 · 显示的是内置列表",
+            if (PackCatalog.checkedAt > 0)
+                "清单 v${PackCatalog.appVersion} · schema ${PackCatalog.schema}"
+            else "清单未同步 · 显示内置列表 · schema ${PackCatalog.schema}",
             11.5f, pal.dim
         )
         syncRow.addView(syncState, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -186,5 +210,64 @@ object ScreenPacks {
         }
         box.addView(status)
         return box
+    }
+
+    /** 把 assets/pack_sample.json 摊开给人看：真格式，只是截了 4 条 */
+    private fun showJson(a: MainActivity) {
+        val ui = a.ui
+        val pal = a.pal
+        val text = try {
+            String(a.assets.open("pack_sample.json").readBytes(), Charsets.UTF_8)
+        } catch (t: Throwable) {
+            "{}"
+        }
+        val d = Dialog(a)
+        d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+        val wrap = LinearLayout(a)
+        wrap.orientation = LinearLayout.VERTICAL
+        wrap.background = ui.round(20f, pal.surf, pal.line)
+        wrap.setPadding(ui.dp(16f), ui.dp(14f), ui.dp(16f), ui.dp(14f))
+
+        val top = LinearLayout(a)
+        top.orientation = LinearLayout.HORIZONTAL
+        top.gravity = Gravity.CENTER_VERTICAL
+        top.addView(ui.tv("packs/phrasal.json", 14f, pal.text, bold = true),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        top.addView(ui.label("DECRYPTED", pal.accent))
+        wrap.addView(top)
+        wrap.addView(ui.space(8f))
+
+        val sv = ScrollView(a)
+        val body = ui.tv(text, 9.8f, pal.dim, mono = true)
+        body.setPadding(ui.dp(10f), ui.dp(10f), ui.dp(10f), ui.dp(10f))
+        body.background = ui.round(12f, pal.surf2, pal.line)
+        sv.addView(body, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        wrap.addView(sv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(330f)))
+        wrap.addView(ui.space(10f))
+
+        val row = LinearLayout(a)
+        row.orientation = LinearLayout.HORIZONTAL
+        row.addView(ui.ghost("复制") {
+            try {
+                val cm = a.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager
+                cm.setPrimaryClip(ClipData.newPlainText("anchor pack json", text))
+                a.toast("复制好了 (๑•̀ㅂ•́)و✧")
+            } catch (_: Throwable) {
+            }
+        }, LinearLayout.LayoutParams(0, ui.dp(38f), 1f))
+        val gap = View(a)
+        row.addView(gap, LinearLayout.LayoutParams(ui.dp(8f), 1))
+        row.addView(ui.primary("关闭") { d.dismiss() },
+            LinearLayout.LayoutParams(0, ui.dp(38f), 1.3f))
+        wrap.addView(row)
+
+        d.setContentView(wrap)
+        d.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        d.window?.setLayout(
+            (a.resources.displayMetrics.widthPixels * 0.92f).toInt(),
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        d.show()
     }
 }

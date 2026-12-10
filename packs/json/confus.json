@@ -1,0 +1,1276 @@
+{
+  "format": "anchor/pack",
+  "schema": 1,
+  "id": "confus",
+  "lang": "en",
+  "title": "易混词",
+  "note": "150 条 · 差一两个字母的坑",
+  "version": 3,
+  "updated": "2026-12-10",
+  "count": 150,
+  "words": [
+    {
+      "w": "book",
+      "ph": "bʊk",
+      "m": "易混：book — 书",
+      "e": "I’ve just started reading a book by Graham Greene.",
+      "ec": "我刚开始看格雷厄姆·格林写的一本书。",
+      "p": "in the book ◎[美国英语]记录在案的；为人所知的，所熟悉的，所通晓的"
+    },
+    {
+      "w": "boot",
+      "ph": "buːt",
+      "pos": "n",
+      "m": "易混：boot — 靴子",
+      "e": "hiking boots",
+      "ec": "远足靴",
+      "p": "boot loader 引导装载程序"
+    },
+    {
+      "w": "boom",
+      "ph": "buːm",
+      "pos": "n",
+      "m": "易混：boom — （人口、贸易的）繁荣",
+      "e": "The boom has created job opportunities.",
+      "ec": "经济繁荣创造了就业的机会。",
+      "p": "economic boom 经济繁荣，经济腾飞"
+    },
+    {
+      "w": "green",
+      "ph": "griːn",
+      "m": "易混：green — 绿色；绿色的",
+      "e": "beautiful green eyes",
+      "ec": "漂亮的碧眼",
+      "p": "in the green 在年富力强时"
+    },
+    {
+      "w": "great",
+      "ph": "greɪt",
+      "pos": "adj",
+      "m": "易混：great — 大量的；很大程度的",
+      "e": "The movie was a great success.",
+      "ec": "这部影片大获成功。",
+      "p": "great deal 大量"
+    },
+    {
+      "w": "greet",
+      "ph": "griːt",
+      "pos": "v",
+      "m": "易混：greet — 打招呼；迎接",
+      "e": "Belinda greeted her warmly.",
+      "ec": "贝琳达热情地招呼她。",
+      "p": "greet something with something 对某事作出某种反应"
+    },
+    {
+      "w": "greek",
+      "ph": "griːk",
+      "pos": "adj",
+      "m": "易混：greek — 希腊（人）的；希腊语的",
+      "e": "Greek yoghurt",
+      "ec": "希腊式酸奶",
+      "p": "ancient greek 古希腊语"
+    },
+    {
+      "w": "blue",
+      "ph": "bluː",
+      "m": "易混：blue — 蓝色；蓝色的",
+      "e": "the blue waters of the lake",
+      "ec": "蓝蓝的湖水",
+      "p": "blue sky 蓝天"
+    },
+    {
+      "w": "black",
+      "ph": "blæk",
+      "m": "易混：black — 黑色；黑色的",
+      "e": "a black evening dress",
+      "ec": "黑色晚礼服",
+      "p": "black and white 白纸黑字；单色；黑白片"
+    },
+    {
+      "w": "blank",
+      "ph": "blæŋk",
+      "pos": "adj",
+      "m": "易混：blank — 空白的， 空着的； 茫然的， 无表情的",
+      "e": "Leave the last page blank .",
+      "ec": "最后一页留空。",
+      "p": "in blank 预留的空白位置；在空格里，在空白处"
+    },
+    {
+      "w": "blame",
+      "ph": "bleɪm",
+      "pos": "v",
+      "m": "易混：blame — 责备；谴责",
+      "e": "Don’t blame me – it’s not my fault.",
+      "ec": "别来怪我——又不是我的错。",
+      "p": "blame for 责备；因……责备"
+    },
+    {
+      "w": "blast",
+      "ph": "blɑːst",
+      "pos": "n",
+      "m": "易混：blast — 一阵（风），一股（气流）",
+      "e": "Blasts of cold air swept down from the mountains.",
+      "ec": "阵阵强冷气流从山上席卷下来。",
+      "p": "blast furnace n. 鼓风炉，高炉"
+    },
+    {
+      "w": "blade",
+      "ph": "bleɪd",
+      "pos": "n",
+      "m": "易混：blade — 刀刃，刀片；叶片",
+      "e": "a razor blade",
+      "ec": "剃刀刀片",
+      "p": "leaf blade 叶片"
+    },
+    {
+      "w": "blaze",
+      "ph": "bleɪz",
+      "pos": "n",
+      "m": "易混：blaze — 火；闪光",
+      "e": "Some 4,000 firefighters are battling the blaze.",
+      "ec": "约有四千名消防人员正在与大火搏斗。",
+      "p": "in a blaze ◎一片通明；一片火光"
+    },
+    {
+      "w": "bland",
+      "ph": "blænd",
+      "pos": "adj",
+      "m": "易混：bland — 温和的,乏味的",
+      "e": "a few bland comments",
+      "ec": "不痛不痒的几句评语"
+    },
+    {
+      "w": "brown",
+      "ph": "braʊn",
+      "m": "易混：brown — 棕色；棕色的",
+      "e": "dark brown hair",
+      "ec": "深褐色的头发",
+      "p": "gordon brown 戈登·布朗（英国首相）"
+    },
+    {
+      "w": "broad",
+      "ph": "brɔːd",
+      "pos": "adj",
+      "m": "易混：broad — 宽阔的；广泛的",
+      "e": "We went along a broad passage.",
+      "ec": "我们走在一条宽阔的走廊上。",
+      "p": "broad market 广阔的市场；大量交易额；交易活跃的市场"
+    },
+    {
+      "w": "broom",
+      "ph": "bruːm",
+      "pos": "n",
+      "m": "易混：broom — 扫帚",
+      "e": "The lobby is empty but for the postman and his broom.",
+      "ec": "大厅里除了邮差和他的扫帚以外别无他人。",
+      "p": "new broom 新上任者；新晋升者"
+    },
+    {
+      "w": "brood",
+      "ph": "bruːd",
+      "pos": "n",
+      "m": "易混：brood — 同窝幼鸟",
+      "e": "...a hungry brood of fledglings.",
+      "ec": "…一窝饥饿的雏鸟。",
+      "p": "brood over 计较（尤指忿恨不满）；郁闷地沉思"
+    },
+    {
+      "w": "white",
+      "ph": "waɪt",
+      "m": "易混：white — 白色；白色的",
+      "e": "a white dress",
+      "ec": "白色连衣裙",
+      "p": "white house n. 白宫（美国政府的行政机关，美国总统官邸）"
+    },
+    {
+      "w": "which",
+      "ph": "wɪtʃ",
+      "m": "易混：which — 哪一个",
+      "e": "Which book are you looking for?",
+      "ec": "你在找哪本书？",
+      "p": "which one 哪一个"
+    },
+    {
+      "w": "while",
+      "ph": "waɪl",
+      "pos": "conj",
+      "m": "易混：while — 当…时候；而，然而",
+      "e": "They arrived while we were having dinner.",
+      "ec": "他们来时我们正在吃饭。",
+      "p": "after a while 过了一会儿"
+    },
+    {
+      "w": "whirl",
+      "ph": "wɜːl",
+      "pos": "vi",
+      "m": "易混：whirl — 旋转，急转；发晕，变混乱",
+      "e": "We watched the seagulls whirling and shrieking over the harbour.",
+      "ec": "我们看海鸥在港口上空盘旋鸣叫。",
+      "p": "in a whirl 混乱的；在旋转中"
+    },
+    {
+      "w": "face",
+      "ph": "feɪs",
+      "m": "易混：face — 脸",
+      "e": "She had a beautiful face.",
+      "ec": "她面容秀美。",
+      "p": "the face of 即使；在…面前"
+    },
+    {
+      "w": "nose",
+      "ph": "nəʊz",
+      "m": "易混：nose — 鼻子",
+      "e": "Someone punched him on the nose.",
+      "ec": "有人一拳打在他的鼻子上。",
+      "p": "on the nose 正好，恰恰"
+    },
+    {
+      "w": "mouth",
+      "ph": "maʊθ",
+      "m": "易混：mouth — 嘴",
+      "e": "He lifted his glass to his mouth.",
+      "ec": "他把玻璃杯举到嘴边。",
+      "p": "mouth on someone [美国俚语]告发某人"
+    },
+    {
+      "w": "mouse",
+      "ph": "maʊs",
+      "m": "易混：mouse — 老鼠",
+      "e": "The cat laid a dead mouse at my feet.",
+      "ec": "猫把一只死老鼠放在我的脚边。",
+      "p": "mouse button 鼠标按钮"
+    },
+    {
+      "w": "mourn",
+      "ph": "mɔːn",
+      "pos": "v",
+      "m": "易混：mourn — 哀悼；悼念；表示悲痛",
+      "e": "Hundreds of people gathered to mourn the slain president.",
+      "ec": "成百上千人聚集在一起悼念遇刺的总统。",
+      "p": "mourn for 悼念；追悼"
+    },
+    {
+      "w": "mould",
+      "ph": "məʊld",
+      "pos": "n",
+      "m": "易混：mould — 模子，模型",
+      "e": "Another method, used especially for figures, was to pour the clay into a mould.",
+      "ec": "另一个方法是把黏土倒入模具中，尤其用于铸造人像。",
+      "p": "injection mould 注塑模具"
+    },
+    {
+      "w": "mount",
+      "ph": "maʊnt",
+      "pos": "v",
+      "m": "易混：mount — 登上，爬上",
+      "e": "He mounted his horse and rode on.",
+      "ec": "他跨上马前行。",
+      "p": "mount everest 埃佛勒斯峰（喜马拉雅山主峰之一，中国称珠穆朗玛峰）"
+    },
+    {
+      "w": "hand",
+      "ph": "hænd",
+      "m": "易混：hand — 手",
+      "e": "Steve gripped the steering wheel tightly with both hands.",
+      "ec": "史蒂夫双手紧握方向盘。",
+      "p": "on the other hand 另一方面"
+    },
+    {
+      "w": "head",
+      "ph": "hed",
+      "m": "易混：head — 头",
+      "e": "He kissed the top of her head.",
+      "ec": "他吻了一下她的头顶。",
+      "p": "head office 总公司；总行"
+    },
+    {
+      "w": "hear",
+      "ph": "hɪə",
+      "pos": "v",
+      "m": "易混：hear — 听到；听见(过去式，过去分词 heard）",
+      "e": "Blanche heard a crash as the back door was flung open.",
+      "ec": "布兰奇听见后门哗啦一声被推开。",
+      "p": "hear from 收到…的信；受…的批评"
+    },
+    {
+      "w": "heat",
+      "ph": "hiːt",
+      "pos": "n",
+      "m": "易混：heat — 热；高温",
+      "e": "Ice needs heat to melt.",
+      "ec": "冰需要热才能融化。",
+      "p": "heat transfer 热传递，传热"
+    },
+    {
+      "w": "heal",
+      "ph": "hiːl",
+      "pos": "v",
+      "m": "易混：heal — （使）康复；痊愈",
+      "e": "It took three months for my arm to heal properly.",
+      "ec": "我的胳膊三个月之后才痊愈。",
+      "p": "heal up 痊愈；治愈"
+    },
+    {
+      "w": "body",
+      "ph": "'bɒdɪ",
+      "m": "易混：body — 身体",
+      "e": "the human body",
+      "ec": "人体",
+      "p": "main body 主体，主要部分；主船体；机身"
+    },
+    {
+      "w": "foot",
+      "ph": "fʊt",
+      "m": "易混：foot — 脚",
+      "e": "My foot hurts.",
+      "ec": "我脚痛。",
+      "p": "on foot 步行；在进行中"
+    },
+    {
+      "w": "food",
+      "ph": "fuːd",
+      "m": "易混：food — 食物",
+      "e": "The restaurant serves good food at affordable prices.",
+      "ec": "那家餐厅物美价廉。",
+      "p": "food industry 食品工业，食品产业"
+    },
+    {
+      "w": "scheme",
+      "ph": "skiːm",
+      "pos": "n",
+      "m": "易混：scheme — 方案；计划",
+      "e": "The money will be used for teacher training schemes.",
+      "ec": "这笔钱将用于教师培训计划。",
+      "p": "design scheme 设计方案"
+    },
+    {
+      "w": "duck",
+      "ph": "dʌk",
+      "m": "易混：duck — 鸭子",
+      "e": "I bought her a toy duck that ran upon little wheels.",
+      "ec": "我给她买了一个靠小轮子行走的玩具鸭子。",
+      "p": "roast duck 烤鸭，烧鸭"
+    },
+    {
+      "w": "bear",
+      "ph": "beə",
+      "m": "易混：bear — 熊",
+      "p": "bear oneself 举止，表现；为人处事"
+    },
+    {
+      "w": "beat",
+      "ph": "biːt",
+      "pos": "v",
+      "m": "易混：beat — 打败；敲打",
+      "e": "Brazil were beaten 2–1.",
+      "ec": "巴西队以1比2告负。",
+      "p": "beat all [口]意想不到；压倒一切；了不起"
+    },
+    {
+      "w": "bean",
+      "ph": "biːn",
+      "pos": "n",
+      "m": "易混：bean — 豆；豆荚",
+      "e": "baked beans",
+      "ec": "烘豆",
+      "p": "bean curd 豆腐"
+    },
+    {
+      "w": "bead",
+      "ph": "biːd",
+      "pos": "n",
+      "m": "易混：bead — 小珠子；滴",
+      "e": "She wore a string of green glass beads around her neck.",
+      "ec": "她脖子上戴着一串绿色的玻璃珠子。",
+      "p": "glass bead 玻璃珠"
+    },
+    {
+      "w": "beam",
+      "ph": "biːm",
+      "pos": "n",
+      "m": "易混：beam — 横梁；光线；电波；船宽；[计量] 秤杆",
+      "e": "...high-energy laser beams.",
+      "ec": "…高能激光束。",
+      "p": "laser beam 激光束"
+    },
+    {
+      "w": "beak",
+      "ph": "biːk",
+      "pos": "n",
+      "m": "易混：beak — 鸟嘴, 喙",
+      "e": "...a black bird with a yellow beak.",
+      "ec": "…一只有着黄喙的黑鸟。"
+    },
+    {
+      "w": "electric",
+      "ph": "ɪ'lektrɪk",
+      "pos": "adj",
+      "m": "易混：electric — 电的；电动的；发电的；导电的；令人震惊的",
+      "e": "an electric blanket",
+      "ec": "电热毯",
+      "p": "electric power 电力；电功率"
+    },
+    {
+      "w": "elevator",
+      "ph": "'elɪveɪtə(r)",
+      "pos": "n",
+      "m": "易混：elevator — 电梯； 升降机",
+      "e": "We’ll have to take the elevator.",
+      "ec": "我们只好坐电梯了。",
+      "p": "bucket elevator 斗式提升机；斗式运输机"
+    },
+    {
+      "w": "election",
+      "ph": "ɪ'lekʃ(ə)n",
+      "pos": "n",
+      "m": "易混：election — 选举，选择权；当选",
+      "e": "The Labour Party won the 2001 election by a huge majority.",
+      "ec": "工党在2001年选举中以巨大优势获胜。",
+      "p": "presidential election 总统选举；总统大选"
+    },
+    {
+      "w": "monkey",
+      "ph": "'mʌŋkɪ",
+      "m": "易混：monkey — 猴子",
+      "e": "The monkey engulfed the food whole.",
+      "ec": "这只猴子囫囵吞下食物。",
+      "p": "monkey business 胡闹，骗人的把戏；欺骗；恶作剧"
+    },
+    {
+      "w": "tiger",
+      "ph": "'taɪgə",
+      "m": "易混：tiger — 老虎",
+      "e": "A tiger lives off some small animals.",
+      "ec": "老虎靠吃一些小动物为生。",
+      "p": "tiger woods n. 老虎·伍兹（世界著名高尔夫球手）"
+    },
+    {
+      "w": "panda",
+      "ph": "'pændə",
+      "m": "易混：panda — 大熊猫",
+      "e": "The caged panda chafed against the bars.",
+      "ec": "笼子里的大熊猫贴在栅栏上蹭它的身体。",
+      "p": "giant panda [动]大熊猫；大猫熊"
+    },
+    {
+      "w": "pants",
+      "ph": "pæn(t)s",
+      "m": "易混：pants — 裤子",
+      "e": "She was wearing dark blue pants and a white sweater.",
+      "ec": "她穿着深蓝色长裤和白色毛衣。",
+      "p": "casual pants 休闲裤"
+    },
+    {
+      "w": "panic",
+      "ph": "'pænɪk",
+      "pos": "v",
+      "m": "易混：panic — 惊慌",
+      "e": "He started to panic when he saw the gun.",
+      "ec": "他看见枪就慌了起来。",
+      "p": "no panic [美国俚语]不大高明；平凡"
+    },
+    {
+      "w": "funny",
+      "ph": "'fʌnɪ",
+      "m": "易混：funny — 滑稽的；好笑的",
+      "e": "the funniest man in Britain",
+      "ec": "英国最滑稽的男人",
+      "p": "feel funny [口语]"
+    },
+    {
+      "w": "bread",
+      "ph": "bred",
+      "m": "易混：bread — 面包",
+      "e": "Would you like some bread with your soup?",
+      "ec": "你喝汤时要吃点面包吗？",
+      "p": "steamed bread n. 馒头"
+    },
+    {
+      "w": "break",
+      "ph": "breɪk",
+      "pos": "v",
+      "m": "易混：break — 打碎；折断；违背；结束; 打破 (困难或不快的情形)",
+      "e": "I had to break a window to get into the house.",
+      "ec": "我只得打破一扇窗户进屋。",
+      "p": "break through 突破；突围；有重要创见"
+    },
+    {
+      "w": "juice",
+      "ph": "dʒuːs",
+      "m": "易混：juice — 果汁",
+      "e": "a carton of orange juice",
+      "ec": "一纸盒橙汁",
+      "p": "fruit juice 果汁"
+    },
+    {
+      "w": "milk",
+      "ph": "mɪlk",
+      "m": "易混：milk — 牛奶",
+      "e": "a bottle of milk",
+      "ec": "一瓶奶",
+      "p": "milk powder n. 奶粉"
+    },
+    {
+      "w": "mile",
+      "ph": "maɪl",
+      "pos": "n",
+      "m": "易混：mile — 英里；较大的距离",
+      "e": "It’s 40 miles from here to the Polish border.",
+      "ec": "从这里到波兰边界有40英里。",
+      "p": "miles away 相隔千里，千里之外；心不在焉"
+    },
+    {
+      "w": "mild",
+      "ph": "maɪld",
+      "pos": "adj",
+      "m": "易混：mild — 轻微的；暖和的；温柔的",
+      "e": "a mild case of food poisoning",
+      "ec": "轻微的食物中毒",
+      "p": "mild steel 低碳钢；[化]软钢"
+    },
+    {
+      "w": "water",
+      "ph": "'wɔːtə",
+      "m": "易混：water — 水",
+      "e": "There’s water all over the bathroom floor.",
+      "ec": "浴室地面上都是水。",
+      "p": "water quality 水质"
+    },
+    {
+      "w": "fish",
+      "ph": "fɪʃ",
+      "m": "易混：fish — 鱼",
+      "e": "Over 1,500 different species of fish inhabit the waters around the reef.",
+      "ec": "那片礁石周围的水域生活着1,500多种不同的鱼类。",
+      "p": "big fish 大鱼；重要人物"
+    },
+    {
+      "w": "rice",
+      "ph": "raɪs",
+      "m": "易混：rice — 米饭",
+      "e": "a tasty sauce served with rice or pasta",
+      "ec": "配米饭或意面的美味酱汁",
+      "p": "rice wine 黄酒；米酒；料酒；加饭酒"
+    },
+    {
+      "w": "three",
+      "ph": "θriː",
+      "m": "易混：three — 三",
+      "e": "They’ve won their last three games.",
+      "ec": "他们赢了最近三场比赛。",
+      "p": "three years 三年，盼三年"
+    },
+    {
+      "w": "four",
+      "ph": "fɔː",
+      "m": "易混：four — 四",
+      "e": "She is married with four children.",
+      "ec": "她已婚，有四个孩子。",
+      "p": "four seasons 四季"
+    },
+    {
+      "w": "broaden",
+      "ph": "'brɔːd(ə)n",
+      "pos": "v",
+      "m": "易混：broaden — 放宽，变阔",
+      "e": "Mark’s smile broadened.",
+      "ec": "马克笑得更加灿烂了。"
+    },
+    {
+      "w": "plate",
+      "ph": "pleɪt",
+      "m": "易混：plate — 盘子",
+      "e": "The plates were piled high with rice.",
+      "ec": "盘子里都堆满了米饭。",
+      "p": "steel plate [冶]钢板"
+    },
+    {
+      "w": "plant",
+      "ph": "plɑːnt",
+      "m": "易混：plant — 植物",
+      "e": "Don’t forget to water the plants.",
+      "ec": "别忘记给植物浇水。",
+      "p": "plant oneself ◎站立不动，处于固定位置"
+    },
+    {
+      "w": "plane",
+      "ph": "pleɪn",
+      "m": "易混：plane — 飞机",
+      "e": "It is a big airline with a large fleet of planes.",
+      "ec": "这是一家大航空公司，拥有庞大的机群。",
+      "p": "by plane 乘飞机"
+    },
+    {
+      "w": "place",
+      "ph": "pleɪs",
+      "pos": "n",
+      "m": "易混：place — 地点；位置",
+      "e": "Make sure you keep the key in a safe place.",
+      "ec": "一定要把钥匙放在安全的地方。",
+      "p": "in place 适当，适当的；在适当的地方，在恰当的位置"
+    },
+    {
+      "w": "plain",
+      "ph": "pleɪn",
+      "pos": "adj",
+      "m": "易混：plain — 平的；简单的；朴素的；清晰的",
+      "e": "The document, written in plain English, tells you about your new policy.",
+      "ec": "这份文件用简明的英语写成，解释了你们的新政策。",
+      "p": "plain text 纯文本；没有加密过的文件"
+    },
+    {
+      "w": "plank",
+      "ph": "plæŋk",
+      "pos": "n",
+      "m": "易混：plank — 厚板，板材，地板",
+      "e": "a long plank of wood",
+      "ec": "一长条厚木板",
+      "p": "walk the plank 被迫离职；走跳板"
+    },
+    {
+      "w": "canada",
+      "ph": "'kænədə",
+      "m": "易混：canada — 加拿大",
+      "e": "She was domiciliated in Canada.",
+      "ec": "她在加拿大定居。",
+      "p": "air canada n. 加拿大航空公司"
+    },
+    {
+      "w": "candle",
+      "ph": "'kænd(ə)l",
+      "pos": "n",
+      "m": "易混：candle — 蜡烛",
+      "e": "The candle flickered in the wind.",
+      "ec": "烛光在风中闪烁不定。",
+      "p": "candle holder 烛台"
+    },
+    {
+      "w": "cancel",
+      "ph": "'kæns(ə)l",
+      "pos": "v",
+      "m": "易混：cancel — 取消；终止",
+      "e": "Our flight was cancelled.",
+      "ec": "我们的航班取消了。",
+      "p": "cancel button 取消按钮"
+    },
+    {
+      "w": "cancer",
+      "ph": "'kænsə",
+      "pos": "n",
+      "m": "易混：cancer — 癌症；恶性肿瘤",
+      "e": "A lot of cancers can now be treated successfully.",
+      "ec": "现在许多癌症可以治愈。",
+      "p": "breast cancer 乳腺癌"
+    },
+    {
+      "w": "canvas",
+      "ph": "'kænvəs",
+      "pos": "n",
+      "m": "易混：canvas — 帆布；画布",
+      "e": "a canvas bag",
+      "ec": "帆布包",
+      "p": "on the canvas (拳击等中)被击倒在地；即将失败"
+    },
+    {
+      "w": "cannon",
+      "ph": "'kænən",
+      "pos": "n",
+      "m": "易混：cannon — 大炮，火炮；榴弹炮",
+      "e": "The cannons boom, the band plays.",
+      "ec": "炮声隆隆，鼓乐齐鸣。",
+      "p": "water cannon 防暴水枪；高压水炮"
+    },
+    {
+      "w": "cannot",
+      "ph": "'kænɒt; kæ'nɒt",
+      "pos": "conj",
+      "m": "易混：cannot — 不能",
+      "e": "You cannot have both together.",
+      "ec": "你不能二者兼得。",
+      "p": "cannot help 不得不；禁不住"
+    },
+    {
+      "w": "canopy",
+      "ph": "'kænəpɪ",
+      "pos": "n",
+      "m": "易混：canopy — 天篷,遮篷",
+      "e": "the forest canopy",
+      "ec": "森林的树冠层",
+      "p": "canopy density 郁闭度；林冠密度；林冠郁闭度"
+    },
+    {
+      "w": "canyon",
+      "ph": "'kænjən",
+      "pos": "n",
+      "m": "易混：canyon — <美>峡谷, 溪谷",
+      "e": "The canyon is famous for producing echoes.",
+      "ec": "这个峡谷以回声而闻名。",
+      "p": "grand canyon n. （美）大峡谷"
+    },
+    {
+      "w": "candid",
+      "ph": "'kændɪd",
+      "pos": "adj",
+      "m": "易混：candid — 率直的, 坦诚的",
+      "e": "It struck me as an unusually candid confession for a politician.",
+      "ec": "我觉得这对一个政治家来说是非常坦率的告白了。",
+      "p": "candid friend 敢说直话的朋友，诤友"
+    },
+    {
+      "w": "china",
+      "ph": "ˈtʃaɪnə",
+      "m": "易混：china — 中国",
+      "p": "in china 在中国"
+    },
+    {
+      "w": "child",
+      "ph": "tʃaɪld",
+      "m": "易混：child — 儿童",
+      "e": "The hotel is ideal for families with young children.",
+      "ec": "这家宾馆对带小孩的家庭再合适不过。",
+      "p": "with child 怀孕"
+    },
+    {
+      "w": "chimp",
+      "ph": "tʃɪmp",
+      "pos": "n",
+      "m": "易混：chimp — （非洲）黑猩猩"
+    },
+    {
+      "w": "chief",
+      "ph": "tʃiːf",
+      "pos": "n",
+      "m": "易混：chief — 首领；长官",
+      "e": "industry chiefs",
+      "ec": "工业界领袖",
+      "p": "chief executive 行政长官；董事长；美国总统；（美国的）州长"
+    },
+    {
+      "w": "chick",
+      "ph": "tʃɪk",
+      "pos": "n",
+      "m": "易混：chick — 小鸡；小鸟；少妇",
+      "e": "a mother hen with her chicks",
+      "ec": "和小鸡在一起的鸡妈妈"
+    },
+    {
+      "w": "chips",
+      "ph": "tʃips",
+      "pos": "n",
+      "m": "易混：chips — [食品] 炸土豆条；小木片；（作赌注用的）圆形筹码；缺口（chip的复数形式）",
+      "e": "...an electronic card containing a chip.",
+      "ec": "…一张带有芯片的电子卡。",
+      "p": "fish and chips 炸鱼和土豆片"
+    },
+    {
+      "w": "chill",
+      "ph": "tʃɪl",
+      "pos": "v",
+      "m": "易混：chill — 使变冷",
+      "e": "The wind blew across her body, chilling her wet skin.",
+      "ec": "风吹在她身上，她湿漉漉的皮肤感到非常寒冷。",
+      "p": "chill out 冷静，冷静下来"
+    },
+    {
+      "w": "chink",
+      "ph": "tʃɪŋk",
+      "pos": "v",
+      "m": "易混：chink — 发出叮当声",
+      "e": "They chinked their glasses and drank a toast to the couple.",
+      "ec": "他们相互碰杯，向那对夫妇敬酒。"
+    },
+    {
+      "w": "stumble",
+      "ph": "'stʌmbl",
+      "pos": "vi",
+      "m": "易混：stumble — 绊脚， 绊倒； 跌跌撞撞地走； 结结巴巴",
+      "e": "In her hurry, she stumbled and spilled the milk all over the floor.",
+      "ec": "匆忙中她绊了一下，把牛奶洒得满地都是。",
+      "p": "stumble upon 偶然发现"
+    },
+    {
+      "w": "pupil",
+      "ph": "'pjuːpɪl; -p(ə)l",
+      "m": "易混：pupil — 小学生",
+      "e": "About 20 pupils study music here.",
+      "ec": "大约20名小学生在这里学习音乐。",
+      "p": "exit pupil 出射光瞳；后透光孔"
+    },
+    {
+      "w": "friend",
+      "ph": "frend",
+      "m": "易混：friend — 朋友，友人；支持者，同情者",
+      "e": "Jerry, this is my friend Sue.",
+      "ec": "杰里，这是我的朋友休。",
+      "p": "best friend 最好的朋友，好朋友"
+    },
+    {
+      "w": "fridge",
+      "ph": "frɪdʒ",
+      "m": "易混：fridge — 冰箱",
+      "e": "It can be anything: spoiled milk from the back of your fridge right down to tar and feathers.",
+      "ec": "它可以是任何玩意儿：从你冰箱后面那些变质的牛奶到沥青和羽毛。"
+    },
+    {
+      "w": "friday",
+      "ph": "ˈfraɪdeɪ",
+      "m": "易混：friday — 星期五",
+      "e": "Diane won’t be here Friday.",
+      "ec": "星期五黛安娜不来这里。",
+      "p": "on friday 在周五"
+    },
+    {
+      "w": "fright",
+      "ph": "fraɪt",
+      "pos": "n",
+      "m": "易混：fright — 惊吓；惊骇",
+      "e": "You gave me such a fright creeping up on me like that!",
+      "ec": "你这样不声不响地过来，吓了我一跳！",
+      "p": "stage fright 怯场"
+    },
+    {
+      "w": "father",
+      "ph": "'fɑːðə",
+      "m": "易混：father — 父亲；爸爸",
+      "e": "Ask your father to help you.",
+      "ec": "叫你父亲帮你。",
+      "p": "father christmas 耶诞老人（等于Santa Claus）"
+    },
+    {
+      "w": "mother",
+      "ph": "'mʌðə",
+      "m": "易混：mother — 母亲；妈妈",
+      "e": "His mother and father are both doctors.",
+      "ec": "他的父母都是医生。",
+      "p": "mother tongue 母语；本国语言"
+    },
+    {
+      "w": "motive",
+      "pos": "n",
+      "m": "易混：motive — 动机，目的",
+      "e": "What do you suppose the killer’s motive was?",
+      "ec": "你认为凶手的动机是什么？"
+    },
+    {
+      "w": "mottle",
+      "ph": "'mɒt(ə)l",
+      "pos": "v",
+      "m": "易混：mottle — 使有斑点 n杂色, 斑点"
+    },
+    {
+      "w": "grandmother",
+      "ph": "'græn(d)mʌðə",
+      "m": "易混：grandmother — （外）祖母",
+      "e": "Her grandmother lived to 84.",
+      "ec": "她的祖母活到了84岁。",
+      "p": "maternal grandmother 外祖母；外婆；姥姥"
+    },
+    {
+      "w": "grandma",
+      "ph": "'græn(d)mɑː",
+      "m": "易混：grandma — （口语）（外）祖母"
+    },
+    {
+      "w": "gravity",
+      "ph": "ˈgrævətɪ",
+      "pos": "n",
+      "m": "易混：gravity — 万有引力；重力",
+      "e": "the force of gravity",
+      "ec": "重力",
+      "p": "specific gravity 比重"
+    },
+    {
+      "w": "granite",
+      "ph": "'grænɪt",
+      "pos": "adj",
+      "m": "易混：granite — 花岗岩，花岗石",
+      "p": "weathered granite 风化花岗岩；风化石"
+    },
+    {
+      "w": "granule",
+      "ph": "'grænjuːl",
+      "pos": "n",
+      "m": "易混：granule — 小粒，微粒",
+      "e": "coffee granules",
+      "ec": "咖啡颗粒",
+      "p": "starch granule 淀粉颗粒；淀粉粒"
+    },
+    {
+      "w": "grazing",
+      "ph": "'greɪzɪŋ",
+      "pos": "n",
+      "m": "易混：grazing — 放牧； 牧场",
+      "e": "He had nearly a thousand acres of grazing and arable land.",
+      "ec": "他拥有近千亩的牧场和可耕地。",
+      "p": "grazing land 牧场；放牧地"
+    },
+    {
+      "w": "family",
+      "ph": "ˈfæməlɪ",
+      "m": "易混：family — 家；家庭",
+      "e": "Do you know the family next door?",
+      "ec": "你认识隔壁那家人吗？",
+      "p": "family planning n. 计划生育"
+    },
+    {
+      "w": "famine",
+      "ph": "'fæmɪn",
+      "pos": "n",
+      "m": "易混：famine — 饥荒",
+      "e": "A million people are facing famine .",
+      "ec": "一百万人正面临饥荒。"
+    },
+    {
+      "w": "thin",
+      "ph": "θɪn",
+      "m": "易混：thin — 瘦的",
+      "e": "a thin gold chain",
+      "ec": "一条细细的金链",
+      "p": "thin film 薄膜"
+    },
+    {
+      "w": "tall",
+      "ph": "tɔːl",
+      "m": "易混：tall — 高的",
+      "e": "He was young and tall.",
+      "ec": "他年轻，身材高大。",
+      "p": "tall building 高层建筑物"
+    },
+    {
+      "w": "talk",
+      "ph": "tɔːk",
+      "pos": "v",
+      "m": "易混：talk — 说话；谈话",
+      "e": "I could hear Sarah and Andy talking in the next room.",
+      "ec": "我听到萨拉和安迪在隔壁讲话。",
+      "p": "talk about 谈论某事"
+    },
+    {
+      "w": "short",
+      "ph": "ʃɔːt",
+      "m": "易混：short — 矮的；短的",
+      "e": "a short meeting",
+      "ec": "一个短会",
+      "p": "short of 缺乏；不足；除…以外"
+    },
+    {
+      "w": "shout",
+      "ph": "ʃaʊt",
+      "pos": "v",
+      "m": "易混：shout — 呼叫，喊叫",
+      "e": "There’s no need to shout! I can hear you!",
+      "ec": "用不着大声喊叫！我听得见！",
+      "p": "shout at 对…大喊；叱喝"
+    },
+    {
+      "w": "shoot",
+      "ph": "ʃuːt",
+      "pos": "v",
+      "m": "易混：shoot — 射击； 射死，射伤；投篮",
+      "e": "Police shot one suspect when he pulled a gun on them.",
+      "ec": "警方在一名嫌疑人拔枪指着他们时击毙了他。",
+      "p": "bamboo shoot 竹笋，笋"
+    },
+    {
+      "w": "shock",
+      "ph": "ʃɒk",
+      "pos": "n",
+      "m": "易混：shock — 震动， 冲击； 震惊， 惊愕； 电震， 电击， 触电",
+      "e": "She was shaking with shock and humiliation.",
+      "ec": "她又是震惊，又是羞辱，身体直发抖。",
+      "p": "thermal shock 温度急增，热冲击"
+    },
+    {
+      "w": "shore",
+      "ph": "ʃɔː",
+      "pos": "n",
+      "m": "易混：shore — 岸；海滨",
+      "e": "We could see a boat about a mile from shore.",
+      "ec": "我们看见离岸边大约一英里的地方有一艘船。",
+      "p": "shore up 支持，支撑；加固"
+    },
+    {
+      "w": "shove",
+      "ph": "ʃʌv",
+      "pos": "v",
+      "m": "易混：shove — 推，（使劲）推",
+      "e": "He shoved her towards the car.",
+      "ec": "他推着她走向汽车。"
+    },
+    {
+      "w": "long",
+      "ph": "lɒŋ",
+      "m": "易混：long — 长的",
+      "e": "a long table",
+      "ec": "一张长桌子",
+      "p": "no longer 不再"
+    },
+    {
+      "w": "small",
+      "ph": "smɔːl",
+      "m": "易混：small — 小的",
+      "e": "a small piece of paper",
+      "ec": "一小片纸",
+      "p": "small size 小号，小码；小尺寸"
+    },
+    {
+      "w": "smart",
+      "ph": "smɑːt",
+      "pos": "adj",
+      "m": "易混：smart — 聪明的",
+      "e": "The smart kids get good grades and go off to college.",
+      "ec": "聪明的孩子成绩好，可以去上大学。",
+      "p": "smart card 智能卡"
+    },
+    {
+      "w": "under",
+      "ph": "'ʌndə",
+      "m": "易混：under — 在⋯⋯下面",
+      "e": "Wendy had hidden the box under her bed.",
+      "ec": "温迪把盒子藏在了自己的床底下。",
+      "p": "down under 澳洲或新西兰地区"
+    },
+    {
+      "w": "chair",
+      "ph": "tʃeə",
+      "m": "易混：chair — 椅子",
+      "e": "a kitchen chair",
+      "ec": "厨房椅",
+      "p": "office chair n. 办公椅"
+    },
+    {
+      "w": "chase",
+      "ph": "tʃeɪs",
+      "m": "易混：chase — 追赶",
+      "e": "The dogs saw him running and chased him.",
+      "ec": "那些狗看到他在跑就追他。",
+      "p": "chase after 追逐；追赶"
+    },
+    {
+      "w": "chalk",
+      "ph": "tʃɔːk",
+      "pos": "n",
+      "m": "易混：chalk — 粉笔",
+      "e": "a box of coloured chalks",
+      "ec": "一盒彩色粉笔",
+      "p": "chalk it up v. 记帐；宣布"
+    },
+    {
+      "w": "chain",
+      "ph": "tʃeɪn",
+      "pos": "n",
+      "m": "易混：chain — 链子；链条",
+      "e": "She had a gold chain around her neck.",
+      "ec": "她脖子上戴了条金项链。",
+      "p": "supply chain 供应链；供给链；供需链"
+    },
+    {
+      "w": "chant",
+      "ph": "tʃɑːnt",
+      "pos": "n",
+      "m": "易混：chant — 圣歌；赞美诗",
+      "e": "...a Gregorian chant.",
+      "ec": "…一首格列高利圣歌。",
+      "p": "gregorian chant 格列高利圣咏（教皇格列高利一世采用，常无伴奏）"
+    },
+    {
+      "w": "chart",
+      "ph": "tʃɑːt",
+      "pos": "n",
+      "m": "易混：chart — 图表",
+      "e": "a chart showing last year’s sales",
+      "ec": "显示去年销售情况的一份图表"
+    },
+    {
+      "w": "chaos",
+      "ph": "'keɪɒs",
+      "pos": "n",
+      "m": "易混：chaos — 混乱",
+      "e": "The country was plunged into economic chaos.",
+      "ec": "这个国家陷入了经济大混乱。",
+      "p": "in chaos 混乱；纷乱"
+    },
+    {
+      "w": "charm",
+      "ph": "tʃɑːm",
+      "pos": "n",
+      "m": "易混：charm — 迷人的特性，魅力；符咒，咒文",
+      "e": "\"Snow White and the Seven Dwarfs,\" the 1937 Disney classic, has lost none of its original charm.",
+      "ec": "迪斯尼1937年的经典之作《白雪公主和七个小矮人》从未丧失其最初的魅力。",
+      "p": "artistic charm 艺术魅力"
+    },
+    {
+      "w": "chasm",
+      "ph": "'kæz(ə)m",
+      "pos": "n",
+      "m": "易混：chasm — 断层，裂口；巨大分歧，差别",
+      "e": "a rope bridge across the chasm",
+      "ec": "峡谷上的索桥"
+    },
+    {
+      "w": "chafe",
+      "ph": "tʃeɪf",
+      "pos": "v",
+      "m": "易混：chafe — (将皮肤等)擦热, 使恼火",
+      "e": "My shorts were chafing my thighs.",
+      "ec": "我的短裤蹭得我大腿疼。"
+    },
+    {
+      "w": "ball",
+      "ph": "bɔːl",
+      "m": "易混：ball — 球",
+      "e": "The ball drifted on the water.",
+      "ec": "那只皮球在水面上漂荡。",
+      "p": "ball mill 球磨；[机]球磨机"
+    },
+    {
+      "w": "bald",
+      "ph": "bɔːld",
+      "pos": "adj",
+      "m": "易混：bald — 秃头的",
+      "e": "a bald man",
+      "ec": "一名秃顶男子",
+      "p": "bald eagle （美）秃鹰（美国的国鸟）；比喻秃头的政治家"
+    },
+    {
+      "w": "balk",
+      "ph": "bɔːk",
+      "pos": "v",
+      "m": "易混：balk — 畏缩； 阻止； 妨碍",
+      "e": "Even biology undergraduates may balk at animal experiments.",
+      "ec": "即使是生物专业的大学生都可能会反对动物实验。",
+      "p": "balk at 回避，畏缩"
+    },
+    {
+      "w": "balm",
+      "ph": "bɑːm",
+      "pos": "n",
+      "m": "易混：balm — 香脂油， 药膏； 镇痛剂， 安慰剂",
+      "e": "lip balm",
+      "ec": "润唇膏",
+      "p": "lip balm 润唇膏"
+    },
+    {
+      "w": "pear",
+      "ph": "peə",
+      "m": "易混：pear — 梨",
+      "e": "I took this apple for a pear until I tasted it.",
+      "ec": "我误将这个苹果当作梨子，直到我尝了才知道。",
+      "p": "balsam pear 苦瓜"
+    },
+    {
+      "w": "peak",
+      "ph": "piːk",
+      "pos": "n",
+      "m": "易混：peak — 高峰，顶点；山顶；顶峰",
+      "e": "Sales this month have reached a new peak .",
+      "ec": "本月的销售额创了新高。",
+      "p": "peak value 峰值"
+    },
+    {
+      "w": "peat",
+      "ph": "piːt",
+      "pos": "n",
+      "m": "易混：peat — 泥煤, 泥炭块",
+      "e": "...a peat fire.",
+      "ec": "…一堆泥炭火。",
+      "p": "peat moss 泥煤苔（泥煤的主成分）"
+    },
+    {
+      "w": "apple",
+      "ph": "'æp(ə)l",
+      "m": "易混：apple — 苹果",
+      "e": "apple pie",
+      "ec": "苹果馅饼",
+      "p": "an apple 一个苹果"
+    },
+    {
+      "w": "apply",
+      "ph": "ə'plaɪ",
+      "pos": "v",
+      "m": "易混：apply — 申请；应用；涂，敷",
+      "e": "We need to apply for planning permission to build a garage.",
+      "ec": "我们建车库需要申请规划许可。",
+      "p": "apply oneself 减少对…之消耗量；努力，致力于…"
+    },
+    {
+      "w": "banner",
+      "ph": "'bænə",
+      "pos": "n",
+      "m": "易混：banner — 旗，旗帜，横幅",
+      "e": "The onlookers were shouting, cheering, and waving banners.",
+      "ec": "观众挥动着横幅，又是叫喊又是欢呼。",
+      "p": "under the banner of 在…的旗帜下"
+    },
+    {
+      "w": "grape",
+      "ph": "greɪp",
+      "m": "易混：grape — 葡萄",
+      "e": "a bunch of grapes",
+      "ec": "一串葡萄",
+      "p": "grape wine 葡萄酒"
+    },
+    {
+      "w": "grass",
+      "ph": "grɑːs",
+      "m": "易混：grass — 草坪",
+      "e": "I walked across the grass.",
+      "ec": "我走在草地上。",
+      "p": "on the grass 在草地上"
+    },
+    {
+      "w": "grade",
+      "ph": "greɪd",
+      "pos": "n",
+      "m": "易混：grade — 成绩",
+      "e": "He got a grade A in maths.",
+      "ec": "他数学得了个A。",
+      "p": "high grade 高品位；高级的"
+    },
+    {
+      "w": "gravy",
+      "ph": "'greɪvɪ",
+      "pos": "n",
+      "m": "易混：gravy — 肉汁；肉汤",
+      "e": "Can't you call it gravy?",
+      "ec": "你不能叫这种东西肉汁吧？",
+      "p": "gravy train 轻易发大财之工作"
+    },
+    {
+      "w": "grave",
+      "ph": "greɪv",
+      "pos": "n",
+      "m": "易混：grave — 坟墓；墓地",
+      "e": "At the head of the grave there was a small wooden cross.",
+      "ec": "坟头上有一个小小的木十字架。",
+      "p": "watery grave 葬身鱼腹，溺死"
+    },
+    {
+      "w": "grain",
+      "ph": "greɪn",
+      "pos": "n",
+      "m": "易混：grain — 谷物；粮食；颗粒",
+      "e": "big sacks of grain",
+      "ec": "大袋大袋的粮食",
+      "p": "grain size 晶粒大小，晶粒尺寸"
+    },
+    {
+      "w": "graph",
+      "ph": "grɑːf; græf",
+      "pos": "n",
+      "m": "易混：graph — 图表；坐标图；曲线图",
+      "e": "Martin showed me a graph of their recent sales.",
+      "ec": "马丁给我看了他们最近销售情况的图表。",
+      "p": "graph theory 图论"
+    },
+    {
+      "w": "grand",
+      "ph": "grænd",
+      "pos": "adj",
+      "m": "易混：grand — 雄伟的；豪华的；大的",
+      "e": "a grand country house",
+      "ec": "豪华的乡间大宅",
+      "p": "grand prix n. 国际汽车大奖赛；头等奖，最高奖"
+    }
+  ]
+}

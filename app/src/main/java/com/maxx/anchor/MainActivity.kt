@@ -110,6 +110,7 @@ class MainActivity : Activity() {
         bar.orientation = LinearLayout.HORIZONTAL
         bar.gravity = Gravity.CENTER_VERTICAL
         bar.setBackgroundColor(pal.alpha(pal.surf, 0.96f))
+        bar.setPadding(0, ui.dp(1f), 0, 0)
         val names = arrayOf("今日", "语法", "学习", "词库", "我的")
         for (i in 0 until 5) {
             val item = LinearLayout(this)

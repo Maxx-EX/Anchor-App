@@ -63,7 +63,8 @@ class PackOffer(
     val file: String,
     val version: Int,
     val words: Int,
-    val size: Int
+    val size: Int,
+    val fmt: String = "json"
 ) {
     val url: String get() = PackCatalog.BASE + file
 }
@@ -73,13 +74,13 @@ object PackCatalog {
 
     /** 离线兜底清单，联网后会被 manifest.json 覆盖 */
     private val defaults = listOf(
-        PackOffer("en", "phr", "短语动词", "动词 + 介词的老搭配，阅读里最容易卡住的那批", "phrasal.anp", 2, 240, 0),
-        PackOffer("en", "biz", "商务邮件", "开会、报价、催进度、道歉，写邮件直接抄", "biz.anp", 2, 60, 0),
-        PackOffer("en", "root", "词根词缀", "re-/un-/trans-/inter- 前缀挨个拆，认词速度靠它", "root.anp", 2, 166, 0),
-        PackOffer("en", "confus", "易混词", "拼写差一两个字母、意思两码事，专治看错", "confus.anp", 2, 150, 0),
-        PackOffer("en", "adv", "长难词", "九个字母以上，论文和雅思阅读绕不开的高阶词", "adv.anp", 2, 300, 0),
-        PackOffer("ja", "otk", "二次元口语", "雑魚、ご主人様、草、エモい，看番和弹幕用", "ja-otaku.anp", 2, 59, 0),
-        PackOffer("zh", "h3", "HSK3", "给外国朋友的中文扩展，日常对话高频", "zh-hsk3.anp", 2, 39, 0)
+        PackOffer("en", "phr", "短语动词", "动词 + 介词的老搭配，阅读里最容易卡住的那批", "phrasal.anp", 3, 164, 0),
+        PackOffer("en", "biz", "商务邮件", "开会、报价、催进度、道歉，写邮件直接抄", "biz.anp", 3, 60, 0),
+        PackOffer("en", "root", "词根词缀", "re-/un-/trans-/inter- 前缀挨个拆，认词速度靠它", "root.anp", 3, 166, 0),
+        PackOffer("en", "confus", "易混词", "拼写差一两个字母、意思两码事，专治看错", "confus.anp", 3, 150, 0),
+        PackOffer("en", "adv", "长难词", "九个字母以上，论文和雅思阅读绕不开的高阶词", "adv.anp", 3, 300, 0),
+        PackOffer("ja", "otk", "二次元口语", "雑魚、ご主人様、草、エモい，看番和弹幕用", "ja-otaku.anp", 3, 59, 0),
+        PackOffer("zh", "h3", "HSK3", "给外国朋友的中文扩展，日常对话高频", "zh-hsk3.anp", 3, 39, 0)
     )
 
     @Volatile
@@ -88,6 +89,15 @@ object PackCatalog {
 
     @Volatile
     var checkedAt: Long = 0L
+        private set
+
+    /** 清单里写的 App 版本，词包页会显示，方便判断要不要更新本体 */
+    @Volatile
+    var appVersion: String = "1.5.0"
+        private set
+
+    @Volatile
+    var schema: Int = 1
         private set
 
     fun forLang(lang: String): List<PackOffer> = all.filter { it.lang == lang }
@@ -99,6 +109,10 @@ object PackCatalog {
             if (bytes != null) {
                 ok = try {
                     val root = org.json.JSONObject(String(bytes, Charsets.UTF_8))
+                    root.optJSONObject("app")?.let {
+                        appVersion = it.optString("versionName", appVersion)
+                    }
+                    schema = root.optInt("schema", 1)
                     val arr = root.optJSONArray("packs")
                     if (arr == null || arr.length() == 0) false else {
                         val list = ArrayList<PackOffer>(arr.length())
@@ -113,7 +127,8 @@ object PackCatalog {
                                     o.optString("file"),
                                     o.optInt("version", 1),
                                     o.optInt("words", 0),
-                                    o.optInt("size", 0)
+                                    o.optInt("size", 0),
+                                    o.optString("fmt", "json")
                                 )
                             )
                         }
