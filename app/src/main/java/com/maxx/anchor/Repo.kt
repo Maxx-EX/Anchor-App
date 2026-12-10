@@ -36,6 +36,7 @@ object Repo {
                 Stage("u", "大学", "CET4 / CET6"),
                 Stage("i", "考研·留学", "考研 / 雅思 / 托福 / SAT"),
                 Stage("g", "学术", "GRE / GMAT / 专八"),
+                Stage("x", "扩展", "语料高频，不进考试但常见"),
                 Stage("c", "程序员", "工程语境")
             )
         ),
@@ -206,12 +207,22 @@ object Repo {
 
         stageIds = stages().map { it.id }
         val buckets = HashMap<String, ArrayList<Int>>()
-        for (i in 0 until n) {
-            word[i] = NativeCore.field(i, NativeCore.F_WORD)
-            mean[i] = NativeCore.field(i, NativeCore.F_MEAN)
-            val k = NativeCore.field(i, NativeCore.F_LEVEL)
+        val buf = java.nio.ByteBuffer.wrap(NativeCore.indexBlob()).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        val cnt = buf.int
+        val stageMap = HashMap<String, Int>()
+        stageIds.forEachIndexed { idx, id -> stageMap[id] = idx }
+        for (i in 0 until minOf(cnt, n)) {
+            val lb = ByteArray(buf.get().toInt() and 0xff)
+            buf.get(lb)
+            val k = String(lb, Charsets.UTF_8)
+            val wb = ByteArray(buf.short.toInt() and 0xffff)
+            buf.get(wb)
+            word[i] = String(wb, Charsets.UTF_8)
+            val mb = ByteArray(buf.short.toInt() and 0xffff)
+            buf.get(mb)
+            mean[i] = String(mb, Charsets.UTF_8)
             lv[i] = k
-            stageOf[i] = stageIds.indexOf(k)
+            stageOf[i] = stageMap[k] ?: -1
             buckets.getOrPut(k) { ArrayList() }.add(i)
         }
         stageIdx = HashMap()

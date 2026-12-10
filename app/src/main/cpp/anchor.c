@@ -738,6 +738,42 @@ Java_com_maxx_anchor_NativeCore_decryptBytes(JNIEnv *env, jclass cl, jbyteArray 
 JNIEXPORT jint JNICALL
 Java_com_maxx_anchor_NativeCore_count(JNIEnv *env, jclass cl) { return g_word_count; }
 
+/* 一次性把 (level, word, meaning) 三列打包给 Kotlin：
+   u32 条数，之后每条 [u8 lvLen|lv][u16 wordLen|word][u16 meanLen|mean]。
+   5 万词只跨一次 JNI，省掉十几万次往返。 */
+JNIEXPORT jbyteArray JNICALL
+Java_com_maxx_anchor_NativeCore_indexBlob(JNIEnv *env, jclass cl) {
+    int cap = 16 + g_word_count * 96;
+    unsigned char *b = (unsigned char *) malloc((size_t) cap);
+    if (!b) return (*env)->NewByteArray(env, 0);
+    int n = 0;
+#define PUT32(v) do { uint32_t _v = (v); memcpy(b + n, &_v, 4); n += 4; } while (0)
+#define PUT16(v) do { uint16_t _v = (uint16_t) (v); memcpy(b + n, &_v, 2); n += 2; } while (0)
+    PUT32(g_word_count);
+    for (int i = 0; i < g_word_count; i++) {
+        int lvlen = g_words[i].len[0] > 255 ? 255 : g_words[i].len[0];
+        int wl = g_words[i].len[1] > 65535 ? 65535 : g_words[i].len[1];
+        int ml = g_words[i].len[4] > 65535 ? 65535 : g_words[i].len[4];
+        int need = lvlen + wl + ml + 8;
+        if (n + need > cap) {
+            while (cap < n + need) cap = cap * 2 + 1024;
+            unsigned char *nb = (unsigned char *) realloc(b, (size_t) cap);
+            if (!nb) { free(b); return (*env)->NewByteArray(env, 0); }
+            b = nb;
+        }
+        b[n++] = (unsigned char) lvlen;
+        memcpy(b + n, g_text + g_words[i].off[0], (size_t) lvlen); n += lvlen;
+        PUT16(wl); memcpy(b + n, g_text + g_words[i].off[1], (size_t) wl); n += wl;
+        PUT16(ml); memcpy(b + n, g_text + g_words[i].off[4], (size_t) ml); n += ml;
+    }
+#undef PUT32
+#undef PUT16
+    jbyteArray arr = (*env)->NewByteArray(env, n);
+    (*env)->SetByteArrayRegion(env, arr, 0, n, (const jbyte *) b);
+    free(b);
+    return arr;
+}
+
 /* 传入阶段内允许的索引集合；传空数组等价于取消过滤 */
 JNIEXPORT jint JNICALL
 Java_com_maxx_anchor_NativeCore_setFilter(JNIEnv *env, jclass cl, jintArray ids) {

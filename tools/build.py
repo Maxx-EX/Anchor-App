@@ -13,7 +13,7 @@ ASSETS = os.path.join(ROOT, "app", "src", "main", "assets")
 PACKS = os.path.join(ROOT, "packs")
 
 LANG = {"en": 1, "ja": 2, "zh": 3}
-BASE_VER = 130
+BASE_VER = 140
 
 # id, 明文文件, 输出文件, 语言, 显示名, 说明, 版本
 PACKS_META = [
@@ -35,7 +35,7 @@ def lines_of(path):
 
 
 def main():
-    manifest = {"app": {"versionCode": 4, "versionName": "1.3.0"}, "packs": []}
+    manifest = {"app": {"versionCode": 5, "versionName": "1.4.0"}, "packs": []}
 
     for name, lang in (("words", "en"), ("words_ja", "ja"), ("words_zh", "zh")):
         src = os.path.join(PLAIN, name + ".tsv")
