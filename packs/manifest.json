@@ -1,0 +1,85 @@
+{
+  "app": {
+    "versionCode": 4,
+    "versionName": "1.3.0"
+  },
+  "packs": [
+    {
+      "id": "phr",
+      "lang": "en",
+      "name": "短语动词",
+      "note": "240 条 · 动词 + 介词的老搭配",
+      "file": "phrasal.anp",
+      "version": 2,
+      "size": 30808,
+      "crc": 3862009502,
+      "words": 240
+    },
+    {
+      "id": "biz",
+      "lang": "en",
+      "name": "商务邮件",
+      "note": "60 条 · 开会、报价、催进度、道歉",
+      "file": "biz.anp",
+      "version": 2,
+      "size": 4730,
+      "crc": 2403718542,
+      "words": 60
+    },
+    {
+      "id": "root",
+      "lang": "en",
+      "name": "词根词缀",
+      "note": "166 条 · 前缀后缀拆开认词",
+      "file": "root.anp",
+      "version": 2,
+      "size": 36641,
+      "crc": 98770169,
+      "words": 166
+    },
+    {
+      "id": "confus",
+      "lang": "en",
+      "name": "易混词",
+      "note": "150 条 · 差一两个字母的坑",
+      "file": "confus.anp",
+      "version": 2,
+      "size": 24430,
+      "crc": 4160591733,
+      "words": 150
+    },
+    {
+      "id": "adv",
+      "lang": "en",
+      "name": "长难词",
+      "note": "300 条 · 论文与雅思阅读的高阶词",
+      "file": "adv.anp",
+      "version": 2,
+      "size": 54213,
+      "crc": 3300561998,
+      "words": 300
+    },
+    {
+      "id": "otk",
+      "lang": "ja",
+      "name": "二次元口语",
+      "note": "59 条 · 雑魚、ご主人様、草、エモい",
+      "file": "ja-otaku.anp",
+      "version": 2,
+      "size": 4715,
+      "crc": 125541100,
+      "words": 59
+    },
+    {
+      "id": "h3",
+      "lang": "zh",
+      "name": "HSK3",
+      "note": "39 条 · 给外国朋友的中文扩展",
+      "file": "zh-hsk3.anp",
+      "version": 2,
+      "size": 2178,
+      "crc": 856737234,
+      "words": 39
+    }
+  ]
+}

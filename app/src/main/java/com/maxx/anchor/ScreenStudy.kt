@@ -184,7 +184,7 @@ object ScreenStudy {
             body.addView(ui.tv("选一个正确的意思", 12f, pal.dim))
             body.addView(ui.space(8f))
 
-            val answer = Repo.mean[i]
+            val answer = Repo.glossOf(i)
             val pool = ArrayList<String>()
             pool.add(answer)
             var guard = 0
@@ -192,7 +192,7 @@ object ScreenStudy {
                 guard++
                 val r = (Math.random() * Repo.n).toInt()
                 if (r == i) continue
-                val m = Repo.mean[r]
+                val m = Repo.glossOf(r)
                 if (m.isEmpty() || m == answer) continue
                 if (!pool.contains(m)) pool.add(m)
             }
@@ -216,7 +216,7 @@ object ScreenStudy {
         }
 
         private fun typeIn(i: Int, hint: Boolean) {
-            val mean = Repo.mean[i]
+            val mean = Repo.glossOf(i)
             val sub = Repo.phonOf(i)
             body.addView(promptCard(mean, sub, false))
             body.addView(ui.space(14f))
@@ -343,7 +343,7 @@ object ScreenStudy {
                 c.addView(p)
             }
             c.addView(ui.space(8f))
-            c.addView(ui.tv(Repo.mean[i], 14f, pal.text).also { it.gravity = Gravity.CENTER })
+            c.addView(ui.tv(Repo.glossOf(i), 14f, pal.text).also { it.gravity = Gravity.CENTER })
             if (Repo.exOf(i).isNotEmpty()) {
                 c.addView(ui.space(10f))
                 c.addView(ui.tv(Repo.exOf(i), 12.5f, pal.dim))

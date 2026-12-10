@@ -48,6 +48,7 @@ object Pref {
     var voice = true
     var dayGoal = 30
     var onboarded = false
+    var glossEn = false        // 英语模式：释义显示成英文（给学英语的外国人）
 
     fun load(ctx: Context) {
         val sp = p(ctx)
@@ -57,12 +58,14 @@ object Pref {
         voice = sp.getBoolean("voice", true)
         dayGoal = sp.getInt("goal", 30)
         onboarded = sp.getBoolean("onboarded", false)
+        glossEn = sp.getBoolean("glossEn", false)
     }
 
     fun save(ctx: Context) {
         p(ctx).edit().putInt("theme", themeMode).putInt("newLimit", newLimit)
             .putInt("reviewLimit", reviewLimit).putBoolean("voice", voice)
-            .putInt("goal", dayGoal).putBoolean("onboarded", onboarded).apply()
+            .putInt("goal", dayGoal).putBoolean("onboarded", onboarded)
+            .putBoolean("glossEn", glossEn).apply()
     }
 }
 

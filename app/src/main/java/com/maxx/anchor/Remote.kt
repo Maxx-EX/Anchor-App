@@ -60,21 +60,71 @@ class PackOffer(
     val id: String,
     val title: String,
     val note: String,
-    val url: String
-)
+    val file: String,
+    val version: Int,
+    val words: Int,
+    val size: Int
+) {
+    val url: String get() = PackCatalog.BASE + file
+}
 
 object PackCatalog {
-    private const val BASE = "https://raw.githubusercontent.com/Maxx-EX/Anchor-App/main/packs/"
+    const val BASE = "https://raw.githubusercontent.com/Maxx-EX/Anchor-App/main/packs/"
 
-    val all = listOf(
-        PackOffer("en", "phr", "短语动词", "240 条 · 动词 + 介词的老搭配，阅读里最容易被卡住的那批", BASE + "phrasal.anp"),
-        PackOffer("en", "biz", "商务邮件", "60 条 · 开会、报价、催进度、道歉，写邮件直接抄", BASE + "biz.anp"),
-        PackOffer("en", "root", "词根词缀", "166 条 · re-/un-/trans-/inter- 前缀挨个拆，认词速度靠它", BASE + "root.anp"),
-        PackOffer("en", "confus", "易混词", "150 条 · 拼写差一两个字母、意思两码事，专治看错", BASE + "confus.anp"),
-        PackOffer("en", "adv", "长难词", "300 条 · 九个字母以上，论文和雅思阅读绕不开的高阶词", BASE + "adv.anp"),
-        PackOffer("ja", "otk", "二次元口语", "59 条 · 雑魚、ご主人様、草、エモい，看番和弹幕用", BASE + "ja-otaku.anp"),
-        PackOffer("zh", "h3", "HSK3", "39 条 · 给外国朋友的中文扩展，日常对话高频", BASE + "zh-hsk3.anp")
+    /** 离线兜底清单，联网后会被 manifest.json 覆盖 */
+    private val defaults = listOf(
+        PackOffer("en", "phr", "短语动词", "动词 + 介词的老搭配，阅读里最容易卡住的那批", "phrasal.anp", 2, 240, 0),
+        PackOffer("en", "biz", "商务邮件", "开会、报价、催进度、道歉，写邮件直接抄", "biz.anp", 2, 60, 0),
+        PackOffer("en", "root", "词根词缀", "re-/un-/trans-/inter- 前缀挨个拆，认词速度靠它", "root.anp", 2, 166, 0),
+        PackOffer("en", "confus", "易混词", "拼写差一两个字母、意思两码事，专治看错", "confus.anp", 2, 150, 0),
+        PackOffer("en", "adv", "长难词", "九个字母以上，论文和雅思阅读绕不开的高阶词", "adv.anp", 2, 300, 0),
+        PackOffer("ja", "otk", "二次元口语", "雑魚、ご主人様、草、エモい，看番和弹幕用", "ja-otaku.anp", 2, 59, 0),
+        PackOffer("zh", "h3", "HSK3", "给外国朋友的中文扩展，日常对话高频", "zh-hsk3.anp", 2, 39, 0)
     )
 
+    @Volatile
+    var all: List<PackOffer> = defaults
+        private set
+
+    @Volatile
+    var checkedAt: Long = 0L
+        private set
+
     fun forLang(lang: String): List<PackOffer> = all.filter { it.lang == lang }
+
+    /** 拉远端清单；失败就沿用旧清单，不打断界面 */
+    fun refresh(done: (Boolean) -> Unit) {
+        Remote.fetch(BASE + "manifest.json") { bytes, _ ->
+            var ok = false
+            if (bytes != null) {
+                ok = try {
+                    val root = org.json.JSONObject(String(bytes, Charsets.UTF_8))
+                    val arr = root.optJSONArray("packs")
+                    if (arr == null || arr.length() == 0) false else {
+                        val list = ArrayList<PackOffer>(arr.length())
+                        for (i in 0 until arr.length()) {
+                            val o = arr.optJSONObject(i) ?: continue
+                            list.add(
+                                PackOffer(
+                                    o.optString("lang", "en"),
+                                    o.optString("id"),
+                                    o.optString("name", o.optString("id")),
+                                    o.optString("note"),
+                                    o.optString("file"),
+                                    o.optInt("version", 1),
+                                    o.optInt("words", 0),
+                                    o.optInt("size", 0)
+                                )
+                            )
+                        }
+                        if (list.isEmpty()) false else { all = list; true }
+                    }
+                } catch (t: Throwable) {
+                    false
+                }
+            }
+            if (ok) checkedAt = System.currentTimeMillis()
+            done(ok)
+        }
+    }
 }

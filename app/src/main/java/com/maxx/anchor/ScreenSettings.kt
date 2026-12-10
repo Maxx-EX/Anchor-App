@@ -50,6 +50,34 @@ object ScreenSettings {
         }
         col.addView(langCard)
 
+        /* 释义语言：只对英语模式有意义 */
+        if (Repo.langId == "en") {
+            col.addView(ui.section("释义"))
+            val glossCard = ui.card(18f)
+            glossCard.addView(ui.tv("中文释义看得快，英文释义更接近原生阅读。换过去之后，四选一和默写都给英文。", 12f, pal.dim))
+            glossCard.addView(ui.space(10f))
+            val grow = LinearLayout(a)
+            grow.orientation = LinearLayout.HORIZONTAL
+            val c1 = ui.chip("中文", !Repo.glossEn) {
+                Repo.glossEn = false
+                Pref.glossEn = false
+                Pref.save(a)
+                a.open(4)
+            }
+            val c2 = ui.chip("English", Repo.glossEn) {
+                Repo.glossEn = true
+                Pref.glossEn = true
+                Pref.save(a)
+                a.open(4)
+            }
+            val lp1 = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            lp1.rightMargin = ui.dp(8f)
+            grow.addView(c1, lp1)
+            grow.addView(c2, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            glossCard.addView(grow)
+            col.addView(glossCard)
+        }
+
         /* 主题 */
         col.addView(ui.section("外观"))
         val themeCard = ui.card(18f)
@@ -164,12 +192,15 @@ object ScreenSettings {
         col.addView(ui.section("关于"))
         val about = ui.panel(18f)
         about.addView(ui.tv("ANCHOR", 18f, pal.text, bold = true, mono = true))
-        about.addView(ui.tv("1.2.0 · Kotlin 画界面，C 算记忆与解密", 11.5f, pal.dim))
+        about.addView(ui.tv("1.3.0 · Kotlin 画界面，C 算记忆、解密与拆包", 11.5f, pal.dim))
         about.addView(ui.space(10f))
         about.addView(ui.tv("当前语言 ${Repo.mode().nativeName} · ${Repo.n} 词 · 语法 ${Grammar.forLang(Repo.langId).size} 条",
             12f, pal.dim))
         about.addView(ui.space(6f))
         about.addView(ui.tv("算法：稳定度 × 难度 × 负荷，四条通道各自记账，到期按超期比例排队。",
+            12f, pal.dim))
+        about.addView(ui.space(6f))
+        about.addView(ui.tv("词库以 ANPK v2 存放：ChaCha20 逐段解密，头里带版本号，换版本、装词包都不动进度。",
             12f, pal.dim))
         about.addView(ui.space(8f))
         about.addView(ui.tv(Kao.pick(Kao.done), 12f, pal.accent))

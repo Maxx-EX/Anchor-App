@@ -7,3 +7,6 @@ local.properties
 .cxx/
 anchor.keystore
 release/
+
+# 明文词表不进仓库，仓库只放 ANPK 容器
+tools/plain/

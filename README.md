@@ -1,145 +1,117 @@
 # ANCHOR
 
-安卓原生背单词应用。界面是 Kotlin，记忆算法和解密都是 C，中间只隔一层 JNI。没有 WebView，没有前端框架，也没引 androidx —— 装上是 3.3 MB（加密后不可再压）。
+安卓原生背单词应用。界面 Kotlin，记忆算法、解密、拆包全在 C 里，中间只隔一层 JNI。没有 WebView，没有前端框架，也没引 androidx —— 装上是 11 MB。
 
 ![Kotlin](https://img.shields.io/badge/Kotlin-1.9-7F52FF) ![C](https://img.shields.io/badge/C-NDK%2026-A8B9CC) ![minSdk](https://img.shields.io/badge/minSdk-23-3DDC84)
 
-## 三种语言模式
+## 词量
 
-| 模式 | 给谁用 | 底库 |
+| 模式 | 给谁用 | 词数 |
 |---|---|---|
-| 英语 English | 中国人学英语 | 15795 词 |
-| 日语 日本語 | 中国人学日语 | 354 词（N5→N3） |
-| 中文 | 外国人学中文 | 172 词（HSK1→2） |
+| 英语 | 中国人学英语（释义可切中文 / English） | 22175 |
+| 日语 | 中国人学日语 | 10640 |
+| 中文 | 外国人学中文 | 11470 |
 
-每种语言的进度各存各的，切过去不会串。数据都在 `assets/`：`words.anp`、`words_ja.anp`、`words_zh.anp`、`grammar.anp`。
+英语按七层排：小学 687 / 初中 1810 / 高中 3434 / 大学 3986 / 考研·留学 6755 / 学术（GRE·GMAT·专八）5292 / 程序员 211。每词带音标、词性、释义、例句、例句中文、搭配；其中 18506 个词另带一条英文释义（Webster 1913，公有领域），给学英语的外国人看。
 
-## 英语词库按阶段分
+日语 N5 732 / N4 770 / N3 1887 / N2 3204 / N1 4047，带假名、词性、中文释义、日文例句和例句中文。
 
-| 阶段 | 内容 | 词数 |
-|---|---|---|
-| 小学 | PEP 3–6 | 695 |
-| 初中 | PEP 7–9 | 1732 |
-| 高中 | PEP 必修 + 选修 | 2717 |
-| 大学 | CET4 / CET6 | 3114 |
-| 考研·留学 | 考研 / 雅思 / 托福 / SAT | 7326 |
-| 程序员 | 工程语境，技术义单独成条 | 211 |
+中文 HSK1–6 加 HSK7–9，带拼音、词性、英文释义、繁体写法。
 
-每个词带音标、词性、释义、英文例句、例句中文、常见搭配。程序员层允许和通用层同词并存，`process` 既考"过程"也考"进程"。
+## ANPK v2：词库不裸奔
 
-阶段是能切的：今日、学习、词库三页顶部都有一条胶囊，点一下换阶段，队列按新阶段重建。
-
-## 数据容器 ANPK
-
-所有词表、语法表、词包都是同一个容器：28 字节头 + ChaCha20 密文。
+明文表只留在 `tools/plain/`，App 里装的全是容器：
 
 ```
-0   magic   4B  "ANPK"
-4   ver     1B  1
-5   algo    1B  1 = chacha20
-6   flags   2B  0
-8   nonce  12B  每文件独立随机，同一份词表打两次包密文也不同
-20  plen    4B  明文长度
-24  crc     4B  明文 CRC32
-28  body    plen 字节密文
+0   "ANPK"        4B
+4   ver=2         1B
+5   algo=1        1B   chacha20
+8   version       4B   内容版本号，远程更新比它
+12  crc32         4B   明文校验
+16  plen          8B
+24  salt          8B   每文件独立
+32  nonce        12B
+44  lang / kind   2B + 2B
+48  reserved     16B
+64  body         ChaCha20 密文
 ```
 
-解密在 `anchor.c`：ChaCha20 二十轮、按 64 字节块流式异或、CRC32 查表校验，2.5 MB 词库跑一次是个位数毫秒。密钥不以明文存在源码里，是 32 字节异或散射数组，运行时还原；改了数组里任何一个字节，全库解不开。
+密钥不以明文存在源码里，`anchor.c` 只有一张异或散射过的表；每个文件再用自己的 salt 走一轮 ChaCha20 派生 32 字节子密钥，密文改一个字节就会在 CRC 那步失败。
 
-App 里没有任何一处读裸 tsv：词库、语法、下载来的词包，全部先过 C 解密再解析。词包下载后原样存成 `.anp` 躺在应用私有目录，磁盘上也是密文——想从手机上拽出来看，拽到的是密文。
+C 侧一次算 256 字节密钥流（四路并行，四条计数器链互相独立），实测 7.4 MB 解密 33 ms，约 220 MB/s。解完直接追加进拼装缓冲，一行都不经过 Kotlin 字符串，最后只解析一次。
 
-打包工具：
+旧版 ANPK v1（28 字节头、单密钥）仍然能解，老词包不用重下。
 
-```bash
-python3 tools/anp.py pack  tools/plain/words.tsv  app/src/main/assets/words.anp
-python3 tools/anp.py unpack app/src/main/assets/words.anp  /tmp/check.tsv
-```
+## 远程更新
 
-`tools/plain/` 是明文母本，只放在仓库里做再生成，不进 APK。
+`packs/manifest.json` 是清单，每个包带 `version / size / crc / words`。进「我的 → 拓展词包」会拉一次清单，本地版本从 ANPK 头里读，比远端小就出现「可更新 vN」，更新只覆盖容器文件。
 
-## 远程词包
-
-`packs/` 里七个包，都是 ANPK，装完各多一个阶段：
-
-| 包 | 条数 | 内容 |
+| id | 内容 | 条数 |
 |---|---|---|
-| `phrasal.anp` | 240 | 短语动词 |
-| `biz.anp` | 60 | 开会、报价、催进度、道歉 |
-| `root.anp` | 166 | 词根词缀，re-/un-/trans-/inter- 逐个拆 |
-| `confus.anp` | 150 | 易混词，拼写差一两个字母、意思两码事 |
-| `adv.anp` | 300 | 九字母以上长难词 |
-| `ja-otaku.anp` | 59 | 二次元口语 |
-| `zh-hsk3.anp` | 39 | 中文 HSK3 |
+| phr | 短语动词 | 240 |
+| biz | 商务邮件 | 60 |
+| root | 词根词缀 | 166 |
+| confus | 易混词 | 150 |
+| adv | 长难词 | 300 |
+| otk | 二次元口语 | 59 |
+| h3 | HSK3 | 39 |
 
-App 里「我的 → 拓展词包」按当前语言列出来，点下载从 `raw.githubusercontent.com` 拉，写进私有目录后立刻重建索引。也可以填任意直链，`.anp` 和裸 `.tsv` 都认；装进来的第一列会被改写成包名，阶段过滤才对得上。
+也可以填任意直链装自己的包，容器或裸 TSV 都认。
 
-## 语法
+## 换版本不丢进度
 
-158 条，跟着语言走：
+存档从「按位置」改成「按词」：每条记录带 word 字段的 FNV-1a 64 位指纹，导入时对当前词表二分查找。词库从 15795 涨到 22175、装词包、换包版本，进度都跟着词走，不会错位。
 
-| 语言 | 条数 | 覆盖 |
-|---|---|---|
-| 英语 | 102 | 时态体系、被动、三大从句、非谓语全家（to do / doing / done / having done）、虚拟、倒装、强调、省略、平行、学术写作 |
-| 日语 | 35 | は/が、を/に/で、て形、可能形、受身、使役、条件四型、敬语、授受、形式名词 |
-| 中文 | 21 | 是/有、的得地、了过著、把/被/比、量词、补语四类、连动兼语存现 |
+1.2.x 的老存档是 ANC2（纯按位置），首次启动会用 `assets/map_*.anp` 里的旧词序指纹表翻译一遍再写成 ANC3，不会一升级就清零。
 
 ## 一道题怎么出
 
-四个通道轮着来：认（四选一）、忆（给首字）、拼（纯默写）、用（例句挖空）。判分不是非黑即白——差一两个字母按 0.6 分，用了提示再打对折。
+四个通道轮着来：认（四选一）、忆（给首字）、拼（纯默写）、用（例句挖空）。差一两个字母按 0.6 算，用了提示再打对折。
 
 记忆模型在 `anchor.c`：
 
 ```
 targetR = 0.90 − 0.26 × mastery
-I       = −S · ln(targetR)          # 间隔，夹在 [0.5, 365] 天
+I       = −S · ln(targetR)          # 夹在 [0.5, 365] 天
 答对    S ← S × (1 + 1.55(1−R)e(1 + 0.03(10−D)))
 答错    S ← S × (0.42 + 0.03D)
 ```
 
-组队时到期词按超期比例排序，新词旧词 3:1 交错，形近词（前三字母 + 词长自动分族）打散，每天的新词配额推到队尾。4 通道的 cap 分开记账，mastery 按答题次数动态调权重。
+组队时到期词按超期比例排序，新词旧词 3:1 交错，形近词（前三字母 + 词长自动分族）打散，每天的新词配额推到队尾。
 
 ## 界面
 
-深色叫夜航舱：深靛底 + 薄荷绿环 + 紫罗兰进度 + 粉点缀，背景是 Canvas 画的网格和两团辉光。浅色是雾白，白天不刺眼。主题三档（跟随系统 / 浅 / 深），切换即时重建。
-
-导航图标、环形进度、进度条都是 Path 和 GradientDrawable 手画的，一张图片都没用。字里行间塞了点颜文字，只有答对答错的时候冒一句。
+深色「夜航舱」：深靛底 + 薄荷绿环 + 紫罗兰进度 + 粉点缀，背景是 Canvas 网格和两团辉光。浅色「雾白」白天不刺眼。主题三档，切换即时重建。导航图标、环形进度、进度条都是 Path 和 GradientDrawable 手画的，一张图片都没用。
 
 ## 目录
 
 ```
 app/src/main/
-├── cpp/anchor.c            ANCHOR v2.2：ChaCha20 解密、解析、结算、组队、阶段过滤
-├── assets/words.anp        15795 词（英语，ANPK）
-├── assets/words_ja.anp     354 词（日语，ANPK）
-├── assets/words_zh.anp     172 词（中文，ANPK）
-├── assets/grammar.anp      158 条语法（ANPK）
+├── cpp/anchor.c            解析、ANPK 解密、结算、组队、ANC3 存档
+├── assets/words.anp        英语 22175
+├── assets/words_ja.anp     日语 10640
+├── assets/words_zh.anp     中文 11470
+├── assets/grammar.anp      语法 158 条
+├── assets/map_*.anp        1.2.x 存档迁移用的旧词序表
 └── java/com/maxx/anchor/
     ├── NativeCore.kt       JNI 门面
-    ├── Repo.kt             多语言、阶段、词包、索引、每日统计
-    ├── Remote.kt           HttpURLConnection 拉词包
-    ├── (tools/anp.py)      打包工具，不参与编译
-    ├── Pal.kt              双主题调色板 + 颜文字
+    ├── Repo.kt             多语言、阶段、词包、索引、存档迁移
+    ├── Remote.kt           HttpURLConnection + 清单解析
+    ├── Pal.kt              双主题调色板 + 颜文字 + 偏好
     ├── Ui.kt               卡片/按钮/胶囊/进度条/背景/图标
     ├── MainActivity.kt     路由、底部导航、阶段条
-    ├── ScreenHome.kt       环形进度
-    ├── ScreenStudy.kt      四通道出题与判定
-    ├── ScreenDeck.kt       词库列表与搜索
-    ├── ScreenGrammar.kt    语法卡片
-    ├── ScreenSettings.kt   语言/主题/节奏/数据
-    └── ScreenPacks.kt      远程词包
+    └── Screen*.kt          首页 / 学习 / 词库 / 语法 / 设置 / 词包
 ```
 
-## 构建
+`tools/` 是生成侧：`plain/` 放明文表，`anp.py` 打包与解包，`build.py` 一键生成 assets、packs 和清单。
 
 ```bash
-JAVA_HOME=/path/to/jdk17 ANDROID_HOME=/path/to/android-sdk \
-  ./gradlew assembleRelease
+python3 tools/build.py        # 明文 -> ANPK v2 + manifest.json
+JAVA_HOME=/path/to/jdk17 ANDROID_HOME=/path/to/android-sdk ./gradlew assembleRelease
 ```
-
-NDK 26.1，ABI：arm64-v8a / armeabi-v7a / x86_64。
 
 ## 关于验证
 
-C 内核在 Linux 上用假 JNI 环境跑过：解出的明文和 Python 打包前逐字节相同，15795 词解析 25 ms，阶段过滤后队列里没有别的层级的词，导出导入往返一致，词库变大后旧存档仍然能读。七个词包逐个解开核对过行数和列数。
+C 内核在 Linux 上用假 JNI 跑过：22175 词解析、底库拼词包（22175 + 240 = 22415）、阶段过滤、ANC3 导出导入往返 22415 条全命中、ANC2 老存档用映射表迁移后条目与 S 值一致。解密 7.4 MB / 33 ms，CRC 全过；ja、zh 两门语言的容器也都单独解过。
 
-界面没有在真机或模拟器上跑过（构建机没有 KVM）。逻辑和布局是照着代码写的，视觉只能装上去看。
+界面没在真机或模拟器上跑过（构建机没有 KVM）。逻辑和布局是照着代码写的，视觉只能装上去看。

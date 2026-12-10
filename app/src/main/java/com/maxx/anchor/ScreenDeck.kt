@@ -70,7 +70,7 @@ object ScreenDeck {
             for (i in base) {
                 if (key.isEmpty() ||
                     Repo.word[i].contains(key, true) ||
-                    Repo.mean[i].contains(key, true) ||
+                    Repo.glossOf(i).contains(key, true) ||
                     Repo.phonOf(i).contains(key, true)
                 ) out.add(i)
             }
@@ -127,7 +127,7 @@ object ScreenDeck {
             s.setPadding(0, ui.dp(3f), 0, 0)
             box.addView(s)
         }
-        val mean = ui.tv(Repo.mean[i], 13f, pal.text)
+        val mean = ui.tv(Repo.glossOf(i), 13f, pal.text)
         mean.setPadding(0, ui.dp(6f), 0, 0)
         box.addView(mean)
 

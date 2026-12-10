@@ -22,7 +22,31 @@ object ScreenPacks {
         col.addView(ui.label("REMOTE · ${Repo.mode().nativeName}", pal.accent))
         col.addView(ui.space(8f))
         col.addView(ui.tv("装好之后会多出一个阶段，能单独练，也能和底库混着排。", 12.5f, pal.dim))
-        col.addView(ui.space(14f))
+        col.addView(ui.space(10f))
+
+        val syncRow = LinearLayout(a)
+        syncRow.orientation = LinearLayout.HORIZONTAL
+        syncRow.gravity = Gravity.CENTER_VERTICAL
+        val syncState = ui.tv(
+            if (PackCatalog.checkedAt > 0) "清单已同步" else "清单未同步 · 显示的是内置列表",
+            11.5f, pal.dim
+        )
+        syncRow.addView(syncState, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        syncRow.addView(ui.ghost("检查更新") {
+            syncState.text = "正在连…"
+            PackCatalog.refresh { ok ->
+                a.runOnUiThread {
+                    syncState.text = if (ok) "清单已同步 · 版本号取自 manifest" else "没连上，继续用内置列表"
+                    if (ok) a.open(4)
+                }
+            }
+        }, LinearLayout.LayoutParams(ui.dp(96f), ui.dp(34f)))
+        col.addView(syncRow)
+        col.addView(ui.space(12f))
+
+        if (PackCatalog.checkedAt == 0L) {
+            PackCatalog.refresh { }
+        }
 
         for (p in PackCatalog.forLang(Repo.langId)) {
             col.addView(offerCard(a, p))
@@ -84,16 +108,30 @@ object ScreenPacks {
         val ui = a.ui
         val pal = a.pal
         val installed = Repo.packs.containsKey(p.id)
+        val local = Repo.packVer[p.id] ?: 0
+        val newer = installed && p.version > local
         val box = ui.card(18f)
         val top = LinearLayout(a)
         top.orientation = LinearLayout.HORIZONTAL
         top.gravity = Gravity.CENTER_VERTICAL
         top.addView(ui.tv(p.title, 15.5f, pal.text, bold = true),
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        top.addView(ui.pill(if (installed) "已装" else "未装", if (installed) pal.accent else pal.dim))
+        top.addView(ui.pill(
+            when {
+                newer -> "可更新 v" + p.version
+                installed -> "已装 v" + local
+                else -> "未装"
+            },
+            if (installed && !newer) pal.accent else if (newer) pal.pink else pal.dim
+        ))
         box.addView(top)
         box.addView(ui.space(6f))
         box.addView(ui.tv(p.note, 12f, pal.dim))
+        box.addView(ui.space(4f))
+        box.addView(ui.tv(
+            "远程 v${p.version} · ${p.words} 条" + if (p.size > 0) " · ${p.size / 1024} KB" else "",
+            11f, pal.dim
+        ))
         box.addView(ui.space(12f))
 
         val status = ui.tv("", 11.5f, pal.dim)
@@ -111,6 +149,23 @@ object ScreenPacks {
                 a.open(4)
             }, LinearLayout.LayoutParams(0, ui.dp(38f), 1f))
             box.addView(row)
+            if (newer) {
+                box.addView(ui.space(8f))
+                box.addView(ui.primary("更新到 v" + p.version) {
+                    status.text = "正在拉取…"
+                    Remote.fetch(p.url) { bytes, err ->
+                        a.runOnUiThread {
+                            if (bytes == null) {
+                                status.text = err ?: "失败了"
+                                return@runOnUiThread
+                            }
+                            val ok = Repo.installPack(p.id, p.title, bytes)
+                            status.text = if (ok) "更新完了，进度还在 (•̀ᴗ•́)و" else "写文件失败"
+                            if (ok) a.open(4)
+                        }
+                    }
+                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(42f)))
+            }
         } else {
             box.addView(ui.primary("下载") {
                 status.text = "正在拉取…"

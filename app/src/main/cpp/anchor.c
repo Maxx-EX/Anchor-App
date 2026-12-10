@@ -23,8 +23,8 @@
 
 /* ---------- 词条 ---------- */
 typedef struct {
-    int off[8];      /* 0 level 1 word 2 phon 3 pos 4 meaning 5 ex 6 excn 7 phrase */
-    int len[8];
+    int off[9];      /* 0 level 1 word 2 phon 3 pos 4 meaning 5 ex 6 excn 7 phrase 8 extra */
+    int len[9];
 } Word;
 
 /* ---------- 记忆状态 ---------- */
@@ -48,6 +48,9 @@ static unsigned char *g_allow = NULL;   /* 阶段/词包过滤，NULL 表示全�
 static int    *g_fam = NULL;            /* 每词的干扰族编号，解析后算一次 */
 static int    *g_famsize = NULL;
 static int     g_famn = 0;
+static uint64_t *g_hash = NULL;         /* 每词 word 字段的 64 位指纹，存档按它对齐 */
+static char   *g_acc = NULL;            /* 多段词库/词包拼装缓冲 */
+static int     g_acc_len = 0, g_acc_cap = 0;
 
 static double clampd(double x, double lo, double hi) { return x < lo ? lo : (x > hi ? hi : x); }
 static float  clampf(float x, float lo, float hi) { return x < lo ? lo : (x > hi ? hi : x); }
@@ -56,9 +59,21 @@ static void state_fresh(int i);
 static int parse_tsv(const char *src, int len);
 static void fam_key(int i, char *key);
 static void build_fams(void);
+static uint64_t hash_word(const char *p, int n);
+static void build_hash(void);
+static int parse_tsv(const char *src, int len);
 
 /* ---------- ANPK 容器 ----------
    28 字节头 + ChaCha20 密文。密钥以异或散射形式存在，源码里看不到原值。 */
+typedef struct {
+    int ver, hdr;
+    uint32_t crc, version;
+    uint64_t plen;
+    uint16_t lang, kind;
+    unsigned char salt[8];
+    unsigned char nonce[12];
+} ANPHead;
+
 static const unsigned char ANP_KEY_OBF[32] = {
     0xDC, 0x96, 0x70, 0xCB, 0xF5, 0xB7, 0xFD, 0xF8,
     0x42, 0xF1, 0x3B, 0x61, 0x18, 0xCA, 0x5B, 0x5B,
@@ -118,18 +133,52 @@ static uint32_t ld32(const unsigned char *p) {
     return (uint32_t) p[0] | ((uint32_t) p[1] << 8) | ((uint32_t) p[2] << 16) | ((uint32_t) p[3] << 24);
 }
 
+/* 四路并行：一次算 256 字节密钥流。ChaCha20 每块之间只有计数器不同，
+   四条链互相独立，正好把流水线塞满。不足 256 字节的尾巴退回单块。 */
+#define QR4(a, b, c, d) \
+    for (int k = 0; k < 4; k++) { \
+        x[k][a] += x[k][b]; x[k][d] = ROTL32(x[k][d] ^ x[k][a], 16); \
+        x[k][c] += x[k][d]; x[k][b] = ROTL32(x[k][b] ^ x[k][c], 12); \
+        x[k][a] += x[k][b]; x[k][d] = ROTL32(x[k][d] ^ x[k][a], 8); \
+        x[k][c] += x[k][d]; x[k][b] = ROTL32(x[k][b] ^ x[k][c], 7); \
+    }
+
 static void chacha_xor(const unsigned char key[32], const unsigned char nonce[12],
                        unsigned char *buf, int len) {
-    uint32_t st[16], ks[16];
-    unsigned char kb[64];
-    st[0] = 0x61707865u; st[1] = 0x3320646eu; st[2] = 0x79622d32u; st[3] = 0x6b206574u;
-    for (int i = 0; i < 8; i++) st[4 + i] = ld32(key + i * 4);
-    st[13] = ld32(nonce); st[14] = ld32(nonce + 4); st[15] = ld32(nonce + 8);
+    uint32_t base[16], x[4][16], ks[16];
+    unsigned char kb[256];
+    base[0] = 0x61707865u; base[1] = 0x3320646eu;
+    base[2] = 0x79622d32u; base[3] = 0x6b206574u;
+    for (int i = 0; i < 8; i++) base[4 + i] = ld32(key + i * 4);
+    base[13] = ld32(nonce); base[14] = ld32(nonce + 4); base[15] = ld32(nonce + 8);
+
     uint32_t ctr = 0;
     int off = 0;
+    while (len - off >= 256) {
+        for (int k = 0; k < 4; k++) {
+            memcpy(x[k], base, sizeof(base));
+            x[k][12] = ctr + (uint32_t) k;
+        }
+        for (int r = 0; r < 10; r++) {
+            QR4(0, 4, 8, 12) QR4(1, 5, 9, 13) QR4(2, 6, 10, 14) QR4(3, 7, 11, 15)
+            QR4(0, 5, 10, 15) QR4(1, 6, 11, 12) QR4(2, 7, 8, 13) QR4(3, 4, 9, 14)
+        }
+        for (int k = 0; k < 4; k++)
+            for (int i = 0; i < 16; i++) {
+                uint32_t v = x[k][i] + (i == 12 ? ctr + (uint32_t) k : base[i]);
+                unsigned char *q = buf + off + k * 64 + i * 4;
+                uint32_t w;
+                memcpy(&w, q, 4);
+                w ^= v;
+                memcpy(q, &w, 4);
+            }
+        off += 256;
+        ctr += 4;
+    }
     while (off < len) {
-        st[12] = ctr++;
-        chacha_block(st, ks);
+        memcpy(ks, base, sizeof(base));
+        base[12] = ctr;
+        chacha_block(base, ks);
         for (int i = 0; i < 16; i++) {
             kb[i * 4]     = (unsigned char) (ks[i] & 0xff);
             kb[i * 4 + 1] = (unsigned char) ((ks[i] >> 8) & 0xff);
@@ -139,6 +188,7 @@ static void chacha_xor(const unsigned char key[32], const unsigned char nonce[12
         int take = len - off < 64 ? len - off : 64;
         for (int i = 0; i < take; i++) buf[off + i] ^= kb[i];
         off += take;
+        ctr++;
     }
 }
 
@@ -159,22 +209,81 @@ static uint32_t crc32_buf(const unsigned char *p, int n) {
     return c ^ 0xFFFFFFFFu;
 }
 
+/* 从主密钥和一个盐派生子密钥（ChaCha20 的一轮输出当 KDF 用） */
+static void anp_subkey(const unsigned char master[32], const unsigned char salt[8],
+                       unsigned char out[32]) {
+    uint32_t in[16], o[16];
+    in[0] = 0x61707865u; in[1] = 0x3320646eu; in[2] = 0x79622d32u; in[3] = 0x6b206574u;
+    for (int i = 0; i < 8; i++) in[4 + i] = ld32(master + i * 4);
+    in[12] = ld32(salt); in[13] = ld32(salt + 4);
+    in[14] = 0x48434E41u; in[15] = 1u;
+    chacha_block(in, o);
+    for (int i = 0; i < 8; i++) {
+        out[i * 4]     = (unsigned char) (o[i] & 0xff);
+        out[i * 4 + 1] = (unsigned char) ((o[i] >> 8) & 0xff);
+        out[i * 4 + 2] = (unsigned char) ((o[i] >> 16) & 0xff);
+        out[i * 4 + 3] = (unsigned char) ((o[i] >> 24) & 0xff);
+    }
+}
+
+static uint64_t ld64(const unsigned char *p) {
+    return (uint64_t) ld32(p) | ((uint64_t) ld32(p + 4) << 32);
+}
+
+/* ANPK 头信息；成功返回头长度，失败返回 0 */
+static int anp_head(const unsigned char *blob, int len, ANPHead *h) {
+    if (len < 28 || memcmp(blob, "ANPK", 4) != 0) return 0;
+    memset(h, 0, sizeof(*h));
+    h->ver = blob[4];
+    if (h->ver == 1) {
+        if (blob[5] != 1) return 0;
+        h->plen = ld32(blob + 20);
+        h->crc = ld32(blob + 24);
+        memcpy(h->nonce, blob + 8, 12);
+        h->hdr = 28;
+        return 28;
+    }
+    if (h->ver != 2 || blob[5] != 1) return 0;
+    h->crc = ld32(blob + 12);
+    h->plen = ld64(blob + 16);
+    memcpy(h->salt, blob + 24, 8);
+    memcpy(h->nonce, blob + 32, 12);
+    h->version = ld32(blob + 8);
+    h->lang = (uint16_t) (blob[44] | (blob[45] << 8));
+    h->kind = (uint16_t) (blob[46] | (blob[47] << 8));
+    h->hdr = 64;
+    return 64;
+}
+
 /* 解一个 ANPK；返回 malloc 的明文（尾部补 0），长度给 outLen。失败给 NULL。 */
 static unsigned char *anp_open(const unsigned char *blob, int len, int *outLen) {
-    if (len < 28 || memcmp(blob, "ANPK", 4) != 0) return NULL;
-    if (blob[4] != 1 || blob[5] != 1) return NULL;
-    uint32_t plen = ld32(blob + 20), crc = ld32(blob + 24);
-    if (plen > (64u << 20) || (uint32_t) (len - 28) < plen) return NULL;
-    unsigned char *raw = (unsigned char *) malloc((size_t) plen + 1);
+    ANPHead h;
+    if (!anp_head(blob, len, &h)) return NULL;
+    if (h.plen > (96u << 20) || (uint64_t) (len - h.hdr) < h.plen) return NULL;
+    unsigned char *raw = (unsigned char *) malloc((size_t) h.plen + 1);
     if (!raw) return NULL;
-    memcpy(raw, blob + 28, plen);
+    memcpy(raw, blob + h.hdr, (size_t) h.plen);
     unsigned char key[32];
     anp_key(key);
-    chacha_xor(key, blob + 8, raw, (int) plen);
-    if (crc32_buf(raw, (int) plen) != crc) { free(raw); return NULL; }
-    raw[plen] = 0;
-    *outLen = (int) plen;
+    if (h.ver >= 2) anp_subkey(key, h.salt, key);
+    chacha_xor(key, h.nonce, raw, (int) h.plen);
+    if (crc32_buf(raw, (int) h.plen) != h.crc) { free(raw); return NULL; }
+    raw[h.plen] = 0;
+    *outLen = (int) h.plen;
     return raw;
+}
+
+/* 只读头，不碰密文 */
+static int anp_info(const unsigned char *blob, int len, int *out) {
+    ANPHead h;
+    if (!anp_head(blob, len, &h)) return 0;
+    out[0] = (int) h.ver;
+    out[1] = h.version;
+    out[2] = h.lang;
+    out[3] = h.kind;
+    out[4] = (int) (h.plen > 0x7fffffff ? 0x7fffffff : (int) h.plen);
+    out[5] = (int) h.crc;
+    return 1;
 }
 
 /* 传入的可能是 .anp，也可能是没加密的 tsv；统一变成可解析文本 */
@@ -196,6 +305,7 @@ static void free_words(void) {
     if (g_allow) { free(g_allow); g_allow = NULL; }
     if (g_fam) { free(g_fam); g_fam = NULL; }
     if (g_famsize) { free(g_famsize); g_famsize = NULL; }
+    if (g_hash) { free(g_hash); g_hash = NULL; }
     g_famn = 0;
     g_word_count = 0; g_text_len = 0;
 }
@@ -229,7 +339,7 @@ static int parse_tsv(const char *src, int len) {
         int field = 0, fs = start;
         for (int j = start; j <= end; j++) {
             if (j == end || g_text[j] == '\t') {
-                if (field < 8) { w.off[field] = fs; w.len[field] = j - fs; }
+                if (field < 9) { w.off[field] = fs; w.len[field] = j - fs; }
                 field++;
                 fs = j + 1;
             }
@@ -243,7 +353,28 @@ static int parse_tsv(const char *src, int len) {
     if (!g_state) return -1;
     for (int k = 0; k < idx; k++) state_fresh(k);
     build_fams();
+    build_hash();
     return idx;
+}
+
+/* FNV-1a 64，只看 word 字段，ASCII 小写化。同一个词在词库里换了位置也能认出来。 */
+static uint64_t hash_word(const char *p, int n) {
+    uint64_t h = 1469598103934665603ULL;
+    for (int i = 0; i < n; i++) {
+        unsigned char c = (unsigned char) p[i];
+        if (c >= 'A' && c <= 'Z') c = (unsigned char) (c + 32);
+        h ^= (uint64_t) c;
+        h *= 1099511628211ULL;
+    }
+    return h;
+}
+
+static void build_hash(void) {
+    if (g_hash) free(g_hash);
+    g_hash = (uint64_t *) malloc(sizeof(uint64_t) * (size_t) (g_word_count > 0 ? g_word_count : 1));
+    if (!g_hash) return;
+    for (int i = 0; i < g_word_count; i++)
+        g_hash[i] = hash_word(g_text + g_words[i].off[1], g_words[i].len[1]);
 }
 
 static void state_fresh(int i) {
@@ -460,7 +591,7 @@ static int queue_build(double now, int new_limit, int review_limit, int ratio,
 #ifndef ANCHOR_HOST_TEST
 
 static jstring field_str(JNIEnv *env, int idx, int f) {
-    if (idx < 0 || idx >= g_word_count || f < 0 || f > 7) return (*env)->NewStringUTF(env, "");
+    if (idx < 0 || idx >= g_word_count || f < 0 || f > 8) return (*env)->NewStringUTF(env, "");
     const char *p = g_text + g_words[idx].off[f];
     int n = g_words[idx].len[f];
     char tmp[600];
@@ -482,6 +613,111 @@ Java_com_maxx_anchor_NativeCore_loadData(JNIEnv *env, jclass cl, jbyteArray data
     int r = parse_any((const unsigned char *) buf, (int) n);
     (*env)->ReleaseByteArrayElements(env, data, buf, JNI_ABORT);
     return r < 0 ? -1 : g_word_count;
+}
+
+/* ---------- 分段装载：底库 + 若干词包在一趟里拼成一份词表 ---------- */
+JNIEXPORT void JNICALL
+Java_com_maxx_anchor_NativeCore_beginPack(JNIEnv *env, jclass cl) {
+    if (g_acc) { free(g_acc); g_acc = NULL; }
+    g_acc_len = 0; g_acc_cap = 0;
+}
+
+/* 追加时把第一列换成 tag（词包 id），一行都不落地到 Kotlin 字符串 */
+static int append_tagged(const char *src, int len, const char *tag, int taglen) {
+    int need = len + (tag ? (len / 16 + 1) * (taglen + 1) : 0) + 8;
+    if (g_acc_len + need > g_acc_cap) {
+        int cap = g_acc_cap ? g_acc_cap : (1 << 20);
+        while (cap < g_acc_len + need) cap <<= 1;
+        char *nb = (char *) realloc(g_acc, (size_t) cap);
+        if (!nb) return -1;
+        g_acc = nb; g_acc_cap = cap;
+    }
+    int i = 0;
+    while (i < len) {
+        int st = i;
+        while (i < len && src[i] != '\n') i++;
+        int en = i;
+        if (i < len) i++;
+        if (en > st && src[en - 1] == '\r') en--;
+        if (en <= st) continue;
+        int tab = st;
+        while (tab < en && src[tab] != '\t') tab++;
+        if (tag) {
+            memcpy(g_acc + g_acc_len, tag, (size_t) taglen);
+            g_acc_len += taglen;
+            if (tab < en) {
+                memcpy(g_acc + g_acc_len, src + tab, (size_t) (en - tab));
+                g_acc_len += en - tab;
+            } else {
+                g_acc[g_acc_len++] = '\t';
+                g_acc[g_acc_len++] = ' ';
+            }
+        } else {
+            memcpy(g_acc + g_acc_len, src + st, (size_t) (en - st));
+            g_acc_len += en - st;
+        }
+        g_acc[g_acc_len++] = '\n';
+    }
+    g_acc[g_acc_len] = 0;
+    return g_acc_len;
+}
+
+JNIEXPORT jint JNICALL
+Java_com_maxx_anchor_NativeCore_addPack(JNIEnv *env, jclass cl, jbyteArray blob, jstring tag) {
+    if (!blob) return -1;
+    jsize n = (*env)->GetArrayLength(env, blob);
+    if (n <= 0) return -1;
+    jbyte *b = (*env)->GetByteArrayElements(env, blob, NULL);
+    if (!b) return -1;
+    int plen = 0;
+    unsigned char *raw = anp_open((const unsigned char *) b, (int) n, &plen);
+    int owned = 1;
+    if (!raw) {
+        raw = (unsigned char *) malloc((size_t) n + 1);
+        if (!raw) { (*env)->ReleaseByteArrayElements(env, blob, b, JNI_ABORT); return -1; }
+        memcpy(raw, b, (size_t) n);
+        raw[n] = 0;
+        plen = (int) n;
+    }
+    (*env)->ReleaseByteArrayElements(env, blob, b, JNI_ABORT);
+    (void) owned;
+
+    const char *tagp = NULL;
+    int taglen = 0;
+    if (tag) {
+        tagp = (*env)->GetStringUTFChars(env, tag, NULL);
+        taglen = tagp ? (int) strlen(tagp) : 0;
+        if (taglen == 0) tagp = NULL;
+    }
+    int r = append_tagged((const char *) raw, plen, tagp, taglen);
+    if (tagp) (*env)->ReleaseStringUTFChars(env, tag, tagp);
+    free(raw);
+    return r > 0 ? plen : -1;
+}
+
+/* 全部追加完，一次解析。返回词数 */
+JNIEXPORT jint JNICALL
+Java_com_maxx_anchor_NativeCore_endPack(JNIEnv *env, jclass cl) {
+    if (!g_acc || g_acc_len <= 0) return 0;
+    int r = parse_tsv(g_acc, g_acc_len);
+    free(g_acc); g_acc = NULL; g_acc_len = 0; g_acc_cap = 0;
+    return r < 0 ? -1 : g_word_count;
+}
+
+/* 读 ANPK 头：{ver, contentVersion, lang, kind, plainLen, crc}；不是 ANPK 返回 null */
+JNIEXPORT jintArray JNICALL
+Java_com_maxx_anchor_NativeCore_packInfo(JNIEnv *env, jclass cl, jbyteArray blob) {
+    if (!blob) return NULL;
+    jsize n = (*env)->GetArrayLength(env, blob);
+    if (n < 28) return NULL;
+    jbyte *b = (*env)->GetByteArrayElements(env, blob, NULL);
+    int out[6];
+    int ok = anp_info((const unsigned char *) b, (int) n, out);
+    (*env)->ReleaseByteArrayElements(env, blob, b, JNI_ABORT);
+    if (!ok) return NULL;
+    jintArray arr = (*env)->NewIntArray(env, 6);
+    (*env)->SetIntArrayRegion(env, arr, 0, 6, (const jint *) out);
+    return arr;
 }
 
 /* 给 Kotlin 用的解密入口（语法表走这条）：失败返回 null */
@@ -508,6 +744,7 @@ Java_com_maxx_anchor_NativeCore_setFilter(JNIEnv *env, jclass cl, jintArray ids)
     if (g_allow) { free(g_allow); g_allow = NULL; }
     if (g_fam) { free(g_fam); g_fam = NULL; }
     if (g_famsize) { free(g_famsize); g_famsize = NULL; }
+    if (g_hash) { free(g_hash); g_hash = NULL; }
     g_famn = 0;
     jsize n = ids ? (*env)->GetArrayLength(env, ids) : 0;
     if (n <= 0 || g_word_count <= 0) return 0;
@@ -600,40 +837,133 @@ Java_com_maxx_anchor_NativeCore_buildQueue(JNIEnv *env, jclass cl, jint newLimit
     return arr;
 }
 
+/* 存档 v3：每条按 word 指纹存，词库换了、词包换了、词序变了都不会串 */
+#pragma pack(push, 1)
+typedef struct {
+    uint64_t h;
+    float S, D;
+    float cap[4];
+    double last, due;
+    int32_t seen, lapses, streak;
+} SRec;
+#pragma pack(pop)
+
 JNIEXPORT jbyteArray JNICALL
 Java_com_maxx_anchor_NativeCore_exportState(JNIEnv *env, jclass cl) {
-    int body = g_word_count * (int) sizeof(AState);
-    int sz = 16 + body;
-    unsigned char *buf = (unsigned char *) malloc((size_t) sz);
+    int sz = 16 + g_word_count * (int) sizeof(SRec);
+    unsigned char *buf = (unsigned char *) calloc((size_t) sz, 1);
     if (!buf) return (*env)->NewByteArray(env, 0);
-    memcpy(buf, "ANC2", 4);
-    int32_t ver = 2, cnt = g_word_count;
+    memcpy(buf, "ANC3", 4);
+    int32_t ver = 3, cnt = g_word_count;
     memcpy(buf + 4, &ver, 4);
     memcpy(buf + 8, &cnt, 4);
     int32_t crc = 0;
-    for (int i = 0; i < g_word_count; i++) crc = (crc * 31 + (int32_t) (g_state[i].S * 100)) & 0x7fffffff;
+    unsigned char *p = buf + 16;
+    for (int i = 0; i < g_word_count; i++) {
+        SRec r;
+        memset(&r, 0, sizeof(r));
+        r.h = g_hash ? g_hash[i] : 0;
+        r.S = g_state[i].S; r.D = g_state[i].D;
+        memcpy(r.cap, g_state[i].cap, sizeof(r.cap));
+        r.last = g_state[i].last; r.due = g_state[i].due;
+        r.seen = g_state[i].seen; r.lapses = g_state[i].lapses; r.streak = g_state[i].streak;
+        memcpy(p, &r, sizeof(r));
+        p += sizeof(r);
+        crc = (crc * 31 + (int32_t) (r.h ^ (uint64_t) (r.S * 100))) & 0x7fffffff;
+    }
     memcpy(buf + 12, &crc, 4);
-    memcpy(buf + 16, g_state, (size_t) body);
     jbyteArray arr = (*env)->NewByteArray(env, sz);
     (*env)->SetByteArrayRegion(env, arr, 0, sz, (const jbyte *) buf);
     free(buf);
     return arr;
 }
 
+typedef struct { uint64_t h; int idx; } HIdx;
+static int cmp_hidx(const void *a, const void *b) {
+    const HIdx *x = (const HIdx *) a, *y = (const HIdx *) b;
+    return x->h < y->h ? -1 : (x->h > y->h ? 1 : 0);
+}
+
+/* 把一批记录按指纹落到当前词表；返回落上的条数 */
+static int apply_records(const SRec *rec, int cnt) {
+    if (cnt <= 0 || g_word_count <= 0 || !g_hash) return 0;
+    HIdx *idx = (HIdx *) malloc(sizeof(HIdx) * (size_t) g_word_count);
+    if (!idx) return 0;
+    for (int i = 0; i < g_word_count; i++) { idx[i].h = g_hash[i]; idx[i].idx = i; }
+    qsort(idx, (size_t) g_word_count, sizeof(HIdx), cmp_hidx);
+    int hit = 0;
+    for (int k = 0; k < cnt; k++) {
+        if (rec[k].h == 0) continue;
+        HIdx key; key.h = rec[k].h; key.idx = -1;
+        HIdx *f = (HIdx *) bsearch(&key, idx, (size_t) g_word_count, sizeof(HIdx), cmp_hidx);
+        if (!f) continue;
+        AState *s = &g_state[f->idx];
+        s->S = rec[k].S; s->D = rec[k].D;
+        memcpy(s->cap, rec[k].cap, sizeof(s->cap));
+        s->last = rec[k].last; s->due = rec[k].due;
+        s->seen = rec[k].seen; s->lapses = rec[k].lapses; s->streak = rec[k].streak;
+        hit++;
+    }
+    free(idx);
+    return hit;
+}
+
+/* 返回：>=0 落上的条数；-2 格式不认识；-3 截断 */
 JNIEXPORT jint JNICALL
 Java_com_maxx_anchor_NativeCore_importState(JNIEnv *env, jclass cl, jbyteArray data) {
+    if (!data) return -2;
     jsize n = (*env)->GetArrayLength(env, data);
-    if (n < 16) return -1;
+    if (n < 16) return -2;
     jbyte *b = (*env)->GetByteArrayElements(env, data, NULL);
-    if (memcmp(b, "ANC2", 4) != 0) { (*env)->ReleaseByteArrayElements(env, data, b, JNI_ABORT); return -2; }
+    if (!b) return -2;
     int32_t cnt = 0; memcpy(&cnt, b + 8, 4);
-    /* 词库变大（装了新词包）时旧存档仍然有效：只覆盖前 cnt 条，其余重置 */
-    if (cnt < 0 || cnt > g_word_count) { (*env)->ReleaseByteArrayElements(env, data, b, JNI_ABORT); return -3; }
-    if (n < 16 + cnt * (int) sizeof(AState)) { (*env)->ReleaseByteArrayElements(env, data, b, JNI_ABORT); return -1; }
-    memcpy(g_state, b + 16, (size_t) cnt * sizeof(AState));
-    for (int i = cnt; i < g_word_count; i++) state_fresh(i);
+    if (memcmp(b, "ANC3", 4) == 0) {
+        if (cnt < 0 || n < 16 + cnt * (int) sizeof(SRec)) {
+            (*env)->ReleaseByteArrayElements(env, data, b, JNI_ABORT); return -3;
+        }
+        int hit = apply_records((const SRec *) (b + 16), cnt);
+        (*env)->ReleaseByteArrayElements(env, data, b, JNI_ABORT);
+        return hit;
+    }
+    if (memcmp(b, "ANC2", 4) == 0) {
+        /* 老存档是按位置存的，词序一变就全错，交给 importLegacyState 用映射表翻译 */
+        (*env)->ReleaseByteArrayElements(env, data, b, JNI_ABORT);
+        return -4;
+    }
     (*env)->ReleaseByteArrayElements(env, data, b, JNI_ABORT);
-    return 0;
+    return -2;
+}
+
+/* ANC2 + 旧词序的指纹表 -> 迁到当前词表。返回迁移条数，失败负值 */
+JNIEXPORT jint JNICALL
+Java_com_maxx_anchor_NativeCore_importLegacyState(JNIEnv *env, jclass cl, jbyteArray data, jbyteArray map) {
+    if (!data || !map) return -2;
+    jsize n = (*env)->GetArrayLength(env, data);
+    jsize m = (*env)->GetArrayLength(env, map);
+    if (n < 16 || m < 8) return -3;
+    jbyte *b = (*env)->GetByteArrayElements(env, data, NULL);
+    jbyte *mp = (*env)->GetByteArrayElements(env, map, NULL);
+    int32_t cnt = 0;
+    memcpy(&cnt, b + 8, 4);
+    int oldn = (int) (m / 8);
+    if (cnt < 0 || cnt > oldn) { (*env)->ReleaseByteArrayElements(env, data, b, JNI_ABORT); (*env)->ReleaseByteArrayElements(env, map, mp, JNI_ABORT); return -3; }
+    if (n < 16 + cnt * (int) sizeof(AState)) { (*env)->ReleaseByteArrayElements(env, data, b, JNI_ABORT); (*env)->ReleaseByteArrayElements(env, map, mp, JNI_ABORT); return -3; }
+    const unsigned char *mpb = (const unsigned char *) mp;
+    SRec *rec = (SRec *) calloc((size_t) cnt, sizeof(SRec));
+    if (!rec) { (*env)->ReleaseByteArrayElements(env, data, b, JNI_ABORT); (*env)->ReleaseByteArrayElements(env, map, mp, JNI_ABORT); return -1; }
+    const AState *old = (const AState *) (b + 16);
+    for (int i = 0; i < cnt; i++) {
+        rec[i].h = ld64(mpb + i * 8);
+        rec[i].S = old[i].S; rec[i].D = old[i].D;
+        memcpy(rec[i].cap, old[i].cap, sizeof(rec[i].cap));
+        rec[i].last = old[i].last; rec[i].due = old[i].due;
+        rec[i].seen = old[i].seen; rec[i].lapses = old[i].lapses; rec[i].streak = old[i].streak;
+    }
+    int hit = apply_records(rec, cnt);
+    free(rec);
+    (*env)->ReleaseByteArrayElements(env, data, b, JNI_ABORT);
+    (*env)->ReleaseByteArrayElements(env, map, mp, JNI_ABORT);
+    return hit;
 }
 
 JNIEXPORT void JNICALL

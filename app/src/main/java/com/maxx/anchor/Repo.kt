@@ -34,21 +34,29 @@ object Repo {
                 Stage("j", "初中", "PEP 7–9"),
                 Stage("h", "高中", "必修 + 选修"),
                 Stage("u", "大学", "CET4 / CET6"),
-                Stage("i", "考研·留学", "考研 / 雅思 / 托福"),
+                Stage("i", "考研·留学", "考研 / 雅思 / 托福 / SAT"),
+                Stage("g", "学术", "GRE / GMAT / 专八"),
                 Stage("c", "程序员", "工程语境")
             )
         ),
         LangMode(
             "ja", "日语", "日本語", "words_ja.anp", arrayListOf(
-                Stage("n5", "入门", "N5 基础"),
-                Stage("n4", "进阶", "N4 日常"),
-                Stage("n3", "熟练", "N3 表达")
+                Stage("n5", "入门", "N5 · 732"),
+                Stage("n4", "进阶", "N4 · 770"),
+                Stage("n3", "熟练", "N3 · 1887"),
+                Stage("n2", "进阶+", "N2 · 3204"),
+                Stage("n1", "精通", "N1 · 4047")
             )
         ),
         LangMode(
             "zh", "中文", "中文 · 给外国人", "words_zh.anp", arrayListOf(
                 Stage("h1", "起步", "HSK1"),
-                Stage("h2", "日常", "HSK2")
+                Stage("h2", "日常", "HSK2"),
+                Stage("h3", "出行", "HSK3"),
+                Stage("h4", "工作", "HSK4"),
+                Stage("h5", "阅读", "HSK5"),
+                Stage("h6", "报刊", "HSK6"),
+                Stage("h7", "高级", "HSK7–9")
             )
         )
     )
@@ -70,7 +78,8 @@ object Repo {
             NativeCore.field(i, NativeCore.F_POS),
             NativeCore.field(i, NativeCore.F_EX),
             NativeCore.field(i, NativeCore.F_EXCN),
-            NativeCore.field(i, NativeCore.F_PHRASE)
+            NativeCore.field(i, NativeCore.F_PHRASE),
+            NativeCore.field(i, NativeCore.F_EXTRA)
         )
         if (extraCache.size > 4000) extraCache.clear()
         extraCache[i] = a
@@ -82,10 +91,25 @@ object Repo {
     fun exOf(i: Int): String = extra(i)[2]
     fun exCnOf(i: Int): String = extra(i)[3]
     fun phrOf(i: Int): String = extra(i)[4]
+    fun extOf(i: Int): String = extra(i)[5]
+
+    /** 英语模式下可以切成英文释义（给学英语的外国人用） */
+    var glossEn = false
+
+    fun glossOf(i: Int): String {
+        if (langId == "en" && glossEn) {
+            val d = extOf(i)
+            if (d.isNotEmpty()) return d
+        }
+        return mean[i]
+    }
     var stageOf = IntArray(0)
 
     /** 下载来的词包：id -> 显示名 */
     val packs = linkedMapOf<String, String>()
+
+    /** 已装词包的内容版本（读 ANPK 头拿的） */
+    val packVer = HashMap<String, Int>()
 
     private var stageIds: List<String> = emptyList()
     private var stageIdx = HashMap<String, IntArray>()
@@ -116,6 +140,7 @@ object Repo {
     fun init(c: Context) {
         ctx = c.applicationContext
         langId = Pref.p(ctx).getString("lang", "en") ?: "en"
+        glossEn = Pref.p(ctx).getBoolean("glossEn", false)
         if (modes.none { it.id == langId }) langId = "en"
         scanPacks()
         val m = mode()
@@ -144,13 +169,14 @@ object Repo {
      */
     fun load(restore: Boolean = true) {
         ready = false
-        val buf = ByteArrayOutputStream(1 shl 21)
+        NativeCore.beginPack()
         try {
-            buf.write(plainOf(ctx.assets.open(mode().asset).readBytes()))
+            NativeCore.addPack(ctx.assets.open(mode().asset).readBytes(), null)
         } catch (t: Throwable) {
             n = 0
             return
         }
+        packVer.clear()
         val dir = File(ctx.filesDir, "packs/$langId")
         if (dir.isDirectory) {
             dir.listFiles()?.sortedBy { it.name }?.forEach { f ->
@@ -160,18 +186,17 @@ object Repo {
                     else -> return@forEach
                 }
                 try {
-                    val t = retag(plainOf(f.readBytes()), id)
-                    if (t.isNotEmpty()) {
-                        if (buf.size() > 0) buf.write('\n'.code)
-                        buf.write(t)
+                    val b = f.readBytes()
+                    if (NativeCore.addPack(b, id) > 0) {
+                        NativeCore.packInfo(b)?.let { packVer[id] = it[1] }
                     }
                 } catch (_: Throwable) {
                 }
             }
         }
-        val bytes = buf.toByteArray()
-        n = NativeCore.loadData(bytes)
-        if (n <= 0) return
+        val total = NativeCore.endPack()
+        if (total <= 0) { n = 0; return }
+        n = total
 
         word = Array(n) { "" }
         mean = Array(n) { "" }
@@ -192,7 +217,7 @@ object Repo {
         stageIdx = HashMap()
         for ((k, list) in buckets) stageIdx[k] = list.toIntArray()
 
-        if (restore) restoreState() else restoreState()
+        restoreState()
         NativeCore.setFilter(null)
         queue = IntArray(0)
         load = 1f
@@ -271,13 +296,25 @@ object Repo {
 
     private fun restoreState() {
         val f = stateFile()
-        if (f.exists()) {
-            try {
-                if (NativeCore.importState(f.readBytes()) != 0) NativeCore.resetAll()
-            } catch (_: Throwable) {
-                NativeCore.resetAll()
+        if (!f.exists()) { NativeCore.resetAll(); return }
+        try {
+            val b = f.readBytes()
+            val r = NativeCore.importState(b)
+            if (r >= 0) return
+            if (r == -4) {
+                /* 1.2.x 的老存档是按位置存的，用旧的词序指纹表翻译一遍 */
+                val map = try {
+                    NativeCore.decryptBytes(ctx.assets.open("map_$langId.anp").readBytes())
+                } catch (t: Throwable) {
+                    null
+                }
+                if (map != null && NativeCore.importLegacyState(b, map) >= 0) {
+                    saveState()
+                    return
+                }
             }
-        } else {
+            NativeCore.resetAll()
+        } catch (t: Throwable) {
             NativeCore.resetAll()
         }
     }
@@ -285,7 +322,13 @@ object Repo {
     fun export(): ByteArray = NativeCore.exportState()
 
     fun importBytes(b: ByteArray): Boolean = try {
-        NativeCore.importState(b) == 0
+        val r = NativeCore.importState(b)
+        val ok = if (r >= 0) true else if (r == -4) {
+            val map = NativeCore.decryptBytes(ctx.assets.open("map_$langId.anp").readBytes())
+            map != null && NativeCore.importLegacyState(b, map) >= 0
+        } else false
+        if (ok) saveState()
+        ok
     } catch (t: Throwable) {
         false
     }

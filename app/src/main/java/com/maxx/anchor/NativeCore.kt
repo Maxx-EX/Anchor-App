@@ -15,6 +15,7 @@ object NativeCore {
     const val F_EX = 5
     const val F_EXCN = 6
     const val F_PHRASE = 7
+    const val F_EXTRA = 8
 
     /** 四通道：认 / 忆 / 拼 / 用 */
     const val CH_RECOG = 0
@@ -23,6 +24,14 @@ object NativeCore {
     const val CH_USE = 3
 
     external fun loadData(tsv: ByteArray): Int
+
+    /** 分段装载：底库 + 若干词包，C 侧边解密边拼接，只解析一次 */
+    external fun beginPack()
+    external fun addPack(blob: ByteArray, tag: String?): Int
+    external fun endPack(): Int
+
+    /** 只读 ANPK 头：{格式版本, 内容版本, 语言, 类型, 明文长度, crc} */
+    external fun packInfo(blob: ByteArray): IntArray?
 
     /** ANPK 容器解密；返回 null 表示不是容器或校验失败 */
     external fun decryptBytes(blob: ByteArray): ByteArray?
@@ -41,6 +50,7 @@ object NativeCore {
     external fun setFilter(ids: IntArray?): Int
     external fun exportState(): ByteArray
     external fun importState(data: ByteArray): Int
+    external fun importLegacyState(data: ByteArray, map: ByteArray): Int
     external fun resetAll()
     external fun stats(level: Int, now: Long): IntArray
 }
