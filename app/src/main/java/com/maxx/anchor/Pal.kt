@@ -4,34 +4,36 @@ import android.content.Context
 import android.graphics.Color
 import android.os.Build
 
-/** 双主题调色板：深色是墨蓝夜，浅色是米白纸。 */
+/**
+ * 双主题。深色是夜航舱（深靛 + 薄荷 + 紫罗兰），浅色是白昼（雾白 + 墨）。
+ * 颜色都手调过，不用系统默认色，避免满屏 Material 味。
+ */
 class Pal(val dark: Boolean) {
-    val bg = if (dark) 0xFF0B0D12.toInt() else 0xFFF7F6F2.toInt()
-    val surf = if (dark) 0xFF151922.toInt() else 0xFFFFFFFF.toInt()
-    val surf2 = if (dark) 0xFF1D2330.toInt() else 0xFFF0EEE7.toInt()
-    val line = if (dark) 0xFF252E40.toInt() else 0xFFE3DFD4.toInt()
-    val text = if (dark) 0xFFEDF1F8.toInt() else 0xFF171A21.toInt()
-    val dim = if (dark) 0xFF8C99B0.toInt() else 0xFF6C7280.toInt()
-    val accent = if (dark) 0xFF57E3B8.toInt() else 0xFF0E9F86.toInt()
-    val accent2 = if (dark) 0xFF7C8CFF.toInt() else 0xFF4C5BE0.toInt()
+    val bg = if (dark) 0xFF06080F.toInt() else 0xFFF5F8FD.toInt()
+    val surf = if (dark) 0xFF0D1220.toInt() else 0xFFFFFFFF.toInt()
+    val surf2 = if (dark) 0xFF131A2B.toInt() else 0xFFEDF2FA.toInt()
+    val line = if (dark) 0xFF1E2942.toInt() else 0xFFDCE5F2.toInt()
+    val text = if (dark) 0xFFE8F1FF.toInt() else 0xFF0C1524.toInt()
+    val dim = if (dark) 0xFF8195B4.toInt() else 0xFF64748B.toInt()
+    val accent = if (dark) 0xFF5CE7C0.toInt() else 0xFF08A88C.toInt()
+    val accent2 = if (dark) 0xFF9B8CFF.toInt() else 0xFF6355F0.toInt()
+    val pink = if (dark) 0xFFFF8FB3.toInt() else 0xFFE7548A.toInt()
     val warn = if (dark) 0xFFFF8A6B.toInt() else 0xFFE2603C.toInt()
-    val onAccent = if (dark) 0xFF06121A.toInt() else 0xFFFFFFFF.toInt()
+    val onAccent = if (dark) 0xFF04141A.toInt() else 0xFFFFFFFF.toInt()
 
     fun alpha(c: Int, a: Float): Int = Color.argb((255 * a).toInt(), Color.red(c), Color.green(c), Color.blue(c))
-    fun mix(a: Int, b: Int, t: Float): Int {
-        return Color.rgb(
-            (Color.red(a) * (1 - t) + Color.red(b) * t).toInt(),
-            (Color.green(a) * (1 - t) + Color.green(b) * t).toInt(),
-            (Color.blue(a) * (1 - t) + Color.blue(b) * t).toInt()
-        )
-    }
+    fun mix(a: Int, b: Int, t: Float): Int = Color.rgb(
+        (Color.red(a) * (1 - t) + Color.red(b) * t).toInt(),
+        (Color.green(a) * (1 - t) + Color.green(b) * t).toInt(),
+        (Color.blue(a) * (1 - t) + Color.blue(b) * t).toInt()
+    )
 
     companion object {
         fun resolve(ctx: Context, mode: Int): Pal {
-            val sysDark = when {
-                Build.VERSION.SDK_INT >= 30 -> (ctx.resources.configuration.uiMode and 0x30) == 0x20
-                else -> true
-            }
+            val sysDark = if (Build.VERSION.SDK_INT >= 30)
+                (ctx.resources.configuration.uiMode and 0x30) == 0x20
+            else
+                (ctx.resources.configuration.uiMode and 0x30) == 0x20
             return Pal(when (mode) { 1 -> false; 2 -> true; else -> sysDark })
         }
     }
@@ -62,4 +64,24 @@ object Pref {
             .putInt("reviewLimit", reviewLimit).putBoolean("voice", voice)
             .putInt("goal", dayGoal).putBoolean("onboarded", onboarded).apply()
     }
+}
+
+/** 颜文字。放一处，别在界面里到处硬写。 */
+object Kao {
+    val hello = arrayOf(
+        "(๑•̀ㅂ•́)و✧", "( ･ㅂ･)و̑̑", "ヾ(≧▽≦*)o", "( •̀ ω •́ )✧", "ヽ(•̀ω•́ )ゝ"
+    )
+    val right = arrayOf(
+        "✧*。٩(ˊωˋ*)و✧*。", "(๑˃̵ᴗ˂̵)و", "ヽ(´▽｀)/", "( ﹡ˆoˆ﹡ )", "٩(◕‿◕)۶"
+    )
+    val close = arrayOf(
+        "(´･_･`)", "( ˘･з･)", "(｡•́︿•̀｡)", "( ；∀；)", "(・_・;)"
+    )
+    val empty = arrayOf(
+        "(・∀・)つ 这里空着", "ヽ(￣ω￣(。。 )ゞ 慢慢来", "( ˘ω˘ ) zzZ 还没到复习时间"
+    )
+    val done = arrayOf(
+        "今日份结束啦 (๑•̀ㅂ•́)و✧", "收工 ヽ(•̀ω•́ )ゝ", "打卡完成 ✧(≖ ◡ ≖✿)"
+    )
+    fun pick(arr: Array<String>): String = arr[(Math.random() * arr.size).toInt().coerceIn(0, arr.size - 1)]
 }

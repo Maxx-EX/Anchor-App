@@ -1,19 +1,16 @@
 package com.maxx.anchor
 
 import android.app.Activity
-import android.content.Context
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.Path
-import android.graphics.RectF
+import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Build
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowManager
 import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -37,43 +34,51 @@ class MainActivity : Activity() {
         ui = Ui(this, pal)
         applyChrome()
 
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val root = LinearLayout(this)
+        root.orientation = LinearLayout.VERTICAL
+
+        val frame = FrameLayout(this)
+        frame.addView(TechBg(this, pal), FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         content = FrameLayout(this)
-        root.addView(content, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        frame.addView(content, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        root.addView(frame, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+
         navBar = buildNav()
-        root.addView(navBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(62f)))
+        root.addView(navBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(64f)))
         setContentView(root)
 
-        Thread {
-            Repo.init(applicationContext)
-            runOnUiThread {
-                if (Repo.ready) open(0) else swap(errorView(RuntimeException("词库解包失败，词条数 0")))
-            }
-        }.start()
-
-        Thread.setDefaultUncaughtExceptionHandler { _, e ->
-            try {
-                java.io.File(filesDir, "crash.log").appendText(android.util.Log.getStackTraceString(e) + "\n")
-            } catch (_: Throwable) {
-            }
-            android.os.Process.killProcess(android.os.Process.myPid())
-            kotlin.system.exitProcess(10)
-        }
+        boot()
 
         tts = TextToSpeech(this) { }
     }
 
+    private fun boot() {
+        Thread {
+            try {
+                Repo.init(applicationContext)
+            } catch (t: Throwable) {
+                crashLog("Repo.init", t)
+            }
+            runOnUiThread {
+                if (Repo.ready) {
+                    open(0)
+                } else {
+                    swap(errorView(RuntimeException("词库没装进来，词条数 0")))
+                }
+            }
+        }.start()
+    }
+
     fun applyChrome() {
-        window.statusBarColor = pal.bg
+        window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = pal.bg
         window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(pal.bg))
         val v = window.decorView
-        if (pal.dark) {
-            v.systemUiVisibility = 0
-        } else {
-            v.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
-                    (if (Build.VERSION.SDK_INT >= 26) View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR else 0)
-        }
+        v.systemUiVisibility = if (pal.dark) 0 else
+            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
+            (if (Build.VERSION.SDK_INT >= 26) View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR else 0)
     }
 
     fun reloadTheme() {
@@ -81,14 +86,20 @@ class MainActivity : Activity() {
         pal = Pal.resolve(this, Pref.themeMode)
         ui = Ui(this, pal)
         applyChrome()
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(pal.bg)
-        }
+        val root = LinearLayout(this)
+        root.orientation = LinearLayout.VERTICAL
+        root.setBackgroundColor(pal.bg)
+
+        val frame = FrameLayout(this)
+        frame.addView(TechBg(this, pal), FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         content = FrameLayout(this)
-        root.addView(content, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        frame.addView(content, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        root.addView(frame, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+
         navBar = buildNav()
-        root.addView(navBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(62f)))
+        root.addView(navBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(64f)))
         setContentView(root)
         open(tab)
     }
@@ -97,8 +108,8 @@ class MainActivity : Activity() {
     private fun buildNav(): LinearLayout {
         val bar = LinearLayout(this)
         bar.orientation = LinearLayout.HORIZONTAL
-        bar.setBackgroundColor(pal.surf)
         bar.gravity = Gravity.CENTER_VERTICAL
+        bar.setBackgroundColor(pal.alpha(pal.surf, 0.96f))
         val names = arrayOf("今日", "语法", "学习", "词库", "我的")
         for (i in 0 until 5) {
             val item = LinearLayout(this)
@@ -106,27 +117,27 @@ class MainActivity : Activity() {
             item.gravity = Gravity.CENTER
             val active = i == tab
             val icon = NavIcon(this, i, if (active) pal.accent else pal.dim)
-            item.addView(icon, LinearLayout.LayoutParams(ui.dp(22f), ui.dp(22f)))
-            val label = ui.tv(names[i], 10f, if (active) pal.accent else pal.dim, bold = active)
+            item.addView(icon, LinearLayout.LayoutParams(ui.dp(21f), ui.dp(21f)))
+            val label = ui.tv(names[i], 9.5f, if (active) pal.accent else pal.dim, bold = active)
             label.gravity = Gravity.CENTER
-            item.addView(label, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            label.setPadding(0, ui.dp(3f), 0, 0)
+            item.addView(label)
             item.setOnClickListener { open(i) }
             bar.addView(item, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
         }
         return bar
     }
 
-    /* ---------- 路由 ---------- */
     fun open(index: Int) {
         tab = index
         onBack = null
         try {
             val v: View = when (index) {
-                0 -> screenHome()
-                1 -> screenGrammar()
-                2 -> screenStudyEntry()
-                3 -> screenDeck()
-                else -> screenSettings()
+                0 -> ScreenHome.view(this)
+                1 -> ScreenGrammar.view(this)
+                2 -> ScreenStudy.entry(this)
+                3 -> ScreenDeck.view(this)
+                else -> ScreenSettings.view(this)
             }
             swap(v)
         } catch (t: Throwable) {
@@ -136,24 +147,23 @@ class MainActivity : Activity() {
         refreshNav()
     }
 
-    /** 任何一屏炸了都不让用户看到白屏 */
-    private fun errorView(t: Throwable): View {
+    fun errorView(t: Throwable): View {
         val (sv, col) = page()
-        col.addView(header("这一屏没画出来", "其他功能仍然可用"))
-        val c = ui.card(18f, 20f)
-        c.addView(ui.tv(t.javaClass.simpleName + ": " + (t.message ?: ""), 13f, pal.warn))
-        c.addView(ui.spacer(10f))
-        c.addView(ui.tv("回到今日试试；如果反复出现，把这条信息发给我。", 12.5f, pal.dim))
+        col.addView(header("这一屏没出来", "其他页还能用"))
+        val c = ui.card(18f)
+        c.addView(ui.tv(t.javaClass.simpleName + " · " + (t.message ?: ""), 13f, pal.warn))
+        c.addView(ui.space(10f))
+        c.addView(ui.tv("点下面回今日。要是老这样，把这段字发我。", 12.5f, pal.dim))
         col.addView(c)
-        col.addView(ui.spacer(14f))
-        col.addView(ui.primary("回到今日") { open(0) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        col.addView(ui.space(14f))
+        col.addView(ui.primary("回今日") { open(0) },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(50f)))
         return sv
     }
 
     fun crashLog(tag: String, t: Throwable) {
         try {
-            val f = java.io.File(filesDir, "crash.log")
-            f.appendText("[$tag] " + android.util.Log.getStackTraceString(t) + "\n")
+            java.io.File(filesDir, "crash.log").appendText("[$tag] " + android.util.Log.getStackTraceString(t) + "\n")
         } catch (_: Throwable) {
         }
     }
@@ -161,48 +171,88 @@ class MainActivity : Activity() {
     fun swap(v: View) {
         content.removeAllViews()
         v.alpha = 0f
-        v.translationY = ui.dp(10f).toFloat()
-        content.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        v.animate().alpha(1f).translationY(0f).setDuration(180).start()
+        v.translationY = ui.dp(8f).toFloat()
+        content.addView(v, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        v.animate().alpha(1f).translationY(0f).setDuration(160).start()
     }
 
     private fun refreshNav() {
-        val parent = navBar
-        for (i in 0 until parent.childCount) {
-            val item = parent.getChildAt(i) as LinearLayout
+        for (i in 0 until navBar.childCount) {
+            val item = navBar.getChildAt(i) as LinearLayout
             val active = i == tab
             (item.getChildAt(0) as NavIcon).setColor(if (active) pal.accent else pal.dim)
             (item.getChildAt(1) as TextView).apply {
                 setTextColor(if (active) pal.accent else pal.dim)
-                typeface = android.graphics.Typeface.create(
-                    android.graphics.Typeface.SANS_SERIF,
-                    if (active) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL
-                )
+                typeface = Typeface.create(Typeface.SANS_SERIF,
+                    if (active) Typeface.BOLD else Typeface.NORMAL)
             }
         }
     }
 
-    /* ---------- 常用壳 ---------- */
+    /* ---------- 壳 ---------- */
     fun page(): Pair<ScrollView, LinearLayout> {
         val sv = ScrollView(this)
-        sv.setBackgroundColor(pal.bg)
         sv.isVerticalScrollBarEnabled = false
+        sv.clipToPadding = false
         val col = LinearLayout(this)
         col.orientation = LinearLayout.VERTICAL
-        col.setPadding(ui.dp(20f), ui.dp(18f), ui.dp(20f), ui.dp(28f))
-        sv.addView(col, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        col.setPadding(ui.dp(18f), ui.dp(18f), ui.dp(18f), ui.dp(26f))
+        sv.addView(col, ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         return sv to col
     }
 
     fun header(title: String, sub: String? = null): LinearLayout {
         val box = LinearLayout(this)
         box.orientation = LinearLayout.VERTICAL
-        box.addView(ui.tv(title, 26f, pal.text, bold = true))
+        val top = LinearLayout(this)
+        top.orientation = LinearLayout.HORIZONTAL
+        top.gravity = Gravity.CENTER_VERTICAL
+        top.addView(ui.tv(title, 24f, pal.text, bold = true),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val lang = ui.tv("◍ " + Repo.mode().nativeName, 11f, pal.accent, bold = true, mono = true)
+        lang.gravity = Gravity.CENTER
+        lang.setPadding(ui.dp(9f), ui.dp(5f), ui.dp(9f), ui.dp(5f))
+        lang.background = ui.round(9f, pal.alpha(pal.accent, 0.1f), pal.alpha(pal.accent, 0.35f))
+        lang.setOnClickListener { open(4) }
+        top.addView(lang)
+        box.addView(top)
         if (sub != null) {
-            box.addView(ui.tv(sub, 13f, pal.dim))
-            (box.getChildAt(1) as TextView).setPadding(0, ui.dp(6f), 0, 0)
+            val s = ui.tv(sub, 12f, pal.dim)
+            s.setPadding(0, ui.dp(5f), 0, 0)
+            box.addView(s)
         }
         return box
+    }
+
+    /** 阶段切换条：横向滚动的胶囊，切完立刻重建队列 */
+    fun stageStrip(onChange: () -> Unit): HorizontalScrollView {
+        val hs = HorizontalScrollView(this)
+        hs.isHorizontalScrollBarEnabled = false
+        val row = LinearLayout(this)
+        row.orientation = LinearLayout.HORIZONTAL
+        row.setPadding(0, ui.dp(2f), ui.dp(2f), ui.dp(2f))
+        for (st in Repo.stages()) {
+            val active = st.id == Repo.stageId
+            val n = Repo.stageCount(st.id)
+            val chip = ui.chip(if (n > 0) "${st.name} ${n}" else st.name, active) {
+                Repo.setStage(st.id)
+                onChange()
+            }
+            val lp = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            lp.rightMargin = ui.dp(8f)
+            row.addView(chip, lp)
+        }
+        hs.addView(row)
+        return hs
+    }
+
+    /** 二级页面：盖在当前页上，返回键回上一级 */
+    fun showSub(v: View, back: () -> Unit) {
+        swap(v)
+        onBack = { back(); true }
     }
 
     fun toast(msg: String) {
@@ -212,7 +262,11 @@ class MainActivity : Activity() {
     fun speak(text: String) {
         if (!Pref.voice) return
         try {
-            tts?.language = Locale.US
+            tts?.language = when (Repo.langId) {
+                "ja" -> Locale.JAPANESE
+                "zh" -> Locale.SIMPLIFIED_CHINESE
+                else -> Locale.US
+            }
             tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "w")
         } catch (_: Throwable) {
         }
@@ -234,66 +288,5 @@ class MainActivity : Activity() {
         tts?.shutdown()
         if (Repo.ready) Repo.saveState()
         super.onDestroy()
-    }
-}
-
-/** 手画的五个导航图标，不用图片资源。 */
-class NavIcon(ctx: Context, private val kind: Int, color: Int) : View(ctx) {
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = resources.displayMetrics.density * 1.7f
-        strokeCap = Paint.Cap.ROUND
-        this.color = color
-    }
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; this.color = color }
-
-    fun setColor(c: Int) {
-        paint.color = c
-        fill.color = c
-        invalidate()
-    }
-
-    override fun onDraw(canvas: Canvas) {
-        val w = width.toFloat()
-        val h = height.toFloat()
-        val cx = w / 2
-        val cy = h / 2
-        val r = minOf(w, h) * 0.34f
-        when (kind) {
-            0 -> {
-                val p = Path()
-                p.moveTo(cx - r * 1.15f, cy)
-                p.lineTo(cx, cy - r)
-                p.lineTo(cx + r * 1.15f, cy)
-                canvas.drawPath(p, paint)
-                canvas.drawRoundRect(RectF(cx - r * 0.8f, cy + r * 0.05f, cx + r * 0.8f, cy + r * 1.0f), r * 0.2f, r * 0.2f, paint)
-            }
-            1 -> {
-                for (i in 0..2) {
-                    val y = cy - r * 0.7f + i * r * 0.7f
-                    canvas.drawLine(cx - r, y, cx + r * (if (i == 2) 0.2f else 1f), y, paint)
-                }
-                canvas.drawCircle(cx + r * 0.55f, cy + r * 0.7f, r * 0.18f, fill)
-            }
-            2 -> {
-                val p = Path()
-                p.moveTo(cx - r * 0.6f, cy - r * 0.85f)
-                p.lineTo(cx + r * 0.95f, cy)
-                p.lineTo(cx - r * 0.6f, cy + r * 0.85f)
-                p.close()
-                canvas.drawPath(p, fill)
-            }
-            3 -> {
-                for (i in 0..2) {
-                    val top = cy - r * 0.85f + i * r * 0.62f
-                    canvas.drawRoundRect(RectF(cx - r, top, cx + r, top + r * 0.46f), r * 0.16f, r * 0.16f, paint)
-                }
-            }
-            else -> {
-                canvas.drawCircle(cx, cy - r * 0.45f, r * 0.42f, paint)
-                val arc = RectF(cx - r * 0.85f, cy, cx + r * 0.85f, cy + r * 1.6f)
-                canvas.drawArc(arc, 180f, 180f, false, paint)
-            }
-        }
     }
 }

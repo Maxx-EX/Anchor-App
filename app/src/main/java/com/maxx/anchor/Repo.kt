@@ -1,94 +1,294 @@
 package com.maxx.anchor
 
 import android.content.Context
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.Calendar
 
-/**
- * 词库与进度的数据层。
- * 词库来自 assets/words.tsv（9000+ 词），解析交给 C；状态的持久化是 C 导出的二进制。
- */
+/** 一个阶段 = 词库里的一个层级，下载的拓展包也算一个阶段。 */
+class Stage(
+    val id: String,
+    val name: String,
+    val sub: String,
+    val pack: Boolean = false
+)
+
+/** 语言模式：中国人学英语 / 中国人学日语 / 外国人学中文 */
+class LangMode(
+    val id: String,
+    val name: String,
+    val nativeName: String,
+    val asset: String,
+    val stages: List<Stage>
+)
+
 object Repo {
     lateinit var ctx: Context
     var ready = false
+        private set
 
-    val levelNames = arrayOf("小学", "初中", "高中", "大学", "程序员")
-    val levelKeys = arrayOf("p", "j", "h", "u", "c")
+    val modes = arrayListOf(
+        LangMode(
+            "en", "英语", "English", "words.tsv", arrayListOf(
+                Stage("p", "小学", "PEP 3–6"),
+                Stage("j", "初中", "PEP 7–9"),
+                Stage("h", "高中", "必修 + 选修"),
+                Stage("u", "大学", "CET4 / CET6"),
+                Stage("i", "考研·留学", "考研 / 雅思 / 托福"),
+                Stage("c", "程序员", "工程语境")
+            )
+        ),
+        LangMode(
+            "ja", "日语", "日本語", "words_ja.tsv", arrayListOf(
+                Stage("n5", "入门", "N5 基础"),
+                Stage("n4", "进阶", "N4 日常"),
+                Stage("n3", "熟练", "N3 表达")
+            )
+        ),
+        LangMode(
+            "zh", "中文", "中文 · 给外国人", "words_zh.tsv", arrayListOf(
+                Stage("h1", "起步", "HSK1"),
+                Stage("h2", "日常", "HSK2")
+            )
+        )
+    )
 
+    var langId = "en"
+    var stageId = "p"
     var n = 0
     var word = arrayOf<String>()
     var mean = arrayOf<String>()
-    var phon = arrayOf<String>()
-    var ex = arrayOf<String>()
-    var exCn = arrayOf<String>()
-    var lv = IntArray(0)
-    var byLevel = Array(5) { IntArray(0) }
-    var levelCount = IntArray(5)
+    var lv = arrayOf<String>()
 
-    // 今日
-    var dayKey = ""
+    /* 音标/例句/搭配只在真要显示的时候去 C 里取，15k 词不是一个一个搬进 Kotlin 的 */
+    private val extraCache = HashMap<Int, Array<String>>()
+
+    fun extra(i: Int): Array<String> {
+        extraCache[i]?.let { return it }
+        val a = arrayOf(
+            NativeCore.field(i, NativeCore.F_PHON),
+            NativeCore.field(i, NativeCore.F_POS),
+            NativeCore.field(i, NativeCore.F_EX),
+            NativeCore.field(i, NativeCore.F_EXCN),
+            NativeCore.field(i, NativeCore.F_PHRASE)
+        )
+        if (extraCache.size > 4000) extraCache.clear()
+        extraCache[i] = a
+        return a
+    }
+
+    fun phonOf(i: Int): String = extra(i)[0]
+    fun posOf(i: Int): String = extra(i)[1]
+    fun exOf(i: Int): String = extra(i)[2]
+    fun exCnOf(i: Int): String = extra(i)[3]
+    fun phrOf(i: Int): String = extra(i)[4]
+    var stageOf = IntArray(0)
+
+    /** 下载来的词包：id -> 显示名 */
+    val packs = linkedMapOf<String, String>()
+
+    private var stageIds: List<String> = emptyList()
+    private var stageIdx = HashMap<String, IntArray>()
+
+    var queue: IntArray = IntArray(0)
+    var load = 1f
+
     var dayNew = 0
     var dayReview = 0
     var dayRight = 0
     var dayWrong = 0
     var streak = 0
     var lastDay = ""
+    private var dayKey = ""
+
+    fun mode(): LangMode = modes.firstOrNull { it.id == langId } ?: modes[0]
+
+    /** 当前语言下可选的阶段：内置层级 + 已下载的词包 */
+    fun stages(): List<Stage> {
+        val base = mode().stages
+        if (packs.isEmpty()) return base
+        val extra = packs.map { Stage(it.key, it.value, "拓展包", true) }
+        return base + extra
+    }
+
+    fun stage(): Stage = stages().firstOrNull { it.id == stageId } ?: stages()[0]
 
     fun init(c: Context) {
-        if (ready) return
         ctx = c.applicationContext
-        val bytes = ctx.assets.open("words.tsv").readBytes()
+        langId = Pref.p(ctx).getString("lang", "en") ?: "en"
+        if (modes.none { it.id == langId }) langId = "en"
+        scanPacks()
+        val m = mode()
+        stageId = Pref.p(ctx).getString("stage_$langId", "") ?: ""
+        if (stages().none { it.id == stageId }) stageId = m.stages[0].id
+        load(false)
+    }
+
+    fun scanPacks() {
+        packs.clear()
+        val dir = File(ctx.filesDir, "packs/$langId")
+        if (!dir.isDirectory) return
+        dir.listFiles()?.sortedBy { it.name }?.forEach { f ->
+            if (f.name.endsWith(".tsv")) {
+                val id = f.name.removeSuffix(".tsv")
+                packs[id] = Pref.p(ctx).getString("packname_$id", null) ?: id
+            }
+        }
+    }
+
+    /**
+     * 载入当前语言：assets 底库 + 已下载词包，拼成一块交给 C 解析。
+     * 之前所有阶段过滤会被清空，重建索引。
+     */
+    fun load(restore: Boolean = true) {
+        ready = false
+        val buf = ByteArrayOutputStream(1 shl 21)
+        try {
+            buf.write(ctx.assets.open(mode().asset).readBytes())
+        } catch (t: Throwable) {
+            n = 0
+            return
+        }
+        val dir = File(ctx.filesDir, "packs/$langId")
+        if (dir.isDirectory) {
+            dir.listFiles()?.sortedBy { it.name }?.forEach { f ->
+                if (!f.name.endsWith(".tsv")) return@forEach
+                try {
+                    val t = f.readBytes()
+                    if (t.isNotEmpty()) {
+                        if (buf.size() > 0) buf.write('\n'.code)
+                        buf.write(t)
+                    }
+                } catch (_: Throwable) {
+                }
+            }
+        }
+        val bytes = buf.toByteArray()
         n = NativeCore.loadData(bytes)
         if (n <= 0) return
 
-        word = arrayOfNulls<String>(n).map { "" }.toTypedArray()
-        mean = arrayOfNulls<String>(n).map { "" }.toTypedArray()
-        phon = arrayOfNulls<String>(n).map { "" }.toTypedArray()
-        ex = arrayOfNulls<String>(n).map { "" }.toTypedArray()
-        exCn = arrayOfNulls<String>(n).map { "" }.toTypedArray()
-        lv = IntArray(n)
+        word = Array(n) { "" }
+        mean = Array(n) { "" }
+        lv = Array(n) { "" }
+        extraCache.clear()
+        stageOf = IntArray(n)
 
-        val buckets = Array(5) { ArrayList<Int>() }
+        stageIds = stages().map { it.id }
+        val buckets = HashMap<String, ArrayList<Int>>()
         for (i in 0 until n) {
             word[i] = NativeCore.field(i, NativeCore.F_WORD)
-            phon[i] = NativeCore.field(i, NativeCore.F_PHON)
-            mean[i] = NativeCore.field(i, NativeCore.F_MEAN).trim()
-            ex[i] = NativeCore.field(i, NativeCore.F_EX)
-            exCn[i] = NativeCore.field(i, NativeCore.F_EXCN)
+            mean[i] = NativeCore.field(i, NativeCore.F_MEAN)
             val k = NativeCore.field(i, NativeCore.F_LEVEL)
-            val l = when (k.firstOrNull()) {
-                'p' -> 0; 'j' -> 1; 'h' -> 2; 'u' -> 3; else -> 4
-            }
-            lv[i] = l
-            buckets[l].add(i)
+            lv[i] = k
+            stageOf[i] = stageIds.indexOf(k)
+            buckets.getOrPut(k) { ArrayList() }.add(i)
         }
-        for (l in 0..4) {
-            byLevel[l] = buckets[l].toIntArray()
-            levelCount[l] = byLevel[l].size
-        }
+        stageIdx = HashMap()
+        for ((k, list) in buckets) stageIdx[k] = list.toIntArray()
 
-        restore()
+        if (restore) restoreState() else restoreState()
+        NativeCore.setFilter(null)
+        queue = IntArray(0)
+        load = 1f
         loadDay()
         ready = true
     }
 
+    fun switchLang(id: String) {
+        if (id == langId) return
+        saveState()
+        langId = id
+        Pref.p(ctx).edit().putString("lang", id).apply()
+        scanPacks()
+        val m = mode()
+        val saved = Pref.p(ctx).getString("stage_$langId", "") ?: ""
+        stageId = if (stages().any { it.id == saved }) saved else m.stages[0].id
+        load()
+    }
+
+    fun setStage(id: String) {
+        stageId = id
+        Pref.p(ctx).edit().putString("stage_$langId", id).apply()
+        queue = IntArray(0)
+    }
+
+    /** 当前阶段的词索引集合，交给 C 做过滤 */
+    fun stageFilter(): IntArray {
+        if (stageIdx.containsKey(stageId)) return stageIdx[stageId] ?: IntArray(0)
+        // 拓展包是按包名当层级写进来的
+        return stageIdx[stageId] ?: IntArray(0)
+    }
+
+    fun stageCount(id: String): Int = stageIdx[id]?.size ?: 0
+
+    /** 组队。规模上去以后这一步放到后台线程跑。 */
+    fun buildQueue(newLimit: Int, reviewLimit: Int, ratio: Int) {
+        val f = stageFilter()
+        NativeCore.setFilter(if (f.isEmpty()) null else f)
+        val now = System.currentTimeMillis()
+        val pack = NativeCore.buildQueue(newLimit, reviewLimit, ratio, now)
+        if (pack.size >= 2) {
+            load = pack[pack.size - 1] / 1000f
+            queue = pack.copyOfRange(0, pack.size - 2)
+        } else {
+            load = 1f
+            queue = IntArray(0)
+        }
+    }
+
+    fun dueCount(): Int = try {
+        NativeCore.stats(-1, System.currentTimeMillis())[3]
+    } catch (t: Throwable) {
+        0
+    }
+
+    fun learnedCount(): Int = try {
+        NativeCore.stats(-1, System.currentTimeMillis())[1]
+    } catch (t: Throwable) {
+        0
+    }
+
+    fun masteredCount(): Int = try {
+        NativeCore.stats(-1, System.currentTimeMillis())[2]
+    } catch (t: Throwable) {
+        0
+    }
+
+    private fun stateFile(): File = File(ctx.filesDir, "state_$langId.bin")
+
     fun saveState() {
         try {
-            val f = File(ctx.filesDir, "anchor.state")
-            f.writeBytes(NativeCore.exportState())
+            stateFile().writeBytes(NativeCore.exportState())
         } catch (_: Throwable) {
         }
     }
 
-    private fun restore() {
-        val f = File(ctx.filesDir, "anchor.state")
-        if (!f.exists()) return
-        try {
-            val r = NativeCore.importState(f.readBytes())
-            if (r != 0) NativeCore.resetAll()
-        } catch (_: Throwable) {
+    private fun restoreState() {
+        val f = stateFile()
+        if (f.exists()) {
+            try {
+                if (NativeCore.importState(f.readBytes()) != 0) NativeCore.resetAll()
+            } catch (_: Throwable) {
+                NativeCore.resetAll()
+            }
+        } else {
             NativeCore.resetAll()
         }
+    }
+
+    fun export(): ByteArray = NativeCore.exportState()
+
+    fun importBytes(b: ByteArray): Boolean = try {
+        NativeCore.importState(b) == 0
+    } catch (t: Throwable) {
+        false
+    }
+
+    fun resetAll() {
+        NativeCore.resetAll()
+        saveState()
+        dayNew = 0; dayReview = 0; dayRight = 0; dayWrong = 0
+        saveDay()
     }
 
     fun todayKey(): String {
@@ -105,26 +305,25 @@ object Repo {
     fun loadDay() {
         val sp = Pref.p(ctx)
         dayKey = todayKey()
-        val savedKey = sp.getString("dayKey", "") ?: ""
-        if (savedKey == dayKey) {
-            dayNew = sp.getInt("dayNew", 0)
-            dayReview = sp.getInt("dayReview", 0)
-            dayRight = sp.getInt("dayRight", 0)
-            dayWrong = sp.getInt("dayWrong", 0)
+        if ((sp.getString("dayKey_$langId", "") ?: "") == dayKey) {
+            dayNew = sp.getInt("dayNew_$langId", 0)
+            dayReview = sp.getInt("dayReview_$langId", 0)
+            dayRight = sp.getInt("dayRight_$langId", 0)
+            dayWrong = sp.getInt("dayWrong_$langId", 0)
         } else {
             dayNew = 0; dayReview = 0; dayRight = 0; dayWrong = 0
         }
-        streak = sp.getInt("streak", 0)
-        lastDay = sp.getString("lastDay", "") ?: ""
+        streak = sp.getInt("streak_$langId", 0)
+        lastDay = sp.getString("lastDay_$langId", "") ?: ""
         if (lastDay.isNotEmpty() && lastDay != dayKey && lastDay != yesterdayKey()) streak = 0
     }
 
     fun saveDay() {
         Pref.p(ctx).edit()
-            .putString("dayKey", dayKey)
-            .putInt("dayNew", dayNew).putInt("dayReview", dayReview)
-            .putInt("dayRight", dayRight).putInt("dayWrong", dayWrong)
-            .putInt("streak", streak).putString("lastDay", lastDay)
+            .putString("dayKey_$langId", dayKey)
+            .putInt("dayNew_$langId", dayNew).putInt("dayReview_$langId", dayReview)
+            .putInt("dayRight_$langId", dayRight).putInt("dayWrong_$langId", dayWrong)
+            .putInt("streak_$langId", streak).putString("lastDay_$langId", lastDay)
             .apply()
     }
 
@@ -134,15 +333,45 @@ object Repo {
         lastDay = dayKey
     }
 
-    fun dueCount(): Int {
-        val st = NativeCore.stats(-1, System.currentTimeMillis())
-        return st[3]
+    /** 装好的词包：写文件 + 立刻重建索引 */
+    fun installPack(id: String, title: String, bytes: ByteArray): Boolean {
+        return try {
+            val dir = File(ctx.filesDir, "packs/$langId")
+            if (!dir.isDirectory) dir.mkdirs()
+            File(dir, "$id.tsv").writeBytes(normalize(bytes, id))
+            Pref.p(ctx).edit().putString("packname_$id", title).apply()
+            scanPacks()
+            load()
+            setStage(id)
+            true
+        } catch (t: Throwable) {
+            false
+        }
     }
 
-    fun resetAll() {
-        NativeCore.resetAll()
-        saveState()
-        dayNew = 0; dayReview = 0; dayRight = 0; dayWrong = 0
-        saveDay()
+    /** 不管下载来的第一列写成什么，统一改成包 id，阶段过滤才对得上 */
+    private fun normalize(bytes: ByteArray, id: String): ByteArray {
+        val text = String(bytes, Charsets.UTF_8)
+        val sb = StringBuilder(text.length + 64)
+        for (line in text.split('\n')) {
+            val t = line.trimEnd('\r')
+            if (t.isBlank()) continue
+            val f = t.split('\t').toMutableList()
+            if (f.size < 6) continue
+            f[0] = id
+            sb.append(f.joinToString("\t")).append('\n')
+        }
+        return sb.toString().toByteArray(Charsets.UTF_8)
+    }
+
+    fun removePack(id: String) {
+        try {
+            File(ctx.filesDir, "packs/$langId/$id.tsv").delete()
+        } catch (_: Throwable) {
+        }
+        packs.remove(id)
+        Pref.p(ctx).edit().remove("packname_$id").apply()
+        if (stageId == id) stageId = mode().stages[0].id
+        load()
     }
 }

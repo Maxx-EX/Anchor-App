@@ -1,96 +1,111 @@
-# 锚点单词 · Anchor App
+# ANCHOR
 
-安卓原生背单词应用。**只有两种语言：Kotlin 负责界面，C 负责记忆算法。** 没有 WebView、没有 JavaScript、没有第三方 UI 框架（连 androidx 都没引），装上是 1.3 MB。
+安卓原生背单词应用。界面是 Kotlin，记忆算法是 C，中间只隔一层 JNI。没有 WebView，没有前端框架，也没引 androidx —— 装上是 2 MB。
 
 ![Kotlin](https://img.shields.io/badge/Kotlin-1.9-7F52FF) ![C](https://img.shields.io/badge/C-NDK%2026-A8B9CC) ![minSdk](https://img.shields.io/badge/minSdk-23-3DDC84)
 
-## 词库：9369 词 + 55 个语法点
+## 三种语言模式
 
-| 层级 | 内容 | 词数 |
+| 模式 | 给谁用 | 底库 |
 |---|---|---|
-| 小学 | 人教版 PEP 3–6 年级 | 811 |
-| 初中 | 人教版 PEP 7–9 年级 + 通用初中词表 | 1767 |
-| 高中 | 人教版高中必修/选修 + 高考 3500 高频 | 3403 |
-| 大学 | CET-4 / CET-6 | 3161 |
-| 程序员 | 工程与算法语境，技术义单独成条 | 227 |
+| 英语 English | 中国人学英语 | 15795 词 |
+| 日语 日本語 | 中国人学日语 | 354 词（N5→N3） |
+| 中文 | 外国人学中文 | 172 词（HSK1→2） |
 
-每个词带**音标、词性、释义、英文例句、例句中文**。程序员层允许与通用层同词并存（`process` 既是"过程"也是"进程"）。
+每种语言的进度各存各的，切过去不会串。数据都在 `assets/`：`words.tsv`、`words_ja.tsv`、`words_zh.tsv`。
 
-语法库 55 条，按小学 / 初中 / 高中 / 大学分组，每条给结构公式、讲解、两三条例句。
+## 英语词库按阶段分
 
-## 记忆算法：ANCHOR v2（原创）
+| 阶段 | 内容 | 词数 |
+|---|---|---|
+| 小学 | PEP 3–6 | 695 |
+| 初中 | PEP 7–9 | 1732 |
+| 高中 | PEP 必修 + 选修 | 2717 |
+| 大学 | CET4 / CET6 | 3114 |
+| 考研·留学 | 考研 / 雅思 / 托福 / SAT | 7326 |
+| 程序员 | 工程语境，技术义单独成条 | 211 |
 
-不是 SM-2，不是 Leitner 盒子，也不是把 FSRS 改个名。核心四点：
+每个词带音标、词性、释义、英文例句、例句中文、常见搭配。程序员层允许和通用层同词并存，`process` 既考"过程"也考"进程"。
 
-1. **四通道独立**：认（选义）、忆（看中文回忆）、拼（默写）、用（例句填空）各自积累能力值，掌握度按通道加权，越熟越往"拼""用"倾斜。
-2. **合意困难**：答对且想得久，稳定度增益更大；靠提示答对打 55 折。
-3. **干扰抑制**：形近音近（`quiet/quite`、`advice/advise`）按"首三字母 + 词长"自动分族，同族不进同一批，同族当天第二次出错额外压稳定度。
-4. **负荷自适应**：到期队列超过每日容量时，间隔按超出比例拉伸，避免"永远追不完的积压"把保持率拖垮。
+阶段是能切的：今日、学习、词库三页顶部都有一条胶囊，点一下换阶段，队列按新阶段重建。
 
-公式（C 实现见 `app/src/main/cpp/anchor.c`）：
+## 远程词包
 
-\[
-R(\Delta t)=e^{-\Delta t/S},\qquad R^{*}=0.90-0.26M,\qquad I=-S\ln R^{*}
-\]
+`packs/` 里是能直接下载的拓展包，装完会多一个阶段：
 
-答对时 \(S \leftarrow S\,[1+1.55(1-R)\,e\,(1+0.03(10-D))]\)，答错时 \(S \leftarrow S(0.42+0.03D)\)，用提示时 \(e \times 0.55\)。
+- `phrasal.tsv` 短语动词 240
+- `biz.tsv` 商务与邮件 60
+- `ja-otaku.tsv` 二次元口语 59
+- `zh-hsk3.tsv` 中文 HSK3 39
 
-Web 版（同一套模型的 JS 实现 + 120 天对照实验）在 [Anchor-Vocab](https://github.com/Maxx-EX/Anchor-Vocab)：600 词 120 天仿真，第 120 天无预告抽查留存 90.5%，SM-2 62.0%，Leitner 65.2%。
+App 里「我的 → 拓展词包」按当前语言列出对应的包，点下载从 `raw.githubusercontent.com` 拉，写进应用私有目录后立刻重建索引。也可以填任意 .tsv 直链，只要八列、第一列是层级，装进来会被自动改写成包名。
+
+## 语法
+
+158 条，跟着语言走：
+
+| 语言 | 条数 | 覆盖 |
+|---|---|---|
+| 英语 | 102 | 时态体系、被动、三大从句、非谓语全家（to do / doing / done / having done）、虚拟、倒装、强调、省略、平行、学术写作 |
+| 日语 | 35 | は/が、を/に/で、て形、可能形、受身、使役、条件四型、敬语、授受、形式名词 |
+| 中文 | 21 | 是/有、的得地、了过著、把/被/比、量词、补语四类、连动兼语存现 |
+
+## 一道题怎么出
+
+四个通道轮着来：认（四选一）、忆（给首字）、拼（纯默写）、用（例句挖空）。判分不是非黑即白——差一两个字母按 0.6 分，用了提示再打对折。
+
+记忆模型在 `anchor.c`：
+
+```
+targetR = 0.90 − 0.26 × mastery
+I       = −S · ln(targetR)          # 间隔，夹在 [0.5, 365] 天
+答对    S ← S × (1 + 1.55(1−R)e(1 + 0.03(10−D)))
+答错    S ← S × (0.42 + 0.03D)
+```
+
+组队时到期词按超期比例排序，新词旧词 3:1 交错，形近词（前三字母 + 词长自动分族）打散，每天的新词配额推到队尾。4 通道的 cap 分开记账，mastery 按答题次数动态调权重。
 
 ## 界面
 
-- 五个底部页签：今日、语法、学习、词库、我的。
-- **深色 / 浅色 / 跟随系统**三档，配色是手调的两套调色板（深：墨蓝夜 + 薄荷绿；浅：米白纸 + 青绿），不是简单反色。
-- 今日页：环形进度、待复习数、连续天数、五层进度条。
-- 学习页：四通道出题，选项题 + 手输拼写题，答错立刻给音标、释义、例句。
-- 词库页：五层筛选 + 中英文搜索 + 单词详情（掌握度、保持率、单独练这个词）。
-- 语法页：按学段分组，点开给结构公式和例句。
-- 朗读用系统 TTS，离线可用。
+深色叫夜航舱：深靛底 + 薄荷绿环 + 紫罗兰进度 + 粉点缀，背景是 Canvas 画的网格和两团辉光。浅色是雾白，白天不刺眼。主题三档（跟随系统 / 浅 / 深），切换即时重建。
+
+导航图标、环形进度、进度条都是 Path 和 GradientDrawable 手画的，一张图片都没用。字里行间塞了点颜文字，只有答对答错的时候冒一句。
+
+## 目录
+
+```
+app/src/main/
+├── cpp/anchor.c            ANCHOR v2.1：解析、结算、组队、阶段过滤、ANC2 存档
+├── assets/words.tsv        15795 词（英语）
+├── assets/words_ja.tsv     354 词（日语）
+├── assets/words_zh.tsv     172 词（中文）
+├── assets/grammar.tsv      158 条语法，六列：lang/level/title/formula/detail/examples
+└── java/com/maxx/anchor/
+    ├── NativeCore.kt       JNI 门面
+    ├── Repo.kt             多语言、阶段、词包、索引、每日统计
+    ├── Remote.kt           HttpURLConnection 拉词包
+    ├── Pal.kt              双主题调色板 + 颜文字
+    ├── Ui.kt               卡片/按钮/胶囊/进度条/背景/图标
+    ├── MainActivity.kt     路由、底部导航、阶段条
+    ├── ScreenHome.kt       环形进度
+    ├── ScreenStudy.kt      四通道出题与判定
+    ├── ScreenDeck.kt       词库列表与搜索
+    ├── ScreenGrammar.kt    语法卡片
+    ├── ScreenSettings.kt   语言/主题/节奏/数据
+    └── ScreenPacks.kt      远程词包
+```
 
 ## 构建
 
 ```bash
-# 需要 JDK 17 + Android SDK(34) + NDK 26.1
-export JAVA_HOME=/path/to/jdk17
-export ANDROID_HOME=/path/to/android-sdk
-gradle assembleRelease        # → app/build/outputs/apk/release/app-release.apk
+JAVA_HOME=/path/to/jdk17 ANDROID_HOME=/path/to/android-sdk \
+  ./gradlew assembleRelease
 ```
 
-`app/src/main/assets/words.tsv` 的格式是 7 列制表符分隔：
+NDK 26.1，ABI：arm64-v8a / armeabi-v7a / x86_64。
 
-```
-level  word  phonetic  pos  meaning  example  exampleCn
-```
+## 关于验证
 
-改完词库不用动 C 代码，重启应用即生效；C 端解析后建立索引，9369 词解析在 40 ms 量级。
+C 内核在 Linux 上用假 JNI 环境跑过：15795 词解析 25 ms，阶段过滤后队列里没有别的层级的词，导出导入往返一致，词库变大后旧存档仍然能读。
 
-## 结构
-
-```
-app/src/main/
-  cpp/anchor.c             记忆内核 + TSV 解析 + 二进制状态持久化 + JNI
-  java/com/maxx/anchor/
-    NativeCore.kt          JNI 门面
-    Repo.kt                词库索引、今日统计、连续天数
-    Pal.kt                 两套调色板 + 偏好
-    Ui.kt                  卡片/按钮/胶囊/进度条（全手写 Drawable）
-    MainActivity.kt        路由 + 底部导航 + 崩溃兜底
-    ScreenHome.kt          今日页 + 环形进度
-    ScreenStudy.kt         四通道出题与结算
-    ScreenDeck.kt          词库列表与详情
-    ScreenGrammar.kt       语法列表与详情
-    ScreenSettings.kt      主题、节奏、备份、关于
-  assets/words.tsv         9369 词
-  assets/grammar.tsv       55 条语法
-```
-
-状态存成 `filesDir/anchor.state`（C 导出的二进制，`ANC2` 魔数 + 每词 40 字节），换设备可手动"备份 / 恢复"。
-
-## 已知限制
-
-- 没有云同步，进度只在本机。
-- 音标沿用词书原始格式，个别词是 ASCII 近似。
-- 例句来自词书，少数长句被截断到 120 字。
-- 无法在没有真机/模拟器的环境里做视觉验收，界面是按代码布局搭的。
-
-MIT License.
+界面没有在真机或模拟器上跑过（构建机没有 KVM）。逻辑和布局是照着代码写的，视觉只能装上去看。

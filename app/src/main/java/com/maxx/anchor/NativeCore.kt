@@ -1,29 +1,11 @@
 package com.maxx.anchor
 
 /**
- * ANCHOR v2 算力内核的 Kotlin 门面。
- * 所有记忆计算（稳定度、四通道、组队、持久化）都在 C 里，这里只做转接。
+ * C 内核门面。记忆状态、稳定度、组队全在 anchor.c 里算，
+ * Kotlin 这边只做索引、界面和网络。
  */
 object NativeCore {
     init { System.loadLibrary("anchor") }
-
-    external fun loadData(tsv: ByteArray): Int
-    external fun count(): Int
-    external fun field(idx: Int, f: Int): String
-    external fun mastery(idx: Int): Float
-    external fun seen(idx: Int): Int
-    external fun retention(idx: Int, now: Long): Float
-    external fun pickChannel(idx: Int, seed: Int): Int
-
-    @JvmStatic
-    external fun settle(idx: Int, ch: Int, score: Float, elapsed: Int, hint: Int, load: Float, now: Long)
-
-    external fun buildQueue(newLimit: Int, reviewLimit: Int, ratio: Int, now: Long): IntArray
-    external fun load(now: Long): Float
-    external fun exportState(): ByteArray
-    external fun importState(data: ByteArray): Int
-    external fun resetAll()
-    external fun stats(level: Int, now: Long): IntArray
 
     const val F_LEVEL = 0
     const val F_WORD = 1
@@ -32,4 +14,30 @@ object NativeCore {
     const val F_MEAN = 4
     const val F_EX = 5
     const val F_EXCN = 6
+    const val F_PHRASE = 7
+
+    /** 四通道：认 / 忆 / 拼 / 用 */
+    const val CH_RECOG = 0
+    const val CH_RECALL = 1
+    const val CH_SPELL = 2
+    const val CH_USE = 3
+
+    external fun loadData(tsv: ByteArray): Int
+    external fun count(): Int
+    external fun field(idx: Int, f: Int): String
+    external fun mastery(idx: Int): Float
+    external fun seen(idx: Int): Int
+    external fun retention(idx: Int, now: Long): Float
+    external fun load(now: Long): Float
+    external fun pickChannel(idx: Int, seed: Int): Int
+
+    @JvmStatic
+    external fun settle(idx: Int, ch: Int, score: Float, elapsed: Int, hint: Int, load: Float, now: Long)
+
+    external fun buildQueue(newLimit: Int, reviewLimit: Int, ratio: Int, now: Long): IntArray
+    external fun setFilter(ids: IntArray?): Int
+    external fun exportState(): ByteArray
+    external fun importState(data: ByteArray): Int
+    external fun resetAll()
+    external fun stats(level: Int, now: Long): IntArray
 }

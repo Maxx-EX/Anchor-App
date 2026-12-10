@@ -1,6 +1,5 @@
 package com.maxx.anchor
 
-import android.graphics.Color
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
@@ -9,192 +8,163 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.ScrollView
 
-private var deckLevel = 0
-private var deckQuery = ""
-private var deckShowAll = false
+/** 词库：阶段筛选 + 搜索 + 逐条展开。列表分批渲染，15k 词也不卡。 */
+object ScreenDeck {
+    private const val PAGE = 60
 
-fun MainActivity.screenDeck(): View {
-    val root = LinearLayout(this).apply {
-        orientation = LinearLayout.VERTICAL
-        setBackgroundColor(pal.bg)
-        setPadding(ui.dp(20f), ui.dp(18f), ui.dp(20f), 0)
-    }
-    root.addView(header("词库", "共 ${Repo.n} 词 · 点开看例句"))
+    fun view(a: MainActivity): View {
+        val ui = a.ui
+        val pal = a.pal
+        val (sv, col) = a.page()
 
-    val search = EditText(this)
-    search.hint = "搜单词或中文意思"
-    search.setText(deckQuery)
-    search.setTextColor(pal.text)
-    search.setHintTextColor(pal.dim)
-    search.setTextSize(15f)
-    search.background = ui.round(14f, pal.surf, pal.line)
-    search.setPadding(ui.dp(14f), ui.dp(10f), ui.dp(14f), ui.dp(10f))
-    search.inputType = InputType.TYPE_CLASS_TEXT
-    search.addTextChangedListener(object : TextWatcher {
-        override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-        override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-        override fun afterTextChanged(s: Editable?) {
-            deckQuery = s?.toString()?.trim() ?: ""
-            deckShowAll = false
-            rebuildDeckList()
+        col.addView(a.header("词库", "${Repo.n} 词 · ${Repo.mode().nativeName}"))
+        col.addView(ui.space(12f))
+        col.addView(a.stageStrip { a.open(3) })
+        col.addView(ui.space(12f))
+
+        val search = EditText(a)
+        search.hint = "搜词、搜释义，中日文都能搜"
+        search.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14f)
+        search.setTextColor(pal.text)
+        search.setHintTextColor(pal.alpha(pal.dim, 0.8f))
+        search.setSingleLine(true)
+        search.setPadding(ui.dp(14f), ui.dp(12f), ui.dp(14f), ui.dp(12f))
+        search.background = ui.round(14f, pal.surf, pal.line)
+        search.inputType = InputType.TYPE_CLASS_TEXT
+        col.addView(search, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        col.addView(ui.space(12f))
+
+        val list = LinearLayout(a)
+        list.orientation = LinearLayout.VERTICAL
+        col.addView(list)
+
+        var shown = 0
+        var filtered = IntArray(0)
+
+        fun append() {
+            val end = minOf(shown + PAGE, filtered.size)
+            for (k in shown until end) {
+                val i = filtered[k]
+                list.addView(row(a, i))
+                list.addView(ui.space(7f))
+            }
+            shown = end
+            if (shown < filtered.size) {
+                val more = ui.ghost("再看 ${minOf(PAGE, filtered.size - shown)} 个") {
+                    list.removeViewAt(list.childCount - 1)
+                    append()
+                }
+                list.addView(more, LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(40f)))
+            }
         }
-    })
-    root.addView(search, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).also { it.topMargin = ui.dp(14f) })
 
-    val chips = ui.row()
-    for (l in 0..4) {
-        val c = ui.chip(Repo.levelNames[l], deckLevel == l && deckQuery.isEmpty()) {
-            deckLevel = l
-            deckQuery = ""
-            deckShowAll = false
-            open(3)
+        fun rebuild(q: String) {
+            list.removeAllViews()
+            shown = 0
+            val key = q.trim()
+            val base = Repo.stageFilter()
+            val out = ArrayList<Int>()
+            for (i in base) {
+                if (key.isEmpty() ||
+                    Repo.word[i].contains(key, true) ||
+                    Repo.mean[i].contains(key, true) ||
+                    Repo.phonOf(i).contains(key, true)
+                ) out.add(i)
+            }
+            filtered = out.toIntArray()
+            if (filtered.isEmpty()) {
+                val t = ui.tv(if (key.isEmpty()) Kao.pick(Kao.empty) else "没搜到「$key」 (´･_･`)", 13f, pal.dim)
+                t.gravity = Gravity.CENTER
+                list.addView(t)
+                return
+            }
+            val info = ui.tv("${filtered.size} 个结果", 11.5f, pal.dim)
+            list.addView(info)
+            list.addView(ui.space(6f))
+            append()
         }
-        val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-        lp.rightMargin = ui.dp(6f)
-        chips.addView(c, lp)
+
+        search.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, af: Int) {}
+            override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: Editable?) { rebuild(s?.toString() ?: "") }
+        })
+
+        rebuild("")
+        return sv
     }
-    root.addView(chips, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).also { it.topMargin = ui.dp(12f) })
 
-    val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-    val sv = ScrollView(this)
-    sv.isVerticalScrollBarEnabled = false
-    sv.addView(list)
-    root.addView(sv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).also { it.topMargin = ui.dp(10f) })
-    deckContainer = list
-    rebuildDeckList()
-    return root
-}
+    private fun row(a: MainActivity, i: Int): View {
+        val ui = a.ui
+        val pal = a.pal
+        val box = LinearLayout(a)
+        box.orientation = LinearLayout.VERTICAL
+        box.background = ui.round(16f, pal.surf, pal.line)
+        box.setPadding(ui.dp(14f), ui.dp(12f), ui.dp(14f), ui.dp(12f))
 
-private var deckContainer: LinearLayout? = null
+        val top = LinearLayout(a)
+        top.orientation = LinearLayout.HORIZONTAL
+        top.gravity = Gravity.CENTER_VERTICAL
+        top.addView(ui.tv(Repo.word[i], 16f, pal.text, bold = true),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val m = NativeCore.mastery(i)
+        top.addView(ui.pill("${(m * 100).toInt()}%", when {
+            m >= 0.8f -> pal.accent
+            m >= 0.4f -> pal.accent2
+            else -> pal.dim
+        }))
+        box.addView(top)
 
-private fun MainActivity.rebuildDeckList() {
-    val box = deckContainer ?: return
-    box.removeAllViews()
-    val now = System.currentTimeMillis()
-    val hits = ArrayList<Int>()
-    if (deckQuery.isNotEmpty()) {
-        val q = deckQuery.lowercase()
-        for (i in 0 until Repo.n) {
-            if (Repo.word[i].lowercase().contains(q) || Repo.mean[i].contains(deckQuery)) hits.add(i)
-            if (hits.size >= 300) break
+        val sub = buildString {
+            if (Repo.phonOf(i).isNotEmpty()) append(Repo.phonOf(i))
+            if (Repo.posOf(i).isNotEmpty()) { if (isNotEmpty()) append("  "); append(Repo.posOf(i)) }
         }
-    } else {
-        val arr = Repo.byLevel[deckLevel]
-        val limit = if (deckShowAll) arr.size else 150
-        for (k in 0 until minOf(limit, arr.size)) hits.add(arr[k])
-    }
-
-    box.addView(ui.tv(if (deckQuery.isEmpty()) "${Repo.levelNames[deckLevel]} · ${hits.size} 条" else "搜到 ${hits.size} 条", 12f, pal.dim))
-    box.addView(ui.spacer(8f))
-
-    for (idx in hits) {
-        val row = ui.card(14f, 16f)
-        val top = ui.row()
-        val w = ui.tv(Repo.word[idx], 17f, pal.text, bold = true)
-        top.addView(w)
-        if (Repo.phon[idx].isNotEmpty()) {
-            val ph = ui.tv("  ${Repo.phon[idx]}", 12f, pal.dim, mono = true)
-            top.addView(ph)
+        if (sub.isNotEmpty()) {
+            val s = ui.tv(sub, 11.5f, pal.dim, mono = Repo.langId == "en")
+            s.setPadding(0, ui.dp(3f), 0, 0)
+            box.addView(s)
         }
-        top.addView(ui.weightSpace())
-        val seen = NativeCore.seen(idx)
-        val mast = NativeCore.mastery(idx)
-        val badge = ui.tv(
-            if (seen == 0) "未学" else "${(mast * 100).toInt()}%",
-            11f,
-            if (seen == 0) pal.dim else if (mast >= 0.7f) pal.accent else pal.accent2
-        )
-        top.addView(badge)
-        row.addView(top)
-        row.addView(ui.spacer(6f))
-        val m = ui.tv(Repo.mean[idx], 13f, pal.dim)
-        m.maxLines = 2
-        row.addView(m)
-        row.setOnClickListener { showWordDetail(idx) }
-        box.addView(row)
-        box.addView(ui.spacer(8f))
-    }
+        val mean = ui.tv(Repo.mean[i], 13f, pal.text)
+        mean.setPadding(0, ui.dp(6f), 0, 0)
+        box.addView(mean)
 
-    if (deckQuery.isEmpty() && !deckShowAll && Repo.byLevel[deckLevel].size > 150) {
-        val more = ui.ghost("展开全部 ${Repo.byLevel[deckLevel].size} 条") {
-            deckShowAll = true
-            rebuildDeckList()
+        val detail = LinearLayout(a)
+        detail.orientation = LinearLayout.VERTICAL
+        detail.visibility = View.GONE
+        if (Repo.exOf(i).isNotEmpty()) {
+            val e = ui.tv(Repo.exOf(i), 12.5f, pal.dim)
+            e.setPadding(0, ui.dp(8f), 0, 0)
+            detail.addView(e)
+            if (Repo.exCnOf(i).isNotEmpty()) detail.addView(ui.tv(Repo.exCnOf(i), 12f, pal.alpha(pal.dim, 0.85f)))
         }
-        box.addView(more, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-    }
-    box.addView(ui.spacer(20f))
-    val now2 = now
-    if (now2 == 0L) return
-}
-
-/** 单词详情 */
-fun MainActivity.showWordDetail(idx: Int) {
-    val (sv, col) = page()
-    onBack = { open(3); true }
-    val back = ui.tv("‹ 返回", 14f, pal.dim)
-    back.setPadding(0, 0, 0, ui.dp(10f))
-    back.setOnClickListener { open(3) }
-    col.addView(back)
-
-    col.addView(ui.tv(Repo.word[idx], 34f, pal.text, bold = true))
-    if (Repo.phon[idx].isNotEmpty()) {
-        col.addView(ui.spacer(4f))
-        col.addView(ui.tv(Repo.phon[idx], 15f, pal.dim, mono = true))
-    }
-    col.addView(ui.spacer(12f))
-
-    val sayRow = ui.row()
-    val say = ui.ghost("朗读") { speak(Repo.word[idx]) }
-    sayRow.addView(say, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-    sayRow.addView(ui.spacer(0f).also { it.layoutParams = LinearLayout.LayoutParams(ui.dp(10f), 1) })
-    val practice = ui.ghost("单独练这个词") {
-        Study.queue = intArrayOf(idx)
-        Study.pos = 0
-        Study.right = 0
-        Study.wrong = 0
-        showStudy()
-    }
-    sayRow.addView(practice, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-    col.addView(sayRow)
-    col.addView(ui.spacer(16f))
-
-    val meanCard = ui.card(16f, 18f)
-    meanCard.addView(ui.tv("释义", 12f, pal.dim))
-    meanCard.addView(ui.spacer(6f))
-    meanCard.addView(ui.tv(Repo.mean[idx], 17f, pal.text))
-    col.addView(meanCard)
-    col.addView(ui.spacer(12f))
-
-    if (Repo.ex[idx].isNotEmpty()) {
-        val exCard = ui.card(16f, 18f)
-        exCard.addView(ui.tv("例句", 12f, pal.dim))
-        exCard.addView(ui.spacer(6f))
-        exCard.addView(ui.tv(Repo.ex[idx], 15f, pal.text))
-        if (Repo.exCn[idx].isNotEmpty()) {
-            exCard.addView(ui.spacer(6f))
-            exCard.addView(ui.tv(Repo.exCn[idx], 13f, pal.dim))
+        if (Repo.phrOf(i).isNotEmpty()) {
+            detail.addView(ui.space(8f))
+            detail.addView(ui.pill(Repo.phrOf(i), pal.accent2))
         }
-        col.addView(exCard)
-        col.addView(ui.spacer(12f))
+        val actions = LinearLayout(a)
+        actions.orientation = LinearLayout.HORIZONTAL
+        val spk = ui.ghost("朗读") { a.speak(Repo.word[i]) }
+        actions.addView(spk, LinearLayout.LayoutParams(0, ui.dp(34f), 1f))
+        val gap = View(a)
+        actions.addView(gap, LinearLayout.LayoutParams(ui.dp(8f), 1))
+        val solo = ui.ghost("只练这个词") {
+            Study.reset()
+            Study.queue = intArrayOf(i)
+            Study.pos = 0
+            a.open(2)
+        }
+        actions.addView(solo, LinearLayout.LayoutParams(0, ui.dp(34f), 1.6f))
+        detail.addView(ui.space(10f))
+        detail.addView(actions)
+        box.addView(detail)
+
+        box.isClickable = true
+        box.setOnClickListener {
+            detail.visibility = if (detail.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        }
+        return box
     }
-
-    val seen = NativeCore.seen(idx)
-    val mast = NativeCore.mastery(idx)
-    val stat = ui.card(16f, 18f)
-    stat.addView(ui.tv("记忆状态", 12f, pal.dim))
-    stat.addView(ui.spacer(8f))
-    val r = ui.row()
-    r.addView(ui.tv("掌握度 ${(mast * 100).toInt()}%", 14f, pal.text, bold = true))
-    r.addView(ui.weightSpace())
-    r.addView(ui.tv("练过 $seen 次 · 保持 ${(NativeCore.retention(idx, System.currentTimeMillis()) * 100).toInt()}%", 12f, pal.dim))
-    stat.addView(r)
-    stat.addView(ui.spacer(8f))
-    stat.addView(ui.progressBar(mast, 8f))
-    col.addView(stat)
-
-    swap(sv)
-    content.removeAllViews()
-    content.addView(sv, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 }

@@ -23,8 +23,8 @@
 
 /* ---------- 词条 ---------- */
 typedef struct {
-    int off[7];      /* 0 level 1 word 2 phon 3 pos 4 meaning 5 ex 6 excn */
-    int len[7];
+    int off[8];      /* 0 level 1 word 2 phon 3 pos 4 meaning 5 ex 6 excn 7 phrase */
+    int len[8];
 } Word;
 
 /* ---------- 记忆状态 ---------- */
@@ -44,16 +44,26 @@ static int     g_text_len = 0;
 static Word   *g_words = NULL;
 static int     g_word_count = 0;
 static AState *g_state = NULL;
+static unsigned char *g_allow = NULL;   /* 阶段/词包过滤，NULL 表示全量 */
+static int    *g_fam = NULL;            /* 每词的干扰族编号，解析后算一次 */
+static int    *g_famsize = NULL;
+static int     g_famn = 0;
 
 static double clampd(double x, double lo, double hi) { return x < lo ? lo : (x > hi ? hi : x); }
 static float  clampf(float x, float lo, float hi) { return x < lo ? lo : (x > hi ? hi : x); }
 
 static void state_fresh(int i);
+static void fam_key(int i, char *key);
+static void build_fams(void);
 
 static void free_words(void) {
     if (g_text) { free(g_text); g_text = NULL; }
     if (g_words) { free(g_words); g_words = NULL; }
     if (g_state) { free(g_state); g_state = NULL; }
+    if (g_allow) { free(g_allow); g_allow = NULL; }
+    if (g_fam) { free(g_fam); g_fam = NULL; }
+    if (g_famsize) { free(g_famsize); g_famsize = NULL; }
+    g_famn = 0;
     g_word_count = 0; g_text_len = 0;
 }
 
@@ -86,12 +96,12 @@ static int parse_tsv(const char *src, int len) {
         int field = 0, fs = start;
         for (int j = start; j <= end; j++) {
             if (j == end || g_text[j] == '\t') {
-                if (field < 7) { w.off[field] = fs; w.len[field] = j - fs; }
+                if (field < 8) { w.off[field] = fs; w.len[field] = j - fs; }
                 field++;
                 fs = j + 1;
             }
         }
-        if (field < 5) continue;
+        if (field < 6) continue;
         g_words[idx++] = w;
     }
     g_word_count = idx;
@@ -99,6 +109,7 @@ static int parse_tsv(const char *src, int len) {
     g_state = (AState *) calloc((size_t) (idx > 0 ? idx : 1), sizeof(AState));
     if (!g_state) return -1;
     for (int k = 0; k < idx; k++) state_fresh(k);
+    build_fams();
     return idx;
 }
 
@@ -204,10 +215,33 @@ static void fam_key(int i, char *key) {
     key[p] = 0;
 }
 
+static void build_fams(void) {
+    if (g_word_count <= 0) return;
+    g_fam = (int *) malloc(sizeof(int) * (size_t) g_word_count);
+    g_famsize = (int *) calloc(FAM_MAX, sizeof(int));
+    char (*keys)[NB_MAX] = (char (*)[NB_MAX]) calloc(FAM_MAX, NB_MAX);
+    if (!g_fam || !g_famsize || !keys) { free(keys); return; }
+    int n = 0;
+    for (int i = 0; i < g_word_count; i++) {
+        char key[NB_MAX]; fam_key(i, key);
+        if (!key[0]) { g_fam[i] = -1; continue; }
+        int found = -1;
+        for (int f = 0; f < n; f++) if (strcmp(keys[f], key) == 0) { found = f; break; }
+        if (found < 0 && n < FAM_MAX) { strcpy(keys[n], key); found = n++; }
+        g_fam[i] = found;
+        if (found >= 0) g_famsize[found]++;
+    }
+    g_famn = n;
+    free(keys);
+}
+
+
+
 static int queue_build(double now, int new_limit, int review_limit, int ratio,
                        int *out, int out_cap, float *load_out) {
     int due_cap = 0, fresh_cap = 0, total_due = 0;
     for (int i = 0; i < g_word_count; i++) {
+        if (g_allow && !g_allow[i]) continue;
         AState *s = &g_state[i];
         if (s->seen <= 0) fresh_cap++;
         else if (s->due <= now) due_cap++;
@@ -220,6 +254,7 @@ static int queue_build(double now, int new_limit, int review_limit, int ratio,
 
     int k = 0;
     for (int i = 0; i < g_word_count; i++) {
+        if (g_allow && !g_allow[i]) continue;
         AState *s = &g_state[i];
         if (s->seen > 0 && s->due <= now) {
             double I = (s->due - s->last) / DAY_MS;
@@ -234,8 +269,10 @@ static int queue_build(double now, int new_limit, int review_limit, int ratio,
 
     int due_n = due_cap > review_limit ? review_limit : due_cap;
     int fresh_n = 0;
-    for (int i = 0; i < g_word_count && fresh_n < fresh_cap; i++)
+    for (int i = 0; i < g_word_count && fresh_n < fresh_cap; i++) {
+        if (g_allow && !g_allow[i]) continue;
         if (g_state[i].seen <= 0) fresh[fresh_n++] = i;
+    }
     if (fresh_n > new_limit) fresh_n = new_limit;
 
     int *seq = (int *) malloc(sizeof(int) * (size_t) (due_n + fresh_n + 1));
@@ -249,20 +286,10 @@ static int queue_build(double now, int new_limit, int review_limit, int ratio,
         else break;
     }
 
-    /* 族划分 */
-    int *famof = (int *) malloc(sizeof(int) * (size_t) (g_word_count > 0 ? g_word_count : 1));
-    int *famsize = (int *) calloc(FAM_MAX, sizeof(int));
-    char (*famkeys)[NB_MAX] = (char (*)[NB_MAX]) calloc(FAM_MAX, NB_MAX);
-    int famn = 0;
-    for (int i = 0; i < g_word_count; i++) {
-        char key[NB_MAX]; fam_key(i, key);
-        if (!key[0]) { famof[i] = -1; continue; }
-        int found = -1;
-        for (int f = 0; f < famn; f++) if (strcmp(famkeys[f], key) == 0) { found = f; break; }
-        if (found < 0 && famn < FAM_MAX) { strcpy(famkeys[famn], key); found = famn++; }
-        famof[i] = found;
-        if (found >= 0) famsize[found]++;
-    }
+    /* 族表在解析时算好，这里只读 */
+    if (!g_fam) build_fams();
+    const int *famof = g_fam;
+    const int *famsize = g_famsize;
     #define IS_SMALL(f) ((f) >= 0 && famsize[f] <= 6)
 
     for (int i = 1; i < sn; i++) {
@@ -291,7 +318,7 @@ static int queue_build(double now, int new_limit, int review_limit, int ratio,
 
     if (load_out) *load_out = (float) total_due / (float) (review_limit > 20 ? review_limit : 20);
 
-    free(keep); free(rest); free(cnt); free(famkeys); free(famsize); free(famof);
+    free(keep); free(rest); free(cnt);
     free(seq); free(fresh); free(due);
     return outn;
 }
@@ -300,7 +327,7 @@ static int queue_build(double now, int new_limit, int review_limit, int ratio,
 #ifndef ANCHOR_HOST_TEST
 
 static jstring field_str(JNIEnv *env, int idx, int f) {
-    if (idx < 0 || idx >= g_word_count || f < 0 || f > 6) return (*env)->NewStringUTF(env, "");
+    if (idx < 0 || idx >= g_word_count || f < 0 || f > 7) return (*env)->NewStringUTF(env, "");
     const char *p = g_text + g_words[idx].off[f];
     int n = g_words[idx].len[f];
     char tmp[600];
@@ -326,6 +353,28 @@ Java_com_maxx_anchor_NativeCore_loadData(JNIEnv *env, jclass cl, jbyteArray data
 
 JNIEXPORT jint JNICALL
 Java_com_maxx_anchor_NativeCore_count(JNIEnv *env, jclass cl) { return g_word_count; }
+
+/* 传入阶段内允许的索引集合；传空数组等价于取消过滤 */
+JNIEXPORT jint JNICALL
+Java_com_maxx_anchor_NativeCore_setFilter(JNIEnv *env, jclass cl, jintArray ids) {
+    if (g_allow) { free(g_allow); g_allow = NULL; }
+    if (g_fam) { free(g_fam); g_fam = NULL; }
+    if (g_famsize) { free(g_famsize); g_famsize = NULL; }
+    g_famn = 0;
+    jsize n = ids ? (*env)->GetArrayLength(env, ids) : 0;
+    if (n <= 0 || g_word_count <= 0) return 0;
+    jint *arr = (*env)->GetIntArrayElements(env, ids, NULL);
+    if (!arr) return -1;
+    g_allow = (unsigned char *) calloc((size_t) g_word_count, 1);
+    if (!g_allow) { (*env)->ReleaseIntArrayElements(env, ids, arr, JNI_ABORT); return -1; }
+    int c = 0;
+    for (jsize i = 0; i < n; i++) {
+        jint v = arr[i];
+        if (v >= 0 && v < g_word_count && !g_allow[v]) { g_allow[v] = 1; c++; }
+    }
+    (*env)->ReleaseIntArrayElements(env, ids, arr, JNI_ABORT);
+    return c;
+}
 
 JNIEXPORT jstring JNICALL
 Java_com_maxx_anchor_NativeCore_field(JNIEnv *env, jclass cl, jint idx, jint f) {
@@ -426,13 +475,15 @@ Java_com_maxx_anchor_NativeCore_exportState(JNIEnv *env, jclass cl) {
 JNIEXPORT jint JNICALL
 Java_com_maxx_anchor_NativeCore_importState(JNIEnv *env, jclass cl, jbyteArray data) {
     jsize n = (*env)->GetArrayLength(env, data);
-    int body = g_word_count * (int) sizeof(AState);
-    if (n != 16 + body) return -1;
+    if (n < 16) return -1;
     jbyte *b = (*env)->GetByteArrayElements(env, data, NULL);
     if (memcmp(b, "ANC2", 4) != 0) { (*env)->ReleaseByteArrayElements(env, data, b, JNI_ABORT); return -2; }
     int32_t cnt = 0; memcpy(&cnt, b + 8, 4);
-    if (cnt != g_word_count) { (*env)->ReleaseByteArrayElements(env, data, b, JNI_ABORT); return -3; }
-    memcpy(g_state, b + 16, (size_t) body);
+    /* 词库变大（装了新词包）时旧存档仍然有效：只覆盖前 cnt 条，其余重置 */
+    if (cnt < 0 || cnt > g_word_count) { (*env)->ReleaseByteArrayElements(env, data, b, JNI_ABORT); return -3; }
+    if (n < 16 + cnt * (int) sizeof(AState)) { (*env)->ReleaseByteArrayElements(env, data, b, JNI_ABORT); return -1; }
+    memcpy(g_state, b + 16, (size_t) cnt * sizeof(AState));
+    for (int i = cnt; i < g_word_count; i++) state_fresh(i);
     (*env)->ReleaseByteArrayElements(env, data, b, JNI_ABORT);
     return 0;
 }
