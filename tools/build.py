@@ -31,7 +31,7 @@ PACKS_META = [
     ("root", "root.tsv", "root.anp", "en", "词根词缀", "166 条 · 前缀后缀拆开认词", 3),
     ("confus", "confus.tsv", "confus.anp", "en", "易混词", "150 条 · 差一两个字母的坑", 3),
     ("adv", "adv.tsv", "adv.anp", "en", "长难词", "300 条 · 论文与雅思阅读的高阶词", 3),
-    ("otk", "ja-otaku.tsv", "ja-otaku.anp", "ja", "二次元口语", "305 条 · 敬称、弹幕、手游、中二、口癖", 4),
+    ("otk", "ja-otaku.tsv", "ja-otaku.anp", "ja", "二次元口语", "738 条 · 敬称、弹幕、手游、中二、口癖、恋爱", 5),
     ("h3", "zh-hsk3.tsv", "zh-hsk3.anp", "zh", "HSK3", "39 条 · 给外国朋友的中文扩展", 3),
 ]
 
@@ -90,11 +90,11 @@ def main():
     os.makedirs(PACK_JSON, exist_ok=True)
     manifest = {
         "app": {
-            "versionCode": 11,
-            "versionName": "1.9.1",
+            "versionCode": 12,
+            "versionName": "1.9.2",
             "updated": UPDATED,
-            "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.9.1/Anchor-v1.9.1.apk",
-            "notes": "搜索不再卡、阶段条自动滚到当前、能跳过不会的题",
+            "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.9.2/Anchor-v1.9.2.apk",
+            "notes": "二次元日语扩到 738 条：敬称、弹幕、手游、中二、恋爱全加了",
         },
         "schema": SCHEMA,
         "packs": [],

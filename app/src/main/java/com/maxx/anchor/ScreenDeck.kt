@@ -101,10 +101,22 @@ object ScreenDeck {
             Thread {
                 val out = ArrayList<Int>(64)
                 var guard = 0
+                // 先捞「以它开头」的，再捞「包含它」的：搜 a 时 apple 该排在 chart 前面
                 for (i in baseArr) {
+                    if (Repo.word[i].startsWith(key, true)) out.add(i)
+                    if (out.size >= 120) break
+                    guard++
+                    if (guard == 4096) {
+                        if (tk != token) return@Thread
+                        guard = 0
+                    }
+                }
+                guard = 0
+                for (i in baseArr) {
+                    if (out.size >= 300) break
+                    if (Repo.word[i].startsWith(key, true)) continue
                     if (Repo.word[i].contains(key, true) ||
                         Repo.glossFast(i).contains(key, true)) out.add(i)
-                    if (out.size >= 300) break
                     guard++
                     if (guard == 4096) {
                         if (tk != token) return@Thread

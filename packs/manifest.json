@@ -1,10 +1,10 @@
 {
   "app": {
-    "versionCode": 11,
-    "versionName": "1.9.1",
+    "versionCode": 12,
+    "versionName": "1.9.2",
     "updated": "2026-12-10",
-    "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.9.1/Anchor-v1.9.1.apk",
-    "notes": "搜索不再卡、阶段条自动滚到当前、能跳过不会的题"
+    "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.9.2/Anchor-v1.9.2.apk",
+    "notes": "二次元日语扩到 738 条：敬称、弹幕、手游、中二、恋爱全加了"
   },
   "schema": 1,
   "packs": [
@@ -82,15 +82,15 @@
       "id": "otk",
       "lang": "ja",
       "name": "二次元口语",
-      "note": "305 条 · 敬称、弹幕、手游、中二、口癖",
+      "note": "738 条 · 敬称、弹幕、手游、中二、口癖、恋爱",
       "file": "ja-otaku.anp",
-      "version": 4,
-      "size": 56727,
-      "crc": 639359041,
-      "words": 305,
+      "version": 5,
+      "size": 135754,
+      "crc": 1875360969,
+      "words": 738,
       "fmt": "json",
       "schema": 1,
-      "sha256": "6f55b2a8277cbee1"
+      "sha256": "f5d3aced8740037c"
     },
     {
       "id": "h3",

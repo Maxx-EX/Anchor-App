@@ -79,7 +79,7 @@ object PackCatalog {
         PackOffer("en", "root", "词根词缀", "re-/un-/trans-/inter- 前缀挨个拆，认词速度靠它", "root.anp", 3, 166, 0),
         PackOffer("en", "confus", "易混词", "拼写差一两个字母、意思两码事，专治看错", "confus.anp", 3, 150, 0),
         PackOffer("en", "adv", "长难词", "九个字母以上，论文和雅思阅读绕不开的高阶词", "adv.anp", 3, 300, 0),
-        PackOffer("ja", "otk", "二次元口语", "305 条：敬称、弹幕、手游、中二、口癖", "ja-otaku.anp", 4, 305, 0),
+        PackOffer("ja", "otk", "二次元口语", "738 条：敬称、弹幕、手游、中二、口癖、恋爱", "ja-otaku.anp", 5, 738, 0),
         PackOffer("zh", "h3", "HSK3", "给外国朋友的中文扩展，日常对话高频", "zh-hsk3.anp", 3, 39, 0)
     )
 
@@ -93,7 +93,7 @@ object PackCatalog {
 
     /** 清单里写的 App 版本，词包页会显示，方便判断要不要更新本体 */
     @Volatile
-    var appVersion: String = "1.9.1"
+    var appVersion: String = "1.9.2"
         private set
 
     fun noteRemoteVersion(v: String) {
