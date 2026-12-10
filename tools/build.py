@@ -90,11 +90,11 @@ def main():
     os.makedirs(PACK_JSON, exist_ok=True)
     manifest = {
         "app": {
-            "versionCode": 9,
-            "versionName": "1.8.0",
+            "versionCode": 10,
+            "versionName": "1.9.0",
             "updated": UPDATED,
-            "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.8.0/Anchor-v1.8.0.apk",
-            "notes": "应用内更新：检查版本、下载、直接装",
+            "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.9.0/Anchor-v1.9.0.apk",
+            "notes": "弹窗统一成从底上来的卡片，单词详情、删除确认都换了",
         },
         "schema": SCHEMA,
         "packs": [],

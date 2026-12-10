@@ -303,9 +303,15 @@ object ScreenSettings {
         dataCard.addView(row1)
         dataCard.addView(ui.space(10f))
         dataCard.addView(ui.ghost("清空这门语言的进度") {
-            Repo.resetAll()
-            a.toast("清完了")
-            a.open(4)
+            Sheet.confirm(
+                a, "把${Repo.mode().name}的进度清空？",
+                "所有词的掌握度、到期时间和今日记录都会归零。这个动作收不回来，建议先备份。",
+                "清空", danger = true
+            ) {
+                Repo.resetAll()
+                a.toast("清完了")
+                a.open(4)
+            }
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(40f)))
         col.addView(dataCard)
 

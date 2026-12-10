@@ -131,40 +131,75 @@ object ScreenDeck {
         mean.setPadding(0, ui.dp(6f), 0, 0)
         box.addView(mean)
 
-        val detail = LinearLayout(a)
-        detail.orientation = LinearLayout.VERTICAL
-        detail.visibility = View.GONE
+        val hint = ui.tv("点开 ›", 11f, pal.alpha(pal.dim, 0.75f))
+        hint.gravity = Gravity.END
+        hint.setPadding(0, ui.dp(7f), 0, 0)
+        box.addView(hint)
+
+        box.isClickable = true
+        ui.pressable(box)
+        box.setOnClickListener { wordSheet(a, i) }
+        return box
+    }
+
+    /** 单词那张卡：词、音标、释义、例句、搭配，外加两个能直接动手的按钮 */
+    private fun wordSheet(a: MainActivity, i: Int) {
+        val ui = a.ui
+        val pal = a.pal
+        val m = NativeCore.mastery(i)
+        val tone = when {
+            m >= 0.8f -> pal.accent
+            m >= 0.4f -> pal.accent2
+            else -> pal.dim
+        }
+        val sub = buildString {
+            if (Repo.phonOf(i).isNotEmpty()) append(Repo.phonOf(i))
+            if (Repo.posOf(i).isNotEmpty()) { if (isNotEmpty()) append("  ·  "); append(Repo.posOf(i)) }
+        }
+        val sh = Sheet(a)
+            .head("WORD · ${Repo.lv[i].uppercase()}", Repo.word[i], sub.ifEmpty { null })
+
+        val stat = LinearLayout(a)
+        stat.orientation = LinearLayout.HORIZONTAL
+        stat.gravity = Gravity.CENTER_VERTICAL
+        stat.addView(ui.tv("掌握 ${(m * 100).toInt()}%", 11.5f, tone, bold = true),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        stat.addView(ui.pill(Repo.lv[i], tone))
+        sh.gap(12f).view(stat)
+        sh.gap(7f).view(ui.bar(m, tone, 4f), ui.dp(4f))
+        sh.gap(16f)
+
+        val mean = ui.tv(Repo.glossOf(i), 17f, pal.text, bold = true)
+        sh.view(mean)
+
         if (Repo.exOf(i).isNotEmpty()) {
-            val e = ui.tv(Repo.exOf(i), 12.5f, pal.dim)
-            e.setPadding(0, ui.dp(8f), 0, 0)
-            detail.addView(e)
-            if (Repo.exCnOf(i).isNotEmpty()) detail.addView(ui.tv(Repo.exCnOf(i), 12f, pal.alpha(pal.dim, 0.85f)))
+            sh.gap(14f)
+            val exBox = LinearLayout(a)
+            exBox.orientation = LinearLayout.VERTICAL
+            exBox.background = ui.round(13f, pal.surf2, pal.line)
+            exBox.setPadding(ui.dp(12f), ui.dp(10f), ui.dp(12f), ui.dp(10f))
+            exBox.addView(ui.label("例句", pal.dim))
+            exBox.addView(ui.space(6f))
+            exBox.addView(ui.tv(Repo.exOf(i), 13.5f, pal.text))
+            if (Repo.exCnOf(i).isNotEmpty()) {
+                exBox.addView(ui.space(4f))
+                exBox.addView(ui.tv(Repo.exCnOf(i), 12f, pal.alpha(pal.dim, 0.9f)))
+            }
+            sh.view(exBox)
         }
+
         if (Repo.phrOf(i).isNotEmpty()) {
-            detail.addView(ui.space(8f))
-            detail.addView(ui.pill(Repo.phrOf(i), pal.accent2))
+            sh.gap(12f)
+            sh.view(ui.pill("搭配 · ${Repo.phrOf(i)}", pal.accent2))
         }
-        val actions = LinearLayout(a)
-        actions.orientation = LinearLayout.HORIZONTAL
-        val spk = ui.ghost("朗读") { a.speak(Repo.word[i]) }
-        actions.addView(spk, LinearLayout.LayoutParams(0, ui.dp(34f), 1f))
-        val gap = View(a)
-        actions.addView(gap, LinearLayout.LayoutParams(ui.dp(8f), 1))
-        val solo = ui.ghost("只练这个词") {
+
+        sh.gap(6f).actions("朗读", "只练这个词") {
             Study.reset()
             Study.queue = intArrayOf(i)
             Study.pos = 0
             a.open(2)
         }
-        actions.addView(solo, LinearLayout.LayoutParams(0, ui.dp(34f), 1.6f))
-        detail.addView(ui.space(10f))
-        detail.addView(actions)
-        box.addView(detail)
-
-        box.isClickable = true
-        box.setOnClickListener {
-            detail.visibility = if (detail.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-        }
-        return box
+        sh.show()
+        a.speak(Repo.word[i])
     }
 }

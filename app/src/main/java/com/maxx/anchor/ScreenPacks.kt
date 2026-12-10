@@ -179,8 +179,12 @@ object ScreenPacks {
             val gap = View(a)
             row.addView(gap, LinearLayout.LayoutParams(ui.dp(8f), 1))
             row.addView(ui.ghost("删除") {
-                Repo.removePack(p.id)
-                a.open(4)
+                Sheet.confirm(a, "删掉「${p.title}」？",
+                    "包里 ${p.words} 个词会从这个阶段消失，底库的进度不受影响。重新下载就能装回来。",
+                    "删掉", danger = true) {
+                    Repo.removePack(p.id)
+                    a.open(4)
+                }
             }, LinearLayout.LayoutParams(0, ui.dp(38f), 1f))
             box.addView(row)
             if (newer) {
@@ -231,53 +235,23 @@ object ScreenPacks {
         } catch (t: Throwable) {
             "{}"
         }
-        val d = Dialog(a)
-        d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
-        val wrap = LinearLayout(a)
-        wrap.orientation = LinearLayout.VERTICAL
-        wrap.background = ui.round(20f, pal.surf, pal.line)
-        wrap.setPadding(ui.dp(16f), ui.dp(14f), ui.dp(16f), ui.dp(14f))
-
-        val top = LinearLayout(a)
-        top.orientation = LinearLayout.HORIZONTAL
-        top.gravity = Gravity.CENTER_VERTICAL
-        top.addView(ui.tv("packs/phrasal.json", 14f, pal.text, bold = true),
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        top.addView(ui.label("DECRYPTED", pal.accent))
-        wrap.addView(top)
-        wrap.addView(ui.space(8f))
-
-        val sv = ScrollView(a)
         val body = ui.tv(text, 9.8f, pal.dim, mono = true)
         body.setPadding(ui.dp(10f), ui.dp(10f), ui.dp(10f), ui.dp(10f))
-        body.background = ui.round(12f, pal.surf2, pal.line)
-        sv.addView(body, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        wrap.addView(sv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(330f)))
-        wrap.addView(ui.space(10f))
+        body.background = ui.round(13f, pal.surf2, pal.line)
 
-        val row = LinearLayout(a)
-        row.orientation = LinearLayout.HORIZONTAL
-        row.addView(ui.ghost("复制") {
-            try {
-                val cm = a.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager
-                cm.setPrimaryClip(ClipData.newPlainText("anchor pack json", text))
-                a.toast("复制好了 (๑•̀ㅂ•́)و✧")
-            } catch (_: Throwable) {
+        Sheet(a)
+            .head("DECRYPTED", "packs/phrasal.json", "C 那边解完密、Kotlin 认的 JSON，就长这样")
+            .gap(12f)
+            .body(body, 330f)
+            .gap(4f)
+            .actions("复制", "关掉") {
+                try {
+                    val cm = a.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    cm.setPrimaryClip(ClipData.newPlainText("anchor pack json", text))
+                    a.toast("复制好了 (๑•̀ㅂ•́)و✧")
+                } catch (_: Throwable) {
+                }
             }
-        }, LinearLayout.LayoutParams(0, ui.dp(38f), 1f))
-        val gap = View(a)
-        row.addView(gap, LinearLayout.LayoutParams(ui.dp(8f), 1))
-        row.addView(ui.primary("关闭") { d.dismiss() },
-            LinearLayout.LayoutParams(0, ui.dp(38f), 1.3f))
-        wrap.addView(row)
-
-        d.setContentView(wrap)
-        d.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        d.window?.setLayout(
-            (a.resources.displayMetrics.widthPixels * 0.92f).toInt(),
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        )
-        d.show()
+            .show()
     }
 }
