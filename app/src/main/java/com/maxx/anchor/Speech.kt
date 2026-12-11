@@ -51,6 +51,58 @@ object Speech {
         return File(dir, name)
     }
 
+    /** 这段文字有没有现成的录音 */
+    fun cached(a: MainActivity, text: String): File? {
+        val f = cacheFile(a, text)
+        return if (f.exists() && f.length() > 1200) f else null
+    }
+
+    /** 已经有了就直接播，不联网 */
+    fun playCached(a: MainActivity, f: File) {
+        start(a, f) {}
+    }
+
+    /** 悄悄把这段录下来，下次就听到真人味了；失败无所谓 */
+    fun prefetch(a: MainActivity, text: String) {
+        if (cached(a, text) != null) return
+        Thread {
+            try {
+                val target = cacheFile(a, text)
+                if (target.exists() && target.length() > 1200) return@Thread
+                for (u in urls(text)) {
+                    var conn: HttpURLConnection? = null
+                    try {
+                        conn = (URL(u).openConnection() as HttpURLConnection).apply {
+                            connectTimeout = 4000
+                            readTimeout = 6000
+                            instanceFollowRedirects = true
+                            setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AnchorApp")
+                        }
+                        if (conn.responseCode !in 200..299) continue
+                        val tmp = File(target.parentFile, target.name + ".tmp")
+                        conn.inputStream.use { ins ->
+                            FileOutputStream(tmp).use { fos -> ins.copyTo(fos) }
+                        }
+                        if (tmp.length() < 1200) {
+                            tmp.delete()
+                            continue
+                        }
+                        if (target.exists()) target.delete()
+                        if (!tmp.renameTo(target)) {
+                            tmp.copyTo(target, overwrite = true)
+                            tmp.delete()
+                        }
+                        break
+                    } catch (_: Throwable) {
+                    } finally {
+                        try { conn?.disconnect() } catch (_: Throwable) {}
+                    }
+                }
+            } catch (_: Throwable) {
+            }
+        }.start()
+    }
+
     /**
      * 接受就返回 true（异步播放）；连不上、被墙、文件不对都返回 false，让调用方用系统 TTS。
      */

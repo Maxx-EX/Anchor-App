@@ -441,11 +441,20 @@ class MainActivity : Activity() {
 
     fun speak(text: String) {
         if (!Pref.voice) return
+        // 任何一次新的朗读，先把上一条掐掉
+        try { Speech.stop() } catch (_: Throwable) {}
         when (Pref.voiceSrc) {
             0 -> {
-                // 内置引擎：不联网、立刻出声，音色是合成的电子女声
+                // 有现成的真人录音就先放它；没有就本地合成，同时偷偷存一份，下次更自然
+                val hit = try { Speech.cached(this, text) } catch (_: Throwable) { null }
+                if (hit != null) {
+                    try { OfflineTts.stop() } catch (_: Throwable) {}
+                    Speech.playCached(this, hit)
+                    return
+                }
                 if (OfflineTts.available(this)) {
                     OfflineTts.speak(this, text)
+                    try { Speech.prefetch(this, text) } catch (_: Throwable) {}
                     return
                 }
                 val taken = try { Speech.play(this, text) { speakLocal(text) } } catch (_: Throwable) { false }

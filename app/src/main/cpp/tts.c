@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "espeak-ng/speak_lib.h"
+#include "master.h"
 
 static short *g_pcm = NULL;
 static int g_len = 0;
@@ -77,6 +78,7 @@ Java_com_maxx_anchor_OfflineTts_nSynth(JNIEnv *env, jobject thiz, jstring text) 
                      espeakCHARS_UTF8, &id, NULL);
         espeak_Synchronize();
         (*env)->ReleaseStringUTFChars(env, text, p);
+        if (g_len > 0) master_pcm(g_pcm, &g_len, g_rate);
         if (g_len > 0) {
             out = (*env)->NewByteArray(env, g_len * 2);
             if (out) (*env)->SetByteArrayRegion(env, out, 0, g_len * 2, (const jbyte *) g_pcm);

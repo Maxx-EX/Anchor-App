@@ -96,10 +96,21 @@ object OfflineTts {
         try {
             nVoice(voiceName())
             val style = Pref.voiceStyle
-            val (wpm, pitch) = when (style) {
-                0 -> 155 to 62
-                1 -> 172 to 68
-                else -> 142 to 55
+            // 每种语言自己的节奏：日语的基础音长拖，得给快一点才像说话
+            val (base, pitchBase) = when (Repo.langId) {
+                "ja" -> 215 to 72
+                "zh" -> 180 to 64
+                else -> 165 to 64
+            }
+            val wpm = when (style) {
+                0 -> base
+                1 -> base + 18
+                else -> base - 16
+            }
+            val pitch = when (style) {
+                0 -> pitchBase
+                1 -> pitchBase + 8
+                else -> pitchBase - 7
             }
             nTune(wpm, pitch)
         } catch (_: Throwable) {
@@ -108,15 +119,25 @@ object OfflineTts {
 
     fun available(ctx: Context): Boolean = prepare(ctx)
 
+    private val lock = Any()
+
     fun stop() {
         seq++
-        try { track?.pause(); track?.flush() } catch (_: Throwable) {}
+        synchronized(lock) {
+            val t = track ?: return
+            track = null
+            try { t.pause() } catch (_: Throwable) {}
+            try { t.flush() } catch (_: Throwable) {}
+            try { t.release() } catch (_: Throwable) {}
+        }
     }
 
     fun speak(ctx: Context, text: String) {
         val body = text.trim()
         if (body.isEmpty()) return
         if (!prepare(ctx)) return
+        // 先掐掉上一句：连着点两下不会叠着播，那样听起来就像卡带
+        stop()
         val my = ++seq
         Thread {
             try {
@@ -132,6 +153,15 @@ object OfflineTts {
     private fun play(pcm: ByteArray) {
         val sr = if (rate > 0) rate else 22050
         val bytes = pcm.size
+        // 同一时刻只留一条音轨，前面那条先收干净
+        synchronized(lock) {
+            track?.let { old ->
+                track = null
+                try { old.pause() } catch (_: Throwable) {}
+                try { old.flush() } catch (_: Throwable) {}
+                try { old.release() } catch (_: Throwable) {}
+            }
+        }
         val t = AudioTrack.Builder()
             .setAudioAttributes(
                 AudioAttributes.Builder()
@@ -153,17 +183,18 @@ object OfflineTts {
             t.write(pcm, 0, bytes)
             t.setVolume(1f)
             t.play()
-            track?.release()
-            track = t
+            synchronized(lock) { track = t }
             // 播完自己收掉，静态模式不释放会一直占着
             val ms = (bytes / 2L) * 1000L / sr
             Thread {
                 try {
                     Thread.sleep(ms + 200)
-                    if (track === t) {
-                        try { t.stop() } catch (_: Throwable) {}
-                        t.release()
-                        track = null
+                    synchronized(lock) {
+                        if (track === t) {
+                            track = null
+                            try { t.stop() } catch (_: Throwable) {}
+                            try { t.release() } catch (_: Throwable) {}
+                        }
                     }
                 } catch (_: Throwable) {
                 }

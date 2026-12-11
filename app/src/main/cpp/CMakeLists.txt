@@ -52,9 +52,9 @@ set_target_properties(espeakng PROPERTIES POSITION_INDEPENDENT_CODE ON)
 # 合成器里有平台差异的写法，关警告；-fwrapv 保住整数回绕
 target_compile_options(espeakng PRIVATE -w -fwrapv -fvisibility=hidden -O3)
 
-add_library(anchor SHARED anchor.c tts.c)
+add_library(anchor SHARED anchor.c tts.c master.c)
 find_library(log-lib log)
-target_link_libraries(anchor espeakng ${log-lib})
+target_link_libraries(anchor espeakng ${log-lib} m)
 
 # 解密是纯计算，交给编译器放开优化
 set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} -O3 -funroll-loops")
