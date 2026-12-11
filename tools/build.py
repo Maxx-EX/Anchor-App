@@ -130,16 +130,16 @@ def main():
     os.makedirs(PACK_JSON, exist_ok=True)
     manifest = {
         "app": {
-            "versionCode": 21,
-            "versionName": "1.13.0",
+            "versionCode": 22,
+            "versionName": "1.13.1",
             "updated": UPDATED,
-            "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.13.0/Anchor-v1.13.0.apk",
+            "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.13.1/Anchor-v1.13.1.apk",
             "mirrors": [
-                "https://ghfast.top/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.13.0/Anchor-v1.13.0.apk",
-                "https://gh-proxy.com/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.13.0/Anchor-v1.13.0.apk",
-                "https://ghproxy.net/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.13.0/Anchor-v1.13.0.apk"
+                "https://ghfast.top/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.13.1/Anchor-v1.13.1.apk",
+                "https://gh-proxy.com/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.13.1/Anchor-v1.13.1.apk",
+                "https://ghproxy.net/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.13.1/Anchor-v1.13.1.apk"
             ],
-            "notes": "干扰项按词性挑、释义清洗、设置里一键预热",
+            "notes": "日语真人读音补到 1833 条，预热上限 800 词",
         },
         "schema": SCHEMA,
         "packs": [],

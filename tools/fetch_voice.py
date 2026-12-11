@@ -15,6 +15,7 @@ OUT = os.path.join(ROOT, "app", "src", "main", "assets", "voice")
 EN_N = 1200
 ZH_N = 1200
 JA_N5 = 700
+JA_N4 = 600
 
 
 def key(word):
@@ -84,6 +85,17 @@ def pick_ja():
             out.append(w)
             n5 += 1
             if n5 >= JA_N5:
+                break
+    n4 = 0
+    for c in rows("words_ja.tsv"):
+        if len(c) < 2 or c[0] != "n4":
+            continue
+        w = c[1].strip()
+        if w and w not in seen:
+            seen.add(w)
+            out.append(w)
+            n4 += 1
+            if n4 >= JA_N4:
                 break
     return out
 

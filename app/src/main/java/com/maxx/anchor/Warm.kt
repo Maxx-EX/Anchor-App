@@ -42,7 +42,7 @@ object Warm {
                 a.runOnUiThread { onUpdate() }
 
                 val pool = Repo.stageFilter()
-                total = minOf(pool.size, 400)
+                total = minOf(pool.size, 800)
                 if (total <= 0) {
                     pct = 100
                     label = "没有可预热的词"

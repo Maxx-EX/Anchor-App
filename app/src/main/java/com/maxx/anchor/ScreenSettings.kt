@@ -222,7 +222,8 @@ object ScreenSettings {
         col.addView(ui.section("预热"))
         val warmCard = ui.card(18f)
         val warmTitle = ui.tv("一键预热", 14.5f, pal.text, bold = true)
-        val warmSub = ui.tv("把当前阶段的真人读音先备到本地。预热过之后，点朗读不会再冒合成音，也不用等网络。",
+        val packed = try { VoicePack.count(a, Repo.langId) } catch (_: Throwable) { 0 }
+        val warmSub = ui.tv("随包真人：${packed} 条。点一下把当前阶段的也备到本地（最多 800 词），之后朗读不会再冒合成音，也不等网络。",
             11.5f, pal.dim)
         warmCard.addView(warmTitle)
         warmCard.addView(ui.space(6f))
