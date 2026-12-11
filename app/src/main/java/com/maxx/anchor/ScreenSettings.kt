@@ -195,6 +195,29 @@ object ScreenSettings {
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(38f)))
         col.addView(paceCard)
 
+        /* 声音 */
+        col.addView(ui.section("声音"))
+        val voiceCard = ui.card(18f)
+        val vr = LinearLayout(a)
+        vr.orientation = LinearLayout.HORIZONTAL
+        vr.gravity = Gravity.CENTER_VERTICAL
+        val vl = LinearLayout(a)
+        vl.orientation = LinearLayout.VERTICAL
+        vl.addView(ui.tv("朗读音色", 14.5f, pal.text, bold = true))
+        vl.addView(ui.tv(
+            when {
+                Pref.onlineTts -> "在线女声 · 最自然"
+                Pref.voiceName.isNotEmpty() -> "手动选过：" + Pref.voiceName.take(22)
+                else -> "自动挑女声 · 也能手动换"
+            }, 11.5f, pal.dim))
+        vr.addView(vl, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        vr.addView(ui.tv("›", 18f, pal.dim))
+        vr.isClickable = true
+        ui.pressable(vr)
+        vr.setOnClickListener { a.showSub(ScreenVoice.view(a)) { a.open(4) } }
+        voiceCard.addView(vr)
+        col.addView(voiceCard)
+
         /* 词包 */
         col.addView(ui.section("词库"))
         val packCard = ui.card(18f)

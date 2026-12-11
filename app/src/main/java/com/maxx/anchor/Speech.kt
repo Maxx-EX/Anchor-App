@@ -1,0 +1,142 @@
+package com.maxx.anchor
+
+import android.media.MediaPlayer
+import java.io.File
+import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+
+/**
+ * 在线女声。系统自带 TTS 在不少国产机上是男声，或者干脆是十几年前的拼接音，
+ * 所以这里给一条在线的路：拿一个女声的 mp3，落盘缓存，第二次就不走网络。
+ * 失败就回落到系统 TTS，不会没声音。
+ */
+object Speech {
+    private var mp: MediaPlayer? = null
+    private var token = 0
+
+    private fun urls(text: String): List<String> {
+        val q = URLEncoder.encode(text, "UTF-8").replace("+", "%20")
+        val enc = URLEncoder.encode(text, "UTF-8").replace("+", "%20")
+        val tl = when (Repo.langId) {
+            "ja" -> "ja"
+            "zh" -> "zh-CN"
+            else -> "en"
+        }
+        val out = ArrayList<String>(4)
+        // 有道是美音/日语女声，国内直连就通；百度那条做备份；Google 留给海外
+        when (Repo.langId) {
+            "ja" -> {
+                out.add("https://dict.youdao.com/dictvoice?le=jap&audio=$enc&type=2")
+                out.add("https://fanyi.baidu.com/gettts?lan=jp&text=$enc&spd=3&source=web")
+            }
+            "zh" -> {
+                out.add("https://dict.youdao.com/dictvoice?le=zh&audio=$enc&type=2")
+                out.add("https://fanyi.baidu.com/gettts?lan=zh&text=$enc&spd=3&source=web")
+            }
+            else -> {
+                out.add("https://dict.youdao.com/dictvoice?audio=$enc&type=2")
+                out.add("https://fanyi.baidu.com/gettts?lan=en&text=$enc&spd=3&source=web")
+            }
+        }
+        out.add("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=$tl&q=$enc")
+        out.add("https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=$tl&q=$enc")
+        return out
+    }
+
+    private fun cacheFile(a: MainActivity, text: String): File {
+        val dir = File(a.cacheDir, "voice").apply { mkdirs() }
+        val name = Integer.toHexString((Repo.langId + "|" + text).hashCode()) + ".mp3"
+        return File(dir, name)
+    }
+
+    /**
+     * 接受就返回 true（异步播放）；连不上、被墙、文件不对都返回 false，让调用方用系统 TTS。
+     */
+    fun play(a: MainActivity, text: String, fallback: () -> Unit): Boolean {
+        val target = cacheFile(a, text)
+        if (target.exists() && target.length() > 1200) {
+            start(a, target, fallback)
+            return true
+        }
+        val mine = ++token
+        Thread {
+            var ok = false
+            for (u in urls(text)) {
+                var conn: HttpURLConnection? = null
+                try {
+                    conn = (URL(u).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 5000
+                        readTimeout = 7000
+                        instanceFollowRedirects = true
+                        setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AnchorApp")
+                    }
+                    if (conn.responseCode !in 200..299) continue
+                    val tmp = File(target.parentFile, target.name + ".tmp")
+                    conn.inputStream.use { ins ->
+                        FileOutputStream(tmp).use { fos -> ins.copyTo(fos) }
+                    }
+                    if (tmp.length() < 1200) {
+                        tmp.delete()
+                        continue
+                    }
+                    if (target.exists()) target.delete()
+                    ok = tmp.renameTo(target)
+                    if (!ok) {
+                        tmp.copyTo(target, overwrite = true)
+                        tmp.delete()
+                        ok = true
+                    }
+                    break
+                } catch (_: Throwable) {
+                } finally {
+                    try { conn?.disconnect() } catch (_: Throwable) {}
+                }
+            }
+            a.runOnUiThread {
+                if (mine != token) return@runOnUiThread   // 已经念下一句了
+                if (ok) start(a, target, fallback) else fallback()
+            }
+        }.start()
+        return true
+    }
+
+    private fun start(a: MainActivity, f: File, fallback: () -> Unit) {
+        try {
+            mp?.release()
+            val p = MediaPlayer()
+            p.setDataSource(f.absolutePath)
+            p.setOnCompletionListener { it.release(); if (mp === it) mp = null }
+            p.setOnErrorListener { it2, _, _ ->
+                it2.release(); if (mp === it2) mp = null
+                fallback(); true
+            }
+            p.prepare()
+            p.start()
+            mp = p
+            trim(a)
+        } catch (_: Throwable) {
+            try { mp?.release() } catch (_: Throwable) {}
+            mp = null
+            fallback()
+        }
+    }
+
+    fun stop() {
+        try { mp?.stop() } catch (_: Throwable) {}
+        try { mp?.release() } catch (_: Throwable) {}
+        mp = null
+    }
+
+    /** 缓存别无限长：超过 600 个就把旧的清掉一半 */
+    private fun trim(a: MainActivity) {
+        try {
+            val dir = File(a.cacheDir, "voice")
+            val fs = dir.listFiles() ?: return
+            if (fs.size <= 600) return
+            fs.sortedBy { it.lastModified() }.take(fs.size - 300).forEach { it.delete() }
+        } catch (_: Throwable) {
+        }
+    }
+}

@@ -90,16 +90,16 @@ def main():
     os.makedirs(PACK_JSON, exist_ok=True)
     manifest = {
         "app": {
-            "versionCode": 15,
-            "versionName": "1.10.0",
+            "versionCode": 16,
+            "versionName": "1.10.1",
             "updated": UPDATED,
-            "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.10.0/Anchor-v1.10.0.apk",
+            "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.10.1/Anchor-v1.10.1.apk",
             "mirrors": [
-                "https://ghfast.top/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.10.0/Anchor-v1.10.0.apk",
-                "https://gh-proxy.com/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.10.0/Anchor-v1.10.0.apk",
-                "https://ghproxy.net/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.10.0/Anchor-v1.10.0.apk"
+                "https://ghfast.top/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.10.1/Anchor-v1.10.1.apk",
+                "https://gh-proxy.com/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.10.1/Anchor-v1.10.1.apk",
+                "https://ghproxy.net/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.10.1/Anchor-v1.10.1.apk"
             ],
-            "notes": "女声重调、四路并发下载、连击与基础阶段减负",
+            "notes": "在线女声与音色选择：听着像女生再留",
         },
         "schema": SCHEMA,
         "packs": [],

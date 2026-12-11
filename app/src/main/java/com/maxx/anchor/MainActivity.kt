@@ -83,7 +83,41 @@ class MainActivity : Activity() {
         }
     }
 
+    fun allVoices(): List<android.speech.tts.Voice> = try {
+        val want = when (Repo.langId) {
+            "ja" -> Locale.JAPANESE
+            "zh" -> Locale.SIMPLIFIED_CHINESE
+            else -> Locale.US
+        }
+        (tts?.voices ?: emptySet()).filter { it.locale.language == want.language }
+            .sortedBy { it.name }
+    } catch (_: Throwable) {
+        emptyList()
+    }
+
+    /** 名字里带 female 之类就算女声，只用来显示，最终由人自己听 */
+    fun guessFemale(v: android.speech.tts.Voice): Boolean {
+        val tag = (v.name + " " + ((v.features ?: emptySet<String>()).joinToString(" "))).lowercase()
+        return !tag.contains("male") || tag.contains("female") ||
+            tag.contains("sfg") || tag.contains("fis") || tag.contains("htm") ||
+            tag.contains("kyuri") || tag.contains("nanami") || tag.contains("ccc")
+    }
+
     fun applyVoice(t: TextToSpeech) {
+        // 手动选过的优先，选不到再回到自动打分
+        if (Pref.voiceName.isNotEmpty()) {
+            try {
+                val hit = t.voices?.firstOrNull { it.name == Pref.voiceName }
+                if (hit != null) {
+                    t.voice = hit
+                    t.setPitch(pitchOf())
+                    t.setSpeechRate(rateOf())
+                    voiceLang = Repo.langId
+                    return
+                }
+            } catch (_: Throwable) {
+            }
+        }
         val want = when (Repo.langId) {
             "ja" -> Locale.JAPANESE
             "zh" -> Locale.SIMPLIFIED_CHINESE
@@ -405,6 +439,15 @@ class MainActivity : Activity() {
 
     fun speak(text: String) {
         if (!Pref.voice) return
+        if (Pref.onlineTts) {
+            val taken = try { Speech.play(this, text) { speakLocal(text) } } catch (_: Throwable) { false }
+            if (taken) return
+        }
+        speakLocal(text)
+    }
+
+    /** 系统 TTS：在线那条路不通时用它，保证按下去总有声 */
+    fun speakLocal(text: String) {
         try {
             val t = tts ?: return
             if (voiceLang != Repo.langId) applyVoice(t)
@@ -428,6 +471,7 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         super.onPause()
+        try { Speech.stop() } catch (_: Throwable) {}
         if (Repo.ready) Repo.saveState()
     }
 
