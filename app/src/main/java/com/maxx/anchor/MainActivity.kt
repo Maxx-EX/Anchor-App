@@ -175,6 +175,7 @@ class MainActivity : Activity() {
                     autoCheck()
                     // 内置语音：后台先把数据解开、引擎点着，第一次点朗读不用等
                     try { OfflineTts.warm(applicationContext) } catch (_: Throwable) {}
+                    try { VoicePack.warm(applicationContext) } catch (_: Throwable) {}
                 } else {
                     swap(errorView(RuntimeException("词库没装进来，词条数 0")))
                 }
@@ -452,6 +453,13 @@ class MainActivity : Activity() {
                     Speech.playCached(this, hit)
                     return
                 }
+                // 随包的真人录音：常用词直接就是人声，不用听合成的
+                val human = try { VoicePack.file(this, Repo.langId, text) } catch (_: Throwable) { null }
+                if (human != null) {
+                    try { OfflineTts.stop() } catch (_: Throwable) {}
+                    Speech.playCached(this, human)
+                    return
+                }
                 if (OfflineTts.available(this)) {
                     OfflineTts.speak(this, text)
                     try { Speech.prefetch(this, text) } catch (_: Throwable) {}
@@ -462,6 +470,12 @@ class MainActivity : Activity() {
                 speakLocal(text)
             }
             1 -> {
+                val human = try { VoicePack.file(this, Repo.langId, text) } catch (_: Throwable) { null }
+                if (human != null && Speech.cached(this, text) == null) {
+                    Speech.playCached(this, human)
+                    try { Speech.prefetch(this, text) } catch (_: Throwable) {}
+                    return
+                }
                 val taken = try { Speech.play(this, text) { speakLocal(text) } } catch (_: Throwable) { false }
                 if (taken) return
                 speakLocal(text)

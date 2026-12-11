@@ -90,16 +90,16 @@ def main():
     os.makedirs(PACK_JSON, exist_ok=True)
     manifest = {
         "app": {
-            "versionCode": 18,
-            "versionName": "1.11.1",
+            "versionCode": 19,
+            "versionName": "1.12.0",
             "updated": UPDATED,
-            "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.11.1/Anchor-v1.11.1.apk",
+            "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.12.0/Anchor-v1.12.0.apk",
             "mirrors": [
-                "https://ghfast.top/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.11.1/Anchor-v1.11.1.apk",
-                "https://gh-proxy.com/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.11.1/Anchor-v1.11.1.apk",
-                "https://ghproxy.net/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.11.1/Anchor-v1.11.1.apk"
+                "https://ghfast.top/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.12.0/Anchor-v1.12.0.apk",
+                "https://gh-proxy.com/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.12.0/Anchor-v1.12.0.apk",
+                "https://ghproxy.net/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.12.0/Anchor-v1.12.0.apk"
             ],
-            "notes": "修朗读：不叠音、去沙沙、日语节奏正常",
+            "notes": "随包真人读音 3400 词 + 学习页可滚动",
         },
         "schema": SCHEMA,
         "packs": [],

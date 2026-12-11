@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import kotlin.math.abs
 import kotlin.math.max
@@ -58,9 +59,16 @@ object ScreenStudy {
         head.addView(a.stageStrip { a.open(2) })
         container.addView(head)
 
+        // 一定要能滚：结算页一屏放不下六七个错词，之前是死板的一列，手指划不动
+        val scroll = ScrollView(a)
+        scroll.isVerticalScrollBarEnabled = false
+        scroll.isFillViewport = true
+        scroll.overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
         val body = LinearLayout(a)
         body.orientation = LinearLayout.VERTICAL
-        container.addView(body, LinearLayout.LayoutParams(
+        scroll.addView(body, ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        container.addView(scroll, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
         val session = Session(a, container, body)
