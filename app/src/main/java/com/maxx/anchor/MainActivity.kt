@@ -51,7 +51,81 @@ class MainActivity : Activity() {
 
         boot()
 
-        tts = TextToSpeech(this) { }
+        setupTts()
+    }
+
+    private var voiceLang = ""
+
+    /**
+     * 朗读：尽量挑“好听的”。优先 Google 引擎（神经音色），
+     * 再按音质、地区、female 标记打分，挑不到就用音高兜底。
+     */
+    private fun setupTts() {
+        val listener = TextToSpeech.OnInitListener { st ->
+            if (st != TextToSpeech.SUCCESS) return@OnInitListener
+            val t = tts ?: return@OnInitListener
+            try {
+                t.setAudioAttributes(
+                    android.media.AudioAttributes.Builder()
+                        .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build()
+                )
+                applyVoice(t)
+            } catch (_: Throwable) {
+            }
+        }
+        tts = try {
+            packageManager.getPackageInfo("com.google.android.tts", 0)
+            TextToSpeech(this, listener, "com.google.android.tts")
+        } catch (t: Throwable) {
+            TextToSpeech(this, listener)
+        }
+    }
+
+    fun applyVoice(t: TextToSpeech) {
+        val want = when (Repo.langId) {
+            "ja" -> Locale.JAPANESE
+            "zh" -> Locale.SIMPLIFIED_CHINESE
+            else -> Locale.US
+        }
+        var picked: android.speech.tts.Voice? = null
+        var best = Int.MIN_VALUE
+        try {
+            val vs = t.voices
+            if (vs != null) for (v in vs) {
+                if (v.locale.language != want.language) continue
+                val tag = (v.name + " " + ((v.features ?: emptySet<String>()).joinToString(" "))).lowercase()
+                var sc = when (v.quality) {
+                    android.speech.tts.Voice.QUALITY_VERY_HIGH -> 300
+                    android.speech.tts.Voice.QUALITY_HIGH -> 200
+                    android.speech.tts.Voice.QUALITY_NORMAL -> 100
+                    else -> 0
+                }
+                if (v.locale.country.equals(want.country, true)) sc += 40
+                if (tag.contains("female") || tag.contains("woman") || tag.contains("jaa") ||
+                    tag.contains("kyuri") || tag.contains("nanami")) sc += 60
+                if (tag.contains("male") && !tag.contains("female")) sc -= 90
+                if (v.isNetworkConnectionRequired) sc += 10   // 神经音色通常更好听
+                if (!v.features.isNullOrEmpty()) {
+                    if (v.features.contains("notInstalled")) sc -= 60
+                }
+                if (sc > best) { best = sc; picked = v }
+            }
+        } catch (_: Throwable) {
+        }
+        try {
+            if (picked != null) {
+                t.voice = picked
+                t.setPitch(if (Pref.voiceFemale) 1.06f else 1.0f)
+            } else {
+                t.language = want
+                t.setPitch(if (Pref.voiceFemale) 1.14f else 1.0f)
+            }
+            t.setSpeechRate((Pref.speechRate / 100f).coerceIn(0.6f, 1.5f))
+            voiceLang = Repo.langId
+        } catch (_: Throwable) {
+        }
     }
 
     private fun boot() {
@@ -81,8 +155,7 @@ class MainActivity : Activity() {
         if (Updater.state != Updater.IDLE) return
         Updater.check(this) {
             runOnUiThread {
-                if (Updater.state == Updater.AVAILABLE)
-                    toast("有新版 ${Updater.latestName}，去「我的」里更新")
+                if (Updater.state == Updater.AVAILABLE) UpdateUI.open(this)
             }
         }
     }
@@ -316,12 +389,13 @@ class MainActivity : Activity() {
     fun speak(text: String) {
         if (!Pref.voice) return
         try {
-            tts?.language = when (Repo.langId) {
-                "ja" -> Locale.JAPANESE
-                "zh" -> Locale.SIMPLIFIED_CHINESE
-                else -> Locale.US
-            }
-            tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "w")
+            val t = tts ?: return
+            if (voiceLang != Repo.langId) applyVoice(t)
+            t.setSpeechRate((Pref.speechRate / 100f).coerceIn(0.6f, 1.5f))
+            t.setPitch(if (Pref.voiceFemale) 1.06f else 1.0f)
+            val args = android.os.Bundle()
+            args.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1f)
+            t.speak(text, TextToSpeech.QUEUE_FLUSH, args, "anchor-" + System.nanoTime())
         } catch (_: Throwable) {
         }
     }

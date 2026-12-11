@@ -105,6 +105,10 @@ object ScreenHome {
         col.addView(ui.space(12f))
         col.addView(a.stageStrip { a.open(0) })
         col.addView(ui.space(12f))
+        UpdateUI.bar(a)?.let {
+            col.addView(it)
+            col.addView(ui.space(12f))
+        }
         val recall = ui.card(18f)
         val rTop = LinearLayout(a)
         rTop.orientation = LinearLayout.HORIZONTAL

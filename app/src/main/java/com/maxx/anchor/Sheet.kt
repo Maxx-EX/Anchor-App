@@ -174,6 +174,8 @@ class Sheet(private val a: MainActivity) {
         return this
     }
 
+    fun isAlive(): Boolean = dialog.isShowing
+
     fun dismiss() {
         if (!dialog.isShowing) return
         val h = a.resources.displayMetrics.heightPixels.toFloat()

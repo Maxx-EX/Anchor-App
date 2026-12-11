@@ -34,9 +34,17 @@ object Updater {
     @Volatile var apkUrl = ""
     @Volatile var notes = ""
     @Volatile var progress = 0f
+    @Volatile var totalBytes = 0L
+    @Volatile var gotBytes = 0L
+    @Volatile var speedKbps = 0
     @Volatile var err = ""
     @Volatile var checkedAt = 0L
     @Volatile var file: File? = null
+    @Volatile var speed = 0L          // B/s
+    @Volatile var received = 0L
+    @Volatile var total = 0L
+    @Volatile var cancelled = false
+    private var sources: List<String> = emptyList()
 
     fun localName(ctx: Context): String = try {
         ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "?"
@@ -79,6 +87,21 @@ object Updater {
                 notes = app.optString("notes", "")
                 apkUrl = app.optString("apk", fallbackUrl(latestName))
                 if (apkUrl.isEmpty()) apkUrl = fallbackUrl(latestName)
+                // 直连 GitHub 在国内常常几十 KB/s，清单里给了镜像就先用镜像
+                val ms = ArrayList<String>()
+                app.optJSONArray("mirrors")?.let { arr ->
+                    for (k in 0 until arr.length()) {
+                        val u = arr.optString(k)
+                        if (u.startsWith("http")) ms.add(u)
+                    }
+                }
+                if (latestName.isNotEmpty()) {
+                    // jsDelivr 走 tag，国内通常比 GitHub 快一档
+                    ms.add(0, "https://cdn.jsdelivr.net/gh/Maxx-EX/Anchor-App@v$latestName/release/Anchor-v$latestName.apk")
+                }
+                ms.add(apkUrl)
+                for (m in mirrors(apkUrl)) if (ms.size < 6) ms.add(m)
+                sources = ms.distinct()
                 PackCatalog.noteRemoteVersion(latestName)
                 checkedAt = System.currentTimeMillis()
                 state = if (latestCode > localCode(ctx) && latestName.isNotEmpty()) AVAILABLE else LATEST
@@ -96,7 +119,22 @@ object Updater {
         if (v.isEmpty()) "" else
             "https://github.com/Maxx-EX/Anchor-App/releases/download/v$v/Anchor-v$v.apk"
 
-    /** 下载；onTick 在后台线程，进度 0..1 */
+    /** GitHub 直连在国内经常几十 KB/s，按顺序试几个镜像，谁先通谁干活 */
+    private fun mirrors(u: String): List<String> = listOf(
+        "https://ghfast.top/$u",
+        "https://gh-proxy.com/$u",
+        "https://ghproxy.net/$u"
+    )
+
+    fun cancel() {
+        cancelled = true
+    }
+
+    /**
+     * 下载：多源、断点续传。
+     * 先试清单里的镜像（jsDelivr 之类），连不上或太慢就换下一个，
+     * 已经下到的部分留在 .part 里，换源时用 Range 接着下，不白费流量。
+     */
     fun download(ctx: Context, onTick: (Float) -> Unit, done: (File?, String?) -> Unit) {
         val url = apkUrl
         if (url.isEmpty()) {
@@ -107,57 +145,119 @@ object Updater {
         }
         state = DOWNLOADING
         progress = 0f
+        received = 0
+        total = 0
+        speed = 0
+        totalBytes = 0
+        gotBytes = 0
+        speedKbps = 0
+        cancelled = false
         Thread {
-            var conn: HttpURLConnection? = null
             val dir = File(ctx.cacheDir, "update").apply { mkdirs() }
-            // 旧包先清掉，免得占地方也免得装错
-            dir.listFiles()?.forEach { if (it.name.endsWith(".apk")) it.delete() }
+            val part = File(dir, "Anchor-$latestName.part")
             val out = File(dir, "Anchor-$latestName.apk")
-            try {
-                conn = (URL(url).openConnection() as HttpURLConnection).apply {
-                    instanceFollowRedirects = true
-                    connectTimeout = 15000
-                    readTimeout = 30000
-                    setRequestProperty("User-Agent", "AnchorApp-updater")
-                }
-                val code = conn.responseCode
-                if (code !in 200..299) {
-                    state = FAILED; err = "服务器回了 $code"; done(null, err); return@Thread
-                }
-                val total = conn.contentLength.toLong()
-                val input = conn.inputStream
-                FileOutputStream(out).use { fos ->
-                    val buf = ByteArray(16384)
-                    var got = 0L
-                    while (true) {
-                        val r = input.read(buf)
-                        if (r <= 0) break
-                        fos.write(buf, 0, r)
-                        got += r
-                        if (total > 0) {
-                            progress = (got.toFloat() / total).coerceIn(0f, 1f)
-                            onTick(progress)
-                        }
-                    }
-                    fos.flush()
-                }
-                input.close()
-                if (out.length() < 1024 * 1024) {
-                    out.delete()
-                    state = FAILED; err = "下下来的包不对（太小）"; done(null, err); return@Thread
-                }
-                file = out
-                progress = 1f
-                state = READY
-                done(out, null)
-            } catch (t: Throwable) {
-                try { out.delete() } catch (_: Throwable) {}
-                state = FAILED
-                err = t.javaClass.simpleName + " · " + (t.message ?: "下载断了")
-                done(null, err)
-            } finally {
-                try { conn?.disconnect() } catch (_: Throwable) {}
+            dir.listFiles()?.forEach {
+                if (it.name.endsWith(".apk") && it.name != out.name) it.delete()
             }
+            val list = (sources + url).filter { it.startsWith("http") }.distinct()
+            var lastErr = ""
+            for (src in list) {
+                if (cancelled) break
+                var conn: HttpURLConnection? = null
+                try {
+                    var start = if (part.exists()) part.length() else 0L
+                    conn = (URL(src).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 12000
+                        readTimeout = 16000
+                        instanceFollowRedirects = true
+                        setRequestProperty("User-Agent", "AnchorApp-updater")
+                        setRequestProperty("Accept-Encoding", "identity")
+                        if (start > 0L) setRequestProperty("Range", "bytes=$start-")
+                    }
+                    val code = conn.responseCode
+                    if (code == 416) {
+                        part.delete()
+                        lastErr = "续传位置对不上"
+                        continue
+                    }
+                    if (code !in 200..299) {
+                        lastErr = "服务器回了 $code"
+                        continue
+                    }
+                    val append = code == 206 && start > 0L
+                    if (!append) start = 0L
+                    total = if (conn.contentLength > 0) start + conn.contentLength else 0L
+                    received = start
+                    totalBytes = total
+                    gotBytes = received
+                    progress = if (total > 0) received.toFloat() / total else 0f
+                    onTick(progress)
+
+                    val input = conn.inputStream
+                    FileOutputStream(part, append).use { fos ->
+                        val buf = ByteArray(64 * 1024)
+                        var lastT = System.currentTimeMillis()
+                        var lastB = received
+                        while (true) {
+                            if (cancelled) throw java.io.IOException("cancelled")
+                            val r = input.read(buf)
+                            if (r <= 0) break
+                            fos.write(buf, 0, r)
+                            received += r
+                            val now = System.currentTimeMillis()
+                            if (now - lastT >= 350) {
+                                speed = (received - lastB) * 1000L / (now - lastT)
+                                speedKbps = (speed / 1024L).toInt()
+                                lastT = now
+                                lastB = received
+                                gotBytes = received
+                                totalBytes = total
+                                if (total > 0) progress = received.toFloat() / total
+                                onTick(progress)
+                            }
+                        }
+                        fos.flush()
+                    }
+                    input.close()
+
+                    if (total > 0 && part.length() < total) {
+                        lastErr = "这个源只给了一半"
+                        continue
+                    }
+                    if (out.exists()) out.delete()
+                    if (!part.renameTo(out)) {
+                        part.copyTo(out, overwrite = true)
+                        part.delete()
+                    }
+                    if (out.length() < 1024 * 1024) {
+                        out.delete()
+                        lastErr = "下下来的包不对"
+                        continue
+                    }
+                    file = out
+                    speed = 0
+                    speedKbps = 0
+                    received = out.length()
+                    gotBytes = received
+                    totalBytes = received
+                    total = out.length()
+                    progress = 1f
+                    state = READY
+                    done(out, null)
+                    return@Thread
+                } catch (t: Throwable) {
+                    lastErr = if (cancelled) "已取消" else
+                        (t.javaClass.simpleName + " · " + (t.message ?: "断线"))
+                    // 不删 .part：换下一个源接着续
+                } finally {
+                    try { conn?.disconnect() } catch (_: Throwable) {}
+                }
+                if (cancelled) break
+            }
+            speed = 0
+            state = if (cancelled) IDLE else FAILED
+            err = if (cancelled) "已取消" else lastErr.ifEmpty { "所有源都没下下来" }
+            done(null, err)
         }.start()
     }
 

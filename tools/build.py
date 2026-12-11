@@ -90,11 +90,17 @@ def main():
     os.makedirs(PACK_JSON, exist_ok=True)
     manifest = {
         "app": {
-            "versionCode": 12,
-            "versionName": "1.9.2",
+            "versionCode": 13,
+            "versionName": "1.9.3",
             "updated": UPDATED,
-            "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.9.2/Anchor-v1.9.2.apk",
-            "notes": "二次元日语扩到 738 条：敬称、弹幕、手游、中二、恋爱全加了",
+            "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.9.3/Anchor-v1.9.3.apk",
+            "mirrors": [
+                "https://cdn.jsdelivr.net/gh/Maxx-EX/Anchor-App@v1.9.3/release/Anchor-v1.9.3.apk",
+                "https://ghfast.top/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.9.3/Anchor-v1.9.3.apk",
+                "https://gh-proxy.com/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.9.3/Anchor-v1.9.3.apk",
+                "https://ghproxy.net/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.9.3/Anchor-v1.9.3.apk"
+            ],
+            "notes": "女声朗读更自然、更新走镜像并支持续传、界面细节重做",
         },
         "schema": SCHEMA,
         "packs": [],

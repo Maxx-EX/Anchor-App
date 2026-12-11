@@ -55,6 +55,17 @@ object Remote {
     }
 }
 
+/** 一个地址不通就换下一个，别让用户对着转圈等 */
+fun Remote.fetchAny(urls: List<String>, done: (ByteArray?, String?) -> Unit) {
+    if (urls.isEmpty()) {
+        done(null, "都连不上")
+        return
+    }
+    fetch(urls[0]) { b, e ->
+        if (b != null) done(b, null) else fetchAny(urls.drop(1), done)
+    }
+}
+
 class PackOffer(
     val lang: String,
     val id: String,
@@ -67,10 +78,14 @@ class PackOffer(
     val fmt: String = "json"
 ) {
     val url: String get() = PackCatalog.BASE + file
+    val urls: List<String> get() = listOf(PackCatalog.BASE + file, PackCatalog.MIRROR + file)
 }
 
 object PackCatalog {
     const val BASE = "https://raw.githubusercontent.com/Maxx-EX/Anchor-App/main/packs/"
+
+    /** jsDelivr 国内通常比 raw 快，raw 挂了就走它（有十几小时缓存，词包这种不变文件正好） */
+    const val MIRROR = "https://cdn.jsdelivr.net/gh/Maxx-EX/Anchor-App@main/packs/"
 
     /** 离线兜底清单，联网后会被 manifest.json 覆盖 */
     private val defaults = listOf(
@@ -93,7 +108,7 @@ object PackCatalog {
 
     /** 清单里写的 App 版本，词包页会显示，方便判断要不要更新本体 */
     @Volatile
-    var appVersion: String = "1.9.2"
+    var appVersion: String = "1.9.3"
         private set
 
     fun noteRemoteVersion(v: String) {
@@ -108,7 +123,7 @@ object PackCatalog {
 
     /** 拉远端清单；失败就沿用旧清单，不打断界面 */
     fun refresh(done: (Boolean) -> Unit) {
-        Remote.fetch(BASE + "manifest.json") { bytes, _ ->
+        Remote.fetchAny(listOf(BASE + "manifest.json", MIRROR + "manifest.json")) { bytes, _ ->
             var ok = false
             if (bytes != null) {
                 ok = try {

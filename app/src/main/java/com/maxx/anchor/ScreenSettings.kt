@@ -17,122 +17,34 @@ object ScreenSettings {
         /* 版本 / 更新 */
         col.addView(ui.section("版本"))
         val upCard = ui.card(18f)
-        upCard.addView(ui.label("UPDATE", pal.accent2))
-        upCard.addView(ui.space(8f))
-        val verTv = ui.tv("本机 ${Updater.localName(a)}", 17f, pal.text, bold = true, mono = true)
-        upCard.addView(verTv)
-        upCard.addView(ui.space(4f))
-        val noteTv = ui.tv("", 12f, pal.dim)
-        upCard.addView(noteTv)
-
-        val pb = android.widget.ProgressBar(a, null, android.R.attr.progressBarStyleHorizontal)
-        pb.max = 1000
-        pb.progressTintList = android.content.res.ColorStateList.valueOf(pal.accent)
-        pb.progressBackgroundTintList = android.content.res.ColorStateList.valueOf(pal.line)
-        val plp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(4f))
-        plp.topMargin = ui.dp(12f)
-        upCard.addView(pb, plp)
-        pb.visibility = View.GONE
-
+        val upTop = LinearLayout(a)
+        upTop.orientation = LinearLayout.HORIZONTAL
+        upTop.gravity = Gravity.CENTER_VERTICAL
+        val upLeft = LinearLayout(a)
+        upLeft.orientation = LinearLayout.VERTICAL
+        upLeft.addView(ui.tv("Anchor ${Updater.localName(a)}", 15f, pal.text, bold = true, mono = true))
+        val stateText = when (Updater.state) {
+            Updater.AVAILABLE -> "有新版 ${Updater.latestName}"
+            Updater.DOWNLOADING -> "正在下载 ${(Updater.progress * 100).toInt()}%"
+            Updater.READY -> "包已下好，等着装"
+            Updater.LATEST -> "已是最新 " + Kao.pick(Kao.done)
+            Updater.FAILED -> "上次没查成：${Updater.err}"
+            else -> "检查更新、下新版本都在这"
+        }
+        upLeft.addView(ui.tv(stateText, 11.5f,
+            if (Updater.state == Updater.FAILED) pal.warn else pal.dim))
+        upTop.addView(upLeft, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        upTop.addView(ui.pill(
+            if (Updater.state == Updater.AVAILABLE) "NEW" else "OTA",
+            if (Updater.state == Updater.AVAILABLE) pal.accent else pal.dim))
+        upCard.addView(upTop)
         upCard.addView(ui.space(12f))
-        val upBtn = ui.primary("检查更新") {}
-        upCard.addView(upBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(46f)))
+        upCard.addView(ui.primary(
+            if (Updater.state == Updater.AVAILABLE) "看看这版改了什么" else "版本与更新"
+        ) { UpdateUI.open(a) },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(44f)))
         upCard.addView(ui.space(8f))
-        val subTv = ui.tv("更新走 GitHub，装完词库和进度都不动。", 11f, pal.dim)
-        upCard.addView(subTv)
-
-        fun paint() {
-            val local = Updater.localName(a)
-            verTv.text = "本机 $local"
-            when (Updater.state) {
-                Updater.CHECKING -> {
-                    noteTv.text = "正在问服务器…"
-                    noteTv.setTextColor(pal.dim)
-                    upBtn.text = "检查中…"
-                    upBtn.alpha = 0.5f
-                    pb.visibility = View.GONE
-                }
-                Updater.AVAILABLE -> {
-                    noteTv.text = "远端 ${Updater.latestName}" +
-                        (if (Updater.notes.isNotEmpty()) " · ${Updater.notes}" else "")
-                    noteTv.setTextColor(pal.accent)
-                    upBtn.text = "更新到 ${Updater.latestName}"
-                    upBtn.alpha = 1f
-                    pb.visibility = View.GONE
-                }
-                Updater.DOWNLOADING -> {
-                    noteTv.text = "下载中 ${(Updater.progress * 100).toInt()}%"
-                    noteTv.setTextColor(pal.accent2)
-                    upBtn.text = "下载中…"
-                    upBtn.alpha = 0.5f
-                    pb.visibility = View.VISIBLE
-                    pb.progress = (Updater.progress * 1000).toInt()
-                }
-                Updater.READY -> {
-                    noteTv.text = "包已下好，点一下装"
-                    noteTv.setTextColor(pal.accent)
-                    upBtn.text = "安装 ${Updater.latestName}"
-                    upBtn.alpha = 1f
-                    pb.visibility = View.VISIBLE
-                    pb.progress = 1000
-                }
-                Updater.LATEST -> {
-                    noteTv.text = "已是最新" + Kao.pick(Kao.done)
-                    noteTv.setTextColor(pal.dim)
-                    upBtn.text = "再查一次"
-                    upBtn.alpha = 1f
-                    pb.visibility = View.GONE
-                }
-                Updater.FAILED -> {
-                    noteTv.text = "没查成：${Updater.err}"
-                    noteTv.setTextColor(pal.warn)
-                    upBtn.text = "重试"
-                    upBtn.alpha = 1f
-                    pb.visibility = View.GONE
-                }
-                else -> {
-                    noteTv.text = "点一下看有没有新版"
-                    noteTv.setTextColor(pal.dim)
-                    upBtn.text = "检查更新"
-                    upBtn.alpha = 1f
-                    pb.visibility = View.GONE
-                }
-            }
-        }
-
-        fun startDownload() {
-            pb.visibility = View.VISIBLE
-            paint()
-            Updater.download(a, { p ->
-                a.runOnUiThread {
-                    pb.progress = (p * 1000).toInt()
-                    noteTv.text = "下载中 ${(p * 100).toInt()}%"
-                }
-            }) { f, _ ->
-                a.runOnUiThread {
-                    paint()
-                    if (f != null) {
-                        val ok = Updater.install(a, f)
-                        if (ok) a.toast("交给系统安装了")
-                    } else {
-                        a.toast("下载没成，稍后再试")
-                    }
-                }
-            }
-        }
-
-        upBtn.setOnClickListener {
-            when (Updater.state) {
-                Updater.AVAILABLE -> startDownload()
-                Updater.READY -> Updater.file?.let { Updater.install(a, it) }
-                Updater.CHECKING, Updater.DOWNLOADING -> {}
-                else -> {
-                    paint()
-                    Updater.check(a) { a.runOnUiThread { paint() } }
-                }
-            }
-        }
-        paint()
+        upCard.addView(ui.tv("装的时候进度、词包、阶段都不动；网慢会自己换镜像。", 11f, pal.dim))
         col.addView(upCard)
 
         /* 语言 */
@@ -246,6 +158,31 @@ object ScreenSettings {
             Pref.save(a)
             a.open(4)
         })
+        paceCard.addView(ui.divider())
+        paceCard.addView(stepper(a, "音色", if (Pref.voiceFemale) "女声" else "原声") {
+            Pref.voiceFemale = !Pref.voiceFemale
+            Pref.save(a)
+            a.speak(sampleLine())
+            a.open(4)
+        })
+        paceCard.addView(ui.divider())
+        paceCard.addView(stepper(a, "语速", when {
+            Pref.speechRate < 90 -> "慢 ${Pref.speechRate}%"
+            Pref.speechRate > 105 -> "快 ${Pref.speechRate}%"
+            else -> "正常 ${Pref.speechRate}%"
+        }) {
+            Pref.speechRate = when {
+                Pref.speechRate < 90 -> 100
+                Pref.speechRate < 105 -> 115
+                else -> 80
+            }
+            Pref.save(a)
+            a.speak(sampleLine())
+            a.open(4)
+        })
+        paceCard.addView(ui.space(6f))
+        paceCard.addView(ui.ghost("听一句") { a.speak(sampleLine()) },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(38f)))
         col.addView(paceCard)
 
         /* 词包 */
@@ -334,6 +271,13 @@ object ScreenSettings {
         col.addView(about)
 
         return sv
+    }
+
+    /** 试听用的短句，跟着当前语言走 */
+    private fun sampleLine(): String = when (Repo.langId) {
+        "ja" -> "ご主人様、おかえりなさいませ。"
+        "zh" -> "你好，今天也要加油。"
+        else -> "Take it slow, one word at a time."
     }
 
     private fun stepper(a: MainActivity, title: String, value: String, onPlus: () -> Unit): View {

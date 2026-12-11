@@ -29,10 +29,25 @@ object ScreenDeck {
         search.setTextColor(pal.text)
         search.setHintTextColor(pal.alpha(pal.dim, 0.8f))
         search.setSingleLine(true)
-        search.setPadding(ui.dp(14f), ui.dp(12f), ui.dp(14f), ui.dp(12f))
-        search.background = ui.round(14f, pal.surf, pal.line)
+        search.setPadding(0, ui.dp(12f), ui.dp(6f), ui.dp(12f))
+        search.background = null
         search.inputType = InputType.TYPE_CLASS_TEXT
-        col.addView(search, LinearLayout.LayoutParams(
+
+        val clear = ui.tv("✕", 14f, pal.alpha(pal.dim, 0.9f))
+        clear.gravity = Gravity.CENTER
+        clear.setPadding(ui.dp(10f), ui.dp(8f), ui.dp(10f), ui.dp(8f))
+        clear.visibility = View.GONE
+        clear.setOnClickListener { search.setText("") }
+
+        val searchRow = LinearLayout(a)
+        searchRow.orientation = LinearLayout.HORIZONTAL
+        searchRow.gravity = Gravity.CENTER_VERTICAL
+        searchRow.setPadding(ui.dp(14f), 0, ui.dp(4f), 0)
+        searchRow.background = ui.round(14f, pal.surf, pal.line)
+        searchRow.addView(search, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        searchRow.addView(clear, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        col.addView(searchRow, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         col.addView(ui.space(12f))
 
@@ -138,7 +153,11 @@ object ScreenDeck {
         search.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, af: Int) {}
             override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) {}
-            override fun afterTextChanged(s: Editable?) { schedule(s?.toString() ?: "") }
+            override fun afterTextChanged(s: Editable?) {
+                val txt = s?.toString() ?: ""
+                clear.visibility = if (txt.isEmpty()) View.GONE else View.VISIBLE
+                schedule(txt)
+            }
         })
 
         rebuild("")

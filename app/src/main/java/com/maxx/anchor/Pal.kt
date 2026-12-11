@@ -49,6 +49,9 @@ object Pref {
     var dayGoal = 30
     var onboarded = false
     var glossEn = false        // 英语模式：释义显示成英文（给学英语的外国人）
+    var speechRate = 95        // 朗读语速，百分比
+    var voiceFemale = true     // 是否用偏女声的音高
+    var skipUpdate = ""        // 这个版本号点过“稍后”，就别再弹
 
     fun load(ctx: Context) {
         val sp = p(ctx)
@@ -59,13 +62,17 @@ object Pref {
         dayGoal = sp.getInt("goal", 30)
         onboarded = sp.getBoolean("onboarded", false)
         glossEn = sp.getBoolean("glossEn", false)
+        speechRate = sp.getInt("speechRate", 95)
+        voiceFemale = sp.getBoolean("voiceFemale", true)
+        skipUpdate = sp.getString("skipUpdate", "") ?: ""
     }
 
     fun save(ctx: Context) {
         p(ctx).edit().putInt("theme", themeMode).putInt("newLimit", newLimit)
             .putInt("reviewLimit", reviewLimit).putBoolean("voice", voice)
             .putInt("goal", dayGoal).putBoolean("onboarded", onboarded)
-            .putBoolean("glossEn", glossEn).apply()
+            .putBoolean("glossEn", glossEn).putInt("speechRate", speechRate)
+            .putBoolean("voiceFemale", voiceFemale).putString("skipUpdate", skipUpdate).apply()
     }
 }
 

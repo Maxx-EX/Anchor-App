@@ -191,7 +191,7 @@ object ScreenPacks {
                 box.addView(ui.space(8f))
                 box.addView(ui.primary("更新到 v" + p.version) {
                     status.text = "正在拉取…"
-                    Remote.fetch(p.url) { bytes, err ->
+                    Remote.fetchAny(p.urls) { bytes, err ->
                         a.runOnUiThread {
                             if (bytes == null) {
                                 status.text = err ?: "失败了"
@@ -207,7 +207,7 @@ object ScreenPacks {
         } else {
             box.addView(ui.primary("下载") {
                 status.text = "正在拉取…"
-                Remote.fetch(p.url) { bytes, err ->
+                Remote.fetchAny(p.urls) { bytes, err ->
                     a.runOnUiThread {
                         if (bytes == null) {
                             status.text = err ?: "失败了"
