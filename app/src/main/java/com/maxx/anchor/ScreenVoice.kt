@@ -6,8 +6,10 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 
 /**
- * 声音这一页。系统 TTS 的音色是引擎给的，各家手机差别很大，
- * 与其猜哪个是女声，不如把列表摊开让人自己听一遍。
+ * 声音页。三条路：
+ *   内置引擎 —— espeak-ng 编进 so 里，离线、立刻出声，音色是合成的电子女声；
+ *   在线女声 —— 词典那套真人录音，最自然，第一次要联网；
+ *   系统音色 —— 手机自带的 TTS，什么机器什么味。
  */
 object ScreenVoice {
 
@@ -18,35 +20,64 @@ object ScreenVoice {
 
         col.addView(a.header("声音", "先听，再选"))
 
-        /* 在线女声 */
-        col.addView(ui.section("在线女声"))
-        val online = ui.card(18f)
-        val top = LinearLayout(a)
-        top.orientation = LinearLayout.HORIZONTAL
-        top.gravity = Gravity.CENTER_VERTICAL
-        val left = LinearLayout(a)
-        left.orientation = LinearLayout.VERTICAL
-        left.addView(ui.tv("用网络上的女声", 14.5f, pal.text, bold = true))
-        left.addView(ui.tv("词典音色，明显比系统那套自然；第一次要联网，之后走缓存。", 11.5f, pal.dim))
-        top.addView(left, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        top.addView(ui.pill(if (Pref.onlineTts) "已开" else "关",
-            if (Pref.onlineTts) pal.accent else pal.dim))
-        online.addView(top)
-        online.addView(ui.space(10f))
-        val row = LinearLayout(a)
-        row.orientation = LinearLayout.HORIZONTAL
-        row.addView(ui.ghost(if (Pref.onlineTts) "关掉" else "打开") {
-            Pref.onlineTts = !Pref.onlineTts
-            Pref.save(a)
-            a.toast(if (Pref.onlineTts) "用在线女声" else "回到系统音色")
-            a.open(4)
-        }, LinearLayout.LayoutParams(0, ui.dp(40f), 1f))
-        val gap = View(a)
-        row.addView(gap, LinearLayout.LayoutParams(ui.dp(8f), 1))
-        row.addView(ui.primary("听一句") { a.speak(sampleLine(a)) },
-            LinearLayout.LayoutParams(0, ui.dp(40f), 1.4f))
-        online.addView(row)
-        col.addView(online)
+        /* 三种来源 */
+        col.addView(ui.section("朗读用哪个"))
+        val opts = arrayOf(
+            Triple("内置引擎", "espeak-ng 已经编进 App，离线也能读，开口就出声。音色是合成的电子女声，胜在稳定。", 0),
+            Triple("在线女声", "词典那套真人录音，最像人。第一次要联网，之后走缓存。", 1),
+            Triple("系统音色", "手机自带的 TTS。各家差别很大，下面可以逐个试听。", 2)
+        )
+        for (o in opts) {
+            val on = Pref.voiceSrc == o.third
+            val c = ui.card(18f)
+            val head = LinearLayout(a)
+            head.orientation = LinearLayout.HORIZONTAL
+            head.gravity = Gravity.CENTER_VERTICAL
+            head.addView(ui.tv(o.first, 14.5f, if (on) pal.accent else pal.text, bold = true),
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            head.addView(ui.pill(if (on) "在用" else "选它", if (on) pal.accent else pal.dim))
+            c.addView(head)
+            c.addView(ui.space(6f))
+            c.addView(ui.tv(o.second, 11.5f, pal.dim))
+            c.addView(ui.space(10f))
+            val row = LinearLayout(a)
+            row.orientation = LinearLayout.HORIZONTAL
+            row.addView(ui.ghost("听一句") { listen(a, o.third) },
+                LinearLayout.LayoutParams(0, ui.dp(38f), 1f))
+            if (!on) {
+                val gap = View(a)
+                row.addView(gap, LinearLayout.LayoutParams(ui.dp(8f), 1))
+                row.addView(ui.primary("用这个") {
+                    Pref.voiceSrc = o.third
+                    Pref.save(a)
+                    a.toast("换成" + o.first + "了")
+                    listen(a, o.third)
+                    a.open(4)
+                }, LinearLayout.LayoutParams(0, ui.dp(38f), 1f))
+            }
+            c.addView(row)
+            col.addView(c)
+        }
+
+        /* 内置引擎细节 */
+        col.addView(ui.section("内置引擎"))
+        val eng = ui.card(18f)
+        val ok = OfflineTts.available(a)
+        eng.addView(ui.tv(
+            if (ok) "已就绪：英语、日语、中文都能读，不联网。" else "还没解开语音数据，第一次朗读时会自动解开（约 3.6MB）。",
+            12.5f, if (ok) pal.text else pal.dim))
+        eng.addView(ui.space(8f))
+        eng.addView(ui.tv("英语 en-us / 日语 ja / 中文 cmn，都套了女声变体（+f3）。语速和音高跟着上面「女声风格」的设置走。",
+            11.5f, pal.dim))
+        eng.addView(ui.space(10f))
+        eng.addView(ui.ghost("重新解一次语音数据") {
+            try {
+                java.io.File(a.filesDir, "espeak.stamp").delete()
+                a.toast("下次朗读会重新解开")
+            } catch (_: Throwable) {
+            }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(38f)))
+        col.addView(eng)
 
         /* 系统音色列表 */
         col.addView(ui.section("系统音色"))
@@ -91,6 +122,7 @@ object ScreenVoice {
                 ui.pressable(rowv)
                 rowv.setOnClickListener {
                     Pref.voiceName = v.name
+                    Pref.voiceSrc = 2
                     Pref.save(a)
                     a.speakLocal(sampleLine(a))
                     a.toast("换成这个音色了")
@@ -106,7 +138,7 @@ object ScreenVoice {
         val tip = ui.card(18f)
         tip.addView(ui.tv("系统 TTS 的音色是手机厂商塞的，有些机器确实一个女声都没有，改音高也只是变尖。", 12.5f, pal.dim))
         tip.addView(ui.space(8f))
-        tip.addView(ui.tv("两个办法：把上面的「在线女声」打开；或者去应用商店装「Google 文字转语音」，再回这一页选带 female 的音色。",
+        tip.addView(ui.tv("最省事的办法是直接用上面的「内置引擎」或「在线女声」，都不用折腾系统音色。",
             12.5f, pal.dim))
         tip.addView(ui.space(10f))
         tip.addView(ui.ghost("打开系统的语音设置") {
@@ -119,6 +151,16 @@ object ScreenVoice {
         col.addView(tip)
 
         return sv
+    }
+
+    /** 按指定来源试听，不改当前设置 */
+    private fun listen(a: MainActivity, src: Int) {
+        val text = sampleLine(a)
+        when (src) {
+            0 -> if (OfflineTts.available(a)) OfflineTts.speak(a, text) else a.speakLocal(text)
+            1 -> if (!Speech.play(a, text) { a.speakLocal(text) }) a.speakLocal(text)
+            else -> a.speakLocal(text)
+        }
     }
 
     private fun sampleLine(a: MainActivity): String = when (Repo.langId) {

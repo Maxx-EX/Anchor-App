@@ -1,15 +1,15 @@
 {
   "app": {
-    "versionCode": 16,
-    "versionName": "1.10.1",
+    "versionCode": 17,
+    "versionName": "1.11.0",
     "updated": "2026-12-10",
-    "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.10.1/Anchor-v1.10.1.apk",
+    "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.11.0/Anchor-v1.11.0.apk",
     "mirrors": [
-      "https://ghfast.top/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.10.1/Anchor-v1.10.1.apk",
-      "https://gh-proxy.com/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.10.1/Anchor-v1.10.1.apk",
-      "https://ghproxy.net/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.10.1/Anchor-v1.10.1.apk"
+      "https://ghfast.top/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.11.0/Anchor-v1.11.0.apk",
+      "https://gh-proxy.com/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.11.0/Anchor-v1.11.0.apk",
+      "https://ghproxy.net/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.11.0/Anchor-v1.11.0.apk"
     ],
-    "notes": "在线女声与音色选择：听着像女生再留"
+    "notes": "内置离线语音引擎 + 新图标，三语都能离线读"
   },
   "schema": 1,
   "packs": [

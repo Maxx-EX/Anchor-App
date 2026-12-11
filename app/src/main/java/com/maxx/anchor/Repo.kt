@@ -133,11 +133,18 @@ object Repo {
     fun mode(): LangMode = modes.firstOrNull { it.id == langId } ?: modes[0]
 
     /** 当前语言下可选的阶段：内置层级 + 已下载的词包 */
+    private var stagesCache: List<Stage>? = null
+    private var stagesKey = ""
+
     fun stages(): List<Stage> {
+        val key = langId + "|" + packs.size + "|" + packs.keys.joinToString(",") + "|" +
+            (packs.values.joinToString(","))
+        stagesCache?.let { if (stagesKey == key) return it }
         val base = mode().stages
-        if (packs.isEmpty()) return base
-        val extra = packs.map { Stage(it.key, it.value, "拓展包", true) }
-        return base + extra
+        val list = if (packs.isEmpty()) base else base + packs.map { Stage(it.key, it.value, "拓展包", true) }
+        stagesCache = list
+        stagesKey = key
+        return list
     }
 
     fun stage(): Stage = stages().firstOrNull { it.id == stageId } ?: stages()[0]
@@ -213,13 +220,17 @@ object Repo {
         extraCache.clear()
         stageOf = IntArray(n)
 
-        stageIds = stages().map { it.id }
-        val buckets = HashMap<String, ArrayList<Int>>()
+        val stageList = stages()
+        stageIds = stageList.map { it.id }
+        val stageMap = HashMap<String, Int>(stageList.size * 2)
+        stageIds.forEachIndexed { idx, id -> stageMap[id] = idx }
+
         val buf = java.nio.ByteBuffer.wrap(NativeCore.indexBlob()).order(java.nio.ByteOrder.LITTLE_ENDIAN)
         val cnt = buf.int
-        val stageMap = HashMap<String, Int>()
-        stageIds.forEachIndexed { idx, id -> stageMap[id] = idx }
-        for (i in 0 until minOf(cnt, n)) {
+        val m = minOf(cnt, n)
+        val counts = IntArray(stageIds.size + 1)
+        // 一遍读进来，顺便数一下每层有多少词；用基本类型数组，省掉 5 万个装箱
+        for (i in 0 until m) {
             val lb = ByteArray(buf.get().toInt() and 0xff)
             buf.get(lb)
             val k = String(lb, Charsets.UTF_8)
@@ -230,11 +241,21 @@ object Repo {
             buf.get(mb)
             mean[i] = String(mb, Charsets.UTF_8)
             lv[i] = k
-            stageOf[i] = stageMap[k] ?: -1
-            buckets.getOrPut(k) { ArrayList() }.add(i)
+            val si = stageMap[k] ?: -1
+            stageOf[i] = si
+            counts[if (si < 0) stageIds.size else si]++
         }
-        stageIdx = HashMap()
-        for ((k, list) in buckets) stageIdx[k] = list.toIntArray()
+        // 再按计数分桶，一次填满，不用反复扩容
+        val slots = Array(counts.size) { IntArray(counts[it]) }
+        val cursor = IntArray(counts.size)
+        for (i in 0 until m) {
+            val si = stageOf[i]
+            val b = if (si < 0) stageIds.size else si
+            slots[b][cursor[b]++] = i
+        }
+        stageIdx = HashMap(stageIds.size * 2)
+        stageIds.forEachIndexed { idx, id -> stageIdx[id] = slots[idx] }
+        if (counts[stageIds.size] > 0) stageIdx[""] = slots[stageIds.size]
 
         restoreState()
         NativeCore.setFilter(null)

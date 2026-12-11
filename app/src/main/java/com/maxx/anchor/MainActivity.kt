@@ -173,6 +173,8 @@ class MainActivity : Activity() {
                 if (Repo.ready) {
                     open(0)
                     autoCheck()
+                    // 内置语音：后台先把数据解开、引擎点着，第一次点朗读不用等
+                    try { OfflineTts.warm(applicationContext) } catch (_: Throwable) {}
                 } else {
                     swap(errorView(RuntimeException("词库没装进来，词条数 0")))
                 }
@@ -439,11 +441,24 @@ class MainActivity : Activity() {
 
     fun speak(text: String) {
         if (!Pref.voice) return
-        if (Pref.onlineTts) {
-            val taken = try { Speech.play(this, text) { speakLocal(text) } } catch (_: Throwable) { false }
-            if (taken) return
+        when (Pref.voiceSrc) {
+            0 -> {
+                // 内置引擎：不联网、立刻出声，音色是合成的电子女声
+                if (OfflineTts.available(this)) {
+                    OfflineTts.speak(this, text)
+                    return
+                }
+                val taken = try { Speech.play(this, text) { speakLocal(text) } } catch (_: Throwable) { false }
+                if (taken) return
+                speakLocal(text)
+            }
+            1 -> {
+                val taken = try { Speech.play(this, text) { speakLocal(text) } } catch (_: Throwable) { false }
+                if (taken) return
+                speakLocal(text)
+            }
+            else -> speakLocal(text)
         }
-        speakLocal(text)
     }
 
     /** 系统 TTS：在线那条路不通时用它，保证按下去总有声 */
@@ -472,6 +487,7 @@ class MainActivity : Activity() {
     override fun onPause() {
         super.onPause()
         try { Speech.stop() } catch (_: Throwable) {}
+        try { OfflineTts.stop() } catch (_: Throwable) {}
         if (Repo.ready) Repo.saveState()
     }
 

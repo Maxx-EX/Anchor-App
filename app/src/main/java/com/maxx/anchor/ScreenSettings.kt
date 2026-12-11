@@ -205,10 +205,10 @@ object ScreenSettings {
         vl.orientation = LinearLayout.VERTICAL
         vl.addView(ui.tv("朗读音色", 14.5f, pal.text, bold = true))
         vl.addView(ui.tv(
-            when {
-                Pref.onlineTts -> "在线女声 · 最自然"
-                Pref.voiceName.isNotEmpty() -> "手动选过：" + Pref.voiceName.take(22)
-                else -> "自动挑女声 · 也能手动换"
+            when (Pref.voiceSrc) {
+                1 -> "在线女声 · 最自然，需联网"
+                2 -> "系统音色" + (if (Pref.voiceName.isNotEmpty()) "：" + Pref.voiceName.take(18) else "")
+                else -> "内置引擎 · 离线，电子女声"
             }, 11.5f, pal.dim))
         vr.addView(vl, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         vr.addView(ui.tv("›", 18f, pal.dim))

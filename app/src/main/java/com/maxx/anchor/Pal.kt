@@ -53,6 +53,7 @@ object Pref {
     var voiceFemale = true     // 已固定女声，留着是为兼容老存档
     var voiceStyle = 0         // 0 温柔 / 1 元气 / 2 沉稳，都是女声
     var voiceName = ""         // 手动指定的系统音色，空 = 自动挑
+    var voiceSrc = 0   // 0 内置引擎 1 在线女声 2 系统
     var onlineTts = true       // 在线女声（需要联网，音质明显好）
     var autoSpeak = true       // 换到新词自动读一遍
     var skipUpdate = ""        // 这个版本号点过“稍后”，就别再弹
@@ -71,6 +72,7 @@ object Pref {
         voiceStyle = sp.getInt("voiceStyle", 0)
         voiceName = sp.getString("voiceName", "") ?: ""
         onlineTts = sp.getBoolean("onlineTts", true)
+        voiceSrc = sp.getInt("voiceSrc", 0)
         autoSpeak = sp.getBoolean("autoSpeak", true)
         skipUpdate = sp.getString("skipUpdate", "") ?: ""
     }
@@ -82,7 +84,7 @@ object Pref {
             .putBoolean("glossEn", glossEn).putInt("speechRate", speechRate)
             .putBoolean("autoSpeak", autoSpeak)
             .putInt("voiceStyle", voiceStyle)
-            .putString("voiceName", voiceName).putBoolean("onlineTts", onlineTts).putString("skipUpdate", skipUpdate).apply()
+            .putString("voiceName", voiceName).putBoolean("onlineTts", onlineTts).putInt("voiceSrc", voiceSrc).putString("skipUpdate", skipUpdate).apply()
     }
 }
 
