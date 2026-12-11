@@ -89,6 +89,37 @@ object Repo {
 
     fun phonOf(i: Int): String = extra(i)[0]
     fun posOf(i: Int): String = extra(i)[1]
+
+    /** 词性翻成人话：中文用「名词/动词」，英文保留 n./v. 的写法 */
+    private val zhPos = mapOf(
+        "n" to "名词", "v" to "动词", "a" to "形容词", "d" to "副词",
+        "m" to "数量词", "q" to "量词", "t" to "时间词", "f" to "方位词",
+        "p" to "介词", "c" to "连词", "r" to "代词", "u" to "助词",
+        "e" to "叹词", "o" to "拟声词", "i" to "成语", "l" to "习语",
+        "j" to "简称", "g" to "语素", "h" to "前缀", "k" to "后缀",
+        "nr" to "人名", "ns" to "地名", "nz" to "专名", "x" to "其他"
+    )
+
+    fun posLabel(i: Int): String {
+        val raw = posOf(i).trim()
+        if (raw.isEmpty()) return ""
+        if (langId == "zh") {
+            return raw.split(",", " ").mapNotNull { zhPos[it.trim()] }.distinct()
+                .joinToString("／").ifEmpty { raw }
+        }
+        if (langId == "en") {
+            return raw.split(",", " ").map {
+                when (it.trim().lowercase()) {
+                    "n" -> "n."; "v" -> "v."; "a", "adj" -> "adj."
+                    "ad", "adv" -> "adv."; "prep" -> "prep."; "conj" -> "conj."
+                    "pron" -> "pron."; "num" -> "num."; "art" -> "art."
+                    "int" -> "int."; "vt" -> "vt."; "vi" -> "vi."
+                    else -> it.trim()
+                }
+            }.filter { it.isNotEmpty() }.distinct().joinToString(" ")
+        }
+        return raw
+    }
     fun exOf(i: Int): String = extra(i)[2]
     fun exCnOf(i: Int): String = extra(i)[3]
     fun phrOf(i: Int): String = extra(i)[4]

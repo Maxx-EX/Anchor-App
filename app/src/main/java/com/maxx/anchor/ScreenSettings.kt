@@ -218,6 +218,44 @@ object ScreenSettings {
         voiceCard.addView(vr)
         col.addView(voiceCard)
 
+        /* 预热 */
+        col.addView(ui.section("预热"))
+        val warmCard = ui.card(18f)
+        val warmTitle = ui.tv("一键预热", 14.5f, pal.text, bold = true)
+        val warmSub = ui.tv("把当前阶段的真人读音先备到本地。预热过之后，点朗读不会再冒合成音，也不用等网络。",
+            11.5f, pal.dim)
+        warmCard.addView(warmTitle)
+        warmCard.addView(ui.space(6f))
+        warmCard.addView(warmSub)
+        warmCard.addView(ui.space(4f))
+        val warmTrack = LinearLayout(a)
+        warmTrack.background = ui.round(2f, pal.alpha(pal.dim, 0.16f))
+        val warmFill = View(a)
+        warmFill.background = ui.round(2f, pal.accent2)
+        warmTrack.addView(warmFill, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 0.001f))
+        warmCard.addView(warmTrack, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(4f)))
+        warmCard.addView(ui.space(10f))
+        val warmBtn = ui.primary("开始预热") {
+            if (Warm.running) {
+                a.toast("正在预热…")
+                return@primary
+            }
+            Warm.start(a, {
+                warmSub.text = Warm.label
+                warmFill.layoutParams = LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.MATCH_PARENT,
+                    (Warm.pct / 100f).coerceIn(0.001f, 1f))
+            }, { msg ->
+                warmSub.text = msg
+                warmFill.layoutParams = LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+                a.toast(msg)
+            })
+            a.toast("开始预热，别退出应用")
+        }
+        warmCard.addView(warmBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(42f)))
+        col.addView(warmCard)
+
         /* 词包 */
         col.addView(ui.section("词库"))
         val packCard = ui.card(18f)

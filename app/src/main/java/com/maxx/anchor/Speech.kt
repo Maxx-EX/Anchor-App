@@ -51,6 +51,69 @@ object Speech {
         return File(dir, name)
     }
 
+    /**
+     * 没有缓存时：给网络一个很短的窗口，抢到真人就放真人，抢不到再交给调用方去合成。
+     * 这样不会出现“第一下是电子音、第二下才正常”的割裂。
+     */
+    fun playWait(a: MainActivity, text: String, timeoutMs: Int, fail: () -> Unit): Boolean {
+        val hit = cached(a, text)
+        if (hit != null) {
+            start(a, hit) {}
+            return true
+        }
+        val mine = ++token
+        Thread {
+            val got = fetch(a, text, timeoutMs)
+            a.runOnUiThread {
+                if (mine != token) return@runOnUiThread
+                if (got != null) start(a, got) {} else fail()
+            }
+        }.start()
+        return true
+    }
+
+    /** 阻塞式抓一段，超时就放弃；给 playWait 用 */
+    private fun fetch(a: MainActivity, text: String, timeoutMs: Int): File? {
+        val target = cacheFile(a, text)
+        if (target.exists() && target.length() > 1200) return target
+        for (u in urls(text)) {
+            var conn: HttpURLConnection? = null
+            try {
+                conn = (URL(u).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = timeoutMs
+                    readTimeout = timeoutMs
+                    instanceFollowRedirects = true
+                    setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AnchorApp")
+                }
+                if (conn.responseCode !in 200..299) continue
+                val tmp = File(target.parentFile, target.name + ".tmp")
+                conn.inputStream.use { ins ->
+                    FileOutputStream(tmp).use { fos -> ins.copyTo(fos) }
+                }
+                if (tmp.length() < 1200) {
+                    tmp.delete()
+                    continue
+                }
+                if (target.exists()) target.delete()
+                if (!tmp.renameTo(target)) {
+                    tmp.copyTo(target, overwrite = true)
+                    tmp.delete()
+                }
+                return target
+            } catch (_: Throwable) {
+            } finally {
+                try { conn?.disconnect() } catch (_: Throwable) {}
+            }
+        }
+        return null
+    }
+
+    /** 同步抓一段（预热用），最多等 5 秒 */
+    fun prefetchNow(a: MainActivity, text: String) {
+        if (cached(a, text) != null) return
+        fetch(a, text, 5000)
+    }
+
     /** 这段文字有没有现成的录音 */
     fun cached(a: MainActivity, text: String): File? {
         val f = cacheFile(a, text)

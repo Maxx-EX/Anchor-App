@@ -187,7 +187,8 @@ object ScreenDeck {
 
         val sub = buildString {
             if (Repo.phonOf(i).isNotEmpty()) append(Repo.phonOf(i))
-            if (Repo.posOf(i).isNotEmpty()) { if (isNotEmpty()) append("  "); append(Repo.posOf(i)) }
+            val pl = Repo.posLabel(i)
+            if (pl.isNotEmpty()) { if (isNotEmpty()) append("  "); append(pl) }
         }
         if (sub.isNotEmpty()) {
             val s = ui.tv(sub, 11.5f, pal.dim, mono = Repo.langId == "en")
@@ -221,7 +222,8 @@ object ScreenDeck {
         }
         val sub = buildString {
             if (Repo.phonOf(i).isNotEmpty()) append(Repo.phonOf(i))
-            if (Repo.posOf(i).isNotEmpty()) { if (isNotEmpty()) append("  ·  "); append(Repo.posOf(i)) }
+            val pl2 = Repo.posLabel(i)
+            if (pl2.isNotEmpty()) { if (isNotEmpty()) append("  ·  "); append(pl2) }
         }
         val sh = Sheet(a)
             .head("WORD · ${Repo.lv[i].uppercase()}", Repo.word[i], sub.ifEmpty { null })

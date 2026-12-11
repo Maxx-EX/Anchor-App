@@ -9,6 +9,7 @@ import os
 import sys
 import json
 import hashlib
+import re
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import anp
@@ -38,6 +39,45 @@ PACKS_META = [
 # tsv 列序 → JSON 键（x 是内部扩展列，一般不出现）
 COLS = ["level", "w", "ph", "pos", "m", "e", "ec", "p", "x"]
 
+
+
+POS_RE = re.compile(r'^(?:(?:a|n|v|ad|adj|adv|prep|conj|pron|num|art|int|vt|vi|aux|abbr|pl|suf|pref)\.\s*)+', re.I)
+
+
+def clean_tsv(raw):
+    """把释义里的词性前缀（a. / n. / vt. 之类）剥出来放回 pos 列，
+    顺手把「variant of X」这种没法当选项的释义改成能读的说法。"""
+    out = []
+    for line in raw.decode("utf-8").splitlines():
+        if not line.strip():
+            continue
+        f = line.split("\t")
+        f += [""] * (9 - len(f))
+        mean = f[4]
+        pos = f[3]
+        m = POS_RE.match(mean)
+        if m:
+            tag = m.group(0).strip().rstrip(".").lower()
+            mean = mean[m.end():]
+            if not pos.strip():
+                pos = tag
+        mean = re.sub(r"\s+", " ", mean).strip()
+        low = mean.lower()
+        if low.startswith("variant of "):
+            head = mean[len("variant of "):].split(";")[0].strip()
+            mean = "同「%s」" % head
+        elif low.startswith("erhua variant of "):
+            head = mean[len("erhua variant of "):].split(";")[0].strip()
+            mean = "同「%s」（儿化）" % head
+        f[3] = pos
+        f[4] = mean
+        out.append("\t".join(f))
+    return ("\n".join(out) + "\n").encode("utf-8")
+
+
+def cleaned(path):
+    raw = open(path, "rb").read()
+    return clean_tsv(raw)
 
 def lines_of(path):
     try:
@@ -90,16 +130,16 @@ def main():
     os.makedirs(PACK_JSON, exist_ok=True)
     manifest = {
         "app": {
-            "versionCode": 19,
-            "versionName": "1.12.0",
+            "versionCode": 21,
+            "versionName": "1.13.0",
             "updated": UPDATED,
-            "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.12.0/Anchor-v1.12.0.apk",
+            "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.13.0/Anchor-v1.13.0.apk",
             "mirrors": [
-                "https://ghfast.top/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.12.0/Anchor-v1.12.0.apk",
-                "https://gh-proxy.com/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.12.0/Anchor-v1.12.0.apk",
-                "https://ghproxy.net/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.12.0/Anchor-v1.12.0.apk"
+                "https://ghfast.top/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.13.0/Anchor-v1.13.0.apk",
+                "https://gh-proxy.com/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.13.0/Anchor-v1.13.0.apk",
+                "https://ghproxy.net/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.13.0/Anchor-v1.13.0.apk"
             ],
-            "notes": "随包真人读音 3400 词 + 学习页可滚动",
+            "notes": "干扰项按词性挑、释义清洗、设置里一键预热",
         },
         "schema": SCHEMA,
         "packs": [],
@@ -107,7 +147,7 @@ def main():
 
     for name, lang in (("words", "en"), ("words_ja", "ja"), ("words_zh", "zh")):
         src = os.path.join(PLAIN, name + ".tsv")
-        raw = open(src, "rb").read()
+        raw = cleaned(src)
         blob = anp.pack(raw, LANG[lang], 0, BASE_VER)
         open(os.path.join(ASSETS, name + ".anp"), "wb").write(blob)
         print("base %-9s %8.2f MB -> %8.2f MB  %d 词" % (
@@ -123,7 +163,8 @@ def main():
         if not os.path.exists(src):
             print("跳过", pid)
             continue
-        words = tsv_to_words(src)
+        open(src + ".clean", "wb").write(cleaned(src))
+        words = tsv_to_words(src + ".clean")
         text = pack_payload(pid, lang, title, note, ver, words)
         raw = text.encode("utf-8")
 

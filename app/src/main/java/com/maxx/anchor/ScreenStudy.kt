@@ -178,6 +178,11 @@ object ScreenStudy {
                 else -> cloze(i)
             }
 
+            // 词一露面就把它的真人录音悄悄抓下来，等手指按下去已经在了
+            try {
+                if (Pref.voiceSrc != 2) Speech.prefetch(a, wordOf(i))
+            } catch (_: Throwable) {}
+
             // 认、用 两个通道把词先读一遍，耳朵先记住形状
             if (Pref.autoSpeak && Pref.voice && (Study.channel == 0 || Study.channel == 3)) {
                 val w = wordOf(i)
@@ -229,9 +234,10 @@ object ScreenStudy {
 
             val sub = buildString {
                 if (!reverse && Repo.phonOf(i).isNotEmpty()) append(Repo.phonOf(i))
-                if (Repo.posOf(i).isNotEmpty()) {
+                val pl = Repo.posLabel(i)
+                if (pl.isNotEmpty()) {
                     if (isNotEmpty()) append("   ")
-                    append(Repo.posOf(i))
+                    append(pl)
                 }
             }
             body.addView(promptCard(if (reverse) gloss else Repo.word[i], sub, !reverse))
@@ -279,10 +285,21 @@ object ScreenStudy {
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(38f)))
         }
 
+        /** 词性归一：n./v./a. 各自一类，选干扰项时同类别优先，选项才像同一道题 */
+        private fun posKey(i: Int): String {
+            val p = Repo.posOf(i).lowercase()
+            if (p.isEmpty()) return ""
+            return when {
+                p.startsWith("adj") || p.startsWith("adv") || p == "a" || p.startsWith("ad") -> "a"
+                p.startsWith("n") -> "n"
+                p.startsWith("v") -> "v"
+                else -> p.take(2)
+            }
+        }
+
         /**
-         * 干扰项：先按长度接近挑（短词配短词，长释义配长释义），
-         * 太长的、重复的、跟答案一样的都剔掉；挑不满再放宽一轮。
-         * 之前直接随机全库取，才会出现“胃蛋白酶原”这种离谱选项。
+         * 干扰项：同词性 > 长度接近 > 同一层（阶段）优先。
+         * 之前只看长度、全库随机抽，才会在 “face” 下面蹦出「城邦」「构象的」。
          */
         private fun pickOptions(i: Int, answer: String, text: (Int) -> String): List<String> {
             val out = ArrayList<String>(4)
@@ -290,26 +307,45 @@ object ScreenStudy {
             val seen = HashSet<String>()
             seen.add(answer)
             val ansLen = answer.length
+            val myPos = posKey(i)
+            val myStage = Repo.stageOf.getOrElse(i) { -1 }
+            val zhLike = Repo.langId == "zh" || Repo.langId == "ja"
 
-            fun take(idx: Int, slack: Int, cap: Int): Boolean {
+            fun ok(idx: Int, m: String, slack: Int, cap: Int): Boolean {
                 if (idx == i) return false
-                val m = text(idx)
                 if (m.isEmpty() || m.length > cap) return false
                 if (Math.abs(m.length - ansLen) > slack) return false
-                if (!seen.add(m)) return false
-                out.add(m)
-                return true
+                if (zhLike && (m.contains(answer) || answer.contains(m))) return false
+                return seen.add(m)
             }
 
-            var guard = 0
-            while (out.size < 4 && guard < 400) {
-                guard++
-                take((Math.random() * Repo.n).toInt(), Math.max(6, ansLen / 2), 24)
+            fun take(idx: Int, slack: Int, cap: Int) {
+                val m = text(idx)
+                if (ok(idx, m, slack, cap)) out.add(m)
             }
-            guard = 0
-            while (out.size < 4 && guard < 400) {
-                guard++
-                take((Math.random() * Repo.n).toInt(), 9999, 36)
+
+            /* 一轮比一轮松：同词性同长度 → 同词性 → 同长度 → 随便 */
+            val tiers = arrayOf(
+                Triple(1, Math.max(3, ansLen / 4), 26),
+                Triple(2, Math.max(6, ansLen / 2), 30),
+                Triple(0, Math.max(6, ansLen / 2), 30),
+                Triple(0, 9999, 40)
+            )
+            for ((posStrict, slack, cap) in tiers) {
+                var guard = 0
+                while (out.size < 4 && guard < 900) {
+                    guard++
+                    var idx = (Math.random() * Repo.n).toInt()
+                    // 七成从当前阶段里挑，剩下的才撒到全库，避免选项跨度太大
+                    if (Math.random() < 0.7 && myStage >= 0) {
+                        val pool = Repo.stageFilter()
+                        if (pool.isNotEmpty()) idx = pool[(Math.random() * pool.size).toInt()]
+                    }
+                    if (posStrict == 1 && myPos.isNotEmpty() && posKey(idx) != myPos) continue
+                    if (posStrict == 2 && myPos.isNotEmpty() && posKey(idx) != myPos) continue
+                    take(idx, slack, cap)
+                }
+                if (out.size >= 4) break
             }
             return out.shuffled()
         }

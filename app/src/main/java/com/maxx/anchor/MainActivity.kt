@@ -460,9 +460,16 @@ class MainActivity : Activity() {
                     Speech.playCached(this, human)
                     return
                 }
+                // 没有随包真人：先给网络 900ms，抢到就放真人；抢不到才用合成的
                 if (OfflineTts.available(this)) {
+                    val waiting = try {
+                        Speech.playWait(this, text, 900) {
+                            OfflineTts.speak(this, text)
+                            try { Speech.prefetch(this, text) } catch (_: Throwable) {}
+                        }
+                    } catch (_: Throwable) { false }
+                    if (waiting) return
                     OfflineTts.speak(this, text)
-                    try { Speech.prefetch(this, text) } catch (_: Throwable) {}
                     return
                 }
                 val taken = try { Speech.play(this, text) { speakLocal(text) } } catch (_: Throwable) { false }

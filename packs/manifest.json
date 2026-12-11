@@ -1,15 +1,15 @@
 {
   "app": {
-    "versionCode": 19,
-    "versionName": "1.12.0",
+    "versionCode": 21,
+    "versionName": "1.13.0",
     "updated": "2026-12-10",
-    "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.12.0/Anchor-v1.12.0.apk",
+    "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.13.0/Anchor-v1.13.0.apk",
     "mirrors": [
-      "https://ghfast.top/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.12.0/Anchor-v1.12.0.apk",
-      "https://gh-proxy.com/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.12.0/Anchor-v1.12.0.apk",
-      "https://ghproxy.net/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.12.0/Anchor-v1.12.0.apk"
+      "https://ghfast.top/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.13.0/Anchor-v1.13.0.apk",
+      "https://gh-proxy.com/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.13.0/Anchor-v1.13.0.apk",
+      "https://ghproxy.net/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.13.0/Anchor-v1.13.0.apk"
     ],
-    "notes": "随包真人读音 3400 词 + 学习页可滚动"
+    "notes": "干扰项按词性挑、释义清洗、设置里一键预热"
   },
   "schema": 1,
   "packs": [
@@ -104,12 +104,12 @@
       "note": "39 条 · 给外国朋友的中文扩展",
       "file": "zh-hsk3.anp",
       "version": 3,
-      "size": 5521,
-      "crc": 665634732,
+      "size": 5443,
+      "crc": 1161066376,
       "words": 39,
       "fmt": "json",
       "schema": 1,
-      "sha256": "01c816113349ea9b"
+      "sha256": "fa9a3ae0459f3ca9"
     }
   ]
 }
