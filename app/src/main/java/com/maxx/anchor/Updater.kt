@@ -95,10 +95,7 @@ object Updater {
                         if (u.startsWith("http")) ms.add(u)
                     }
                 }
-                if (latestName.isNotEmpty()) {
-                    // jsDelivr 走 tag，国内通常比 GitHub 快一档
-                    ms.add(0, "https://cdn.jsdelivr.net/gh/Maxx-EX/Anchor-App@v$latestName/release/Anchor-v$latestName.apk")
-                }
+                // 注意：release/*.apk 没进仓库（.gitignore 挡了），jsDelivr 只能拿词包，拿不了 APK
                 ms.add(apkUrl)
                 for (m in mirrors(apkUrl)) if (ms.size < 6) ms.add(m)
                 sources = ms.distinct()
