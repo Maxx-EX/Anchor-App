@@ -1,15 +1,15 @@
 {
   "app": {
-    "versionCode": 14,
-    "versionName": "1.9.4",
+    "versionCode": 15,
+    "versionName": "1.10.0",
     "updated": "2026-12-10",
-    "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.9.4/Anchor-v1.9.4.apk",
+    "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.10.0/Anchor-v1.10.0.apk",
     "mirrors": [
-      "https://ghfast.top/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.9.4/Anchor-v1.9.4.apk",
-      "https://gh-proxy.com/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.9.4/Anchor-v1.9.4.apk",
-      "https://ghproxy.net/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.9.4/Anchor-v1.9.4.apk"
+      "https://ghfast.top/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.10.0/Anchor-v1.10.0.apk",
+      "https://gh-proxy.com/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.10.0/Anchor-v1.10.0.apk",
+      "https://ghproxy.net/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.10.0/Anchor-v1.10.0.apk"
     ],
-    "notes": "女声朗读更自然、更新走镜像并支持续传、界面细节重做"
+    "notes": "女声重调、四路并发下载、连击与基础阶段减负"
   },
   "schema": 1,
   "packs": [

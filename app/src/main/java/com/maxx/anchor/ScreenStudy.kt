@@ -29,6 +29,8 @@ object Study {
     var wrong = 0
     var building = false
     var roundStart = 0L
+    var combo = 0
+    var bestCombo = 0
     val wrongIds = ArrayList<Int>()
 
     fun reset() {
@@ -36,6 +38,8 @@ object Study {
         hintUsed = false; right = 0; wrong = 0; building = false
         wrongIds.clear()
         roundStart = 0L
+        combo = 0
+        bestCombo = 0
     }
 }
 
@@ -113,6 +117,8 @@ object ScreenStudy {
                     Study.right = 0
                     Study.wrong = 0
                     Study.wrongIds.clear()
+                    Study.combo = 0
+                    Study.bestCombo = 0
                     Study.roundStart = System.currentTimeMillis()
                     if (Study.queue.isEmpty()) summary() else render()
                 }
@@ -128,6 +134,10 @@ object ScreenStudy {
             Study.hintUsed = false
             val now = System.currentTimeMillis()
             Study.channel = NativeCore.pickChannel(i, (now / 60000L).toInt())
+            // 小学、初中这两层先别上「拼」和「用」：基础和兴趣比默写重要
+            if ((Repo.stageId == "p" || Repo.stageId == "j") && Study.channel >= 2) {
+                Study.channel = if (Study.channel == 2) 1 else 0
+            }
             Study.startAt = now
 
             val top = LinearLayout(a)
@@ -135,6 +145,17 @@ object ScreenStudy {
             top.gravity = Gravity.CENTER_VERTICAL
             top.addView(ui.label("${Study.pos + 1} / ${Study.queue.size}", pal.dim),
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            if (Study.combo >= 2) {
+                val cb = ui.pill("COMBO ×${Study.combo}", pal.pink)
+                cb.scaleX = 0.6f
+                cb.scaleY = 0.6f
+                cb.animate().scaleX(1f).scaleY(1f).setDuration(260)
+                    .setInterpolator(android.view.animation.OvershootInterpolator(2.4f)).start()
+                val clp = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                clp.rightMargin = ui.dp(8f)
+                top.addView(cb, clp)
+            }
             top.addView(ui.pill(channelName(Study.channel), pal.accent))
             body.addView(top)
             body.addView(ui.space(8f))
@@ -147,6 +168,12 @@ object ScreenStudy {
                 1 -> typeIn(i, hint = true)
                 2 -> typeIn(i, hint = false)
                 else -> cloze(i)
+            }
+
+            // 认、用 两个通道把词先读一遍，耳朵先记住形状
+            if (Pref.autoSpeak && Pref.voice && (Study.channel == 0 || Study.channel == 3)) {
+                val w = wordOf(i)
+                body.postDelayed({ try { a.speak(w) } catch (_: Throwable) {} }, 260)
             }
 
             // 换题的时候整块往上浮一点，眼睛能跟得上
@@ -374,6 +401,12 @@ object ScreenStudy {
             } catch (_: Throwable) {
             }
             val ok = score >= 0.6f
+            if (ok) {
+                Study.combo++
+                if (Study.combo > Study.bestCombo) Study.bestCombo = Study.combo
+            } else {
+                Study.combo = 0
+            }
             if (!ok && !Study.wrongIds.contains(i)) Study.wrongIds.add(i)
             Repo.logAnswer(i, Study.channel, ok)
             if (ok) Study.right++ else Study.wrong++
@@ -449,6 +482,10 @@ object ScreenStudy {
                 "对 ${Study.right} · 错 ${Study.wrong} · 用时 ${if (mins < 1) "不到 1" else "$mins"} 分钟",
                 12.5f, pal.dim
             ))
+            if (Study.bestCombo >= 2) {
+                c.addView(ui.space(6f))
+                c.addView(ui.tv("最长连对 ${Study.bestCombo} 个 ✦", 12.5f, pal.pink, bold = true))
+            }
             c.addView(ui.space(12f))
             c.addView(ui.bar(rate / 100f, pal.accent), LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(5f)))

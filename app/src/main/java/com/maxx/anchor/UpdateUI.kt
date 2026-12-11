@@ -35,8 +35,13 @@ object UpdateUI {
 
         val btn = ui.primary("立即更新") {}
         val later = ui.ghost("稍后") {
-            Pref.skipUpdate = Updater.latestName
-            Pref.save(a)
+            if (Updater.state == Updater.DOWNLOADING) {
+                Updater.cancel()
+                a.toast("不下了")
+            } else {
+                Pref.skipUpdate = Updater.latestName
+                Pref.save(a)
+            }
             sh.dismiss()
         }
 
@@ -98,6 +103,7 @@ object UpdateUI {
                     notesTv.text = Updater.notes.ifEmpty { "这次更新了什么，release 页里写着。" }
                     btn.text = "立即更新"
                     btn.alpha = 1f
+                    later.text = "稍后"
                     pb.visibility = View.GONE
                     statusTv.visibility = View.GONE
                 }
@@ -122,6 +128,7 @@ object UpdateUI {
                     }
                     btn.text = "下载中…"
                     btn.alpha = 0.5f
+                    later.text = "取消下载"
                 }
                 Updater.READY -> {
                     titleTv.text = "包下好了"
@@ -160,6 +167,7 @@ object UpdateUI {
                     notesTv.text = "点下面问一下服务器。"
                     btn.text = "检查更新"
                     btn.alpha = 1f
+                    later.text = "稍后"
                 }
             }
         }

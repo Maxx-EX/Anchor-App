@@ -159,10 +159,20 @@ object ScreenSettings {
             a.open(4)
         })
         paceCard.addView(ui.divider())
-        paceCard.addView(stepper(a, "音色", if (Pref.voiceFemale) "女声" else "原声") {
-            Pref.voiceFemale = !Pref.voiceFemale
+        paceCard.addView(stepper(a, "女声风格", when (Pref.voiceStyle) {
+            1 -> "元气"
+            2 -> "沉稳"
+            else -> "温柔"
+        }) {
+            Pref.voiceStyle = (Pref.voiceStyle + 1) % 3
             Pref.save(a)
             a.speak(sampleLine())
+            a.open(4)
+        })
+        paceCard.addView(ui.divider())
+        paceCard.addView(stepper(a, "自动读新词", if (Pref.autoSpeak) "开" else "关") {
+            Pref.autoSpeak = !Pref.autoSpeak
+            Pref.save(a)
             a.open(4)
         })
         paceCard.addView(ui.divider())

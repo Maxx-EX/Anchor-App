@@ -67,12 +67,12 @@ object Updater {
             done(false); return
         }
         state = CHECKING
-        Remote.fetch(PackCatalog.BASE + "manifest.json") { bytes, e ->
+        fetchManifest { bytes ->
             if (bytes == null) {
-                err = e ?: "连不上"
+                err = "连不上，检查下网络"
                 state = FAILED
                 done(false)
-                return@fetch
+                return@fetchManifest
             }
             try {
                 val app = org.json.JSONObject(String(bytes, Charsets.UTF_8)).optJSONObject("app")
@@ -80,7 +80,7 @@ object Updater {
                     err = "清单里没有 app 段"
                     state = FAILED
                     done(false)
-                    return@fetch
+                    return@fetchManifest
                 }
                 latestCode = app.optInt("versionCode", 0)
                 latestName = app.optString("versionName", "")
@@ -112,6 +112,72 @@ object Updater {
         }
     }
 
+    /** 清单优先 raw，超时或 404 就换 jsDelivr（国内通常更快） */
+    private fun fetchManifest(done: (ByteArray?) -> Unit) {
+        val urls = arrayOf(
+            PackCatalog.BASE + "manifest.json",
+            "https://cdn.jsdelivr.net/gh/Maxx-EX/Anchor-App@main/packs/manifest.json"
+        )
+        Thread {
+            for (u in urls) {
+                var got: ByteArray? = null
+                val latch = java.util.concurrent.CountDownLatch(1)
+                Remote.fetch(u) { b, _ -> got = b; latch.countDown() }
+                try { latch.await(14, java.util.concurrent.TimeUnit.SECONDS) } catch (_: Throwable) {}
+                if (got != null) { done(got); return@Thread }
+            }
+            done(null)
+        }.start()
+    }
+
+    /**
+     * 几个镜像先各拉 96 KB 测一下，快的排前面。
+     * 直连 GitHub 在国内有时只有几十 KB/s，测速比盲试省事。
+     */
+    private fun orderBySpeed(list: List<String>): List<String> {
+        if (list.size <= 1) return list
+        val scored = java.util.Collections.synchronizedList(ArrayList<Pair<String, Long>>())
+        val latch = java.util.concurrent.CountDownLatch(list.size)
+        for (u in list) {
+            Thread {
+                var bytes = 0L
+                var spent = 1L
+                var conn: HttpURLConnection? = null
+                try {
+                    val t0 = System.currentTimeMillis()
+                    conn = (URL(u).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 4000
+                        readTimeout = 4500
+                        instanceFollowRedirects = true
+                        setRequestProperty("Range", "bytes=0-98303")
+                        setRequestProperty("User-Agent", "AnchorApp-probe")
+                    }
+                    if (conn.responseCode in 200..299) {
+                        val buf = ByteArray(16384)
+                        var total = 0L
+                        conn.inputStream.use { ins ->
+                            while (total < 98304) {
+                                val r = ins.read(buf)
+                                if (r <= 0) break
+                                total += r
+                            }
+                        }
+                        bytes = total
+                    }
+                    spent = (System.currentTimeMillis() - t0).coerceAtLeast(1L)
+                } catch (_: Throwable) {
+                } finally {
+                    try { conn?.disconnect() } catch (_: Throwable) {}
+                    scored.add(u to (bytes * 1000L / spent))
+                    latch.countDown()
+                }
+            }.start()
+        }
+        try { latch.await(8, java.util.concurrent.TimeUnit.SECONDS) } catch (_: Throwable) {}
+        val ok = scored.filter { it.second > 0 }.sortedByDescending { it.second }.map { it.first }
+        return if (ok.isEmpty()) list else ok + list.filter { it !in ok }
+    }
+
     private fun fallbackUrl(v: String): String =
         if (v.isEmpty()) "" else
             "https://github.com/Maxx-EX/Anchor-App/releases/download/v$v/Anchor-v$v.apk"
@@ -122,6 +188,128 @@ object Updater {
         "https://gh-proxy.com/$u",
         "https://ghproxy.net/$u"
     )
+
+    /**
+     * 四路并发抓同一个 URL，每路一个 Range。
+     * GitHub 单连接在国内常被压到几百 KB/s，四路加起来能到几 MB/s。
+     * 不支持 Range 或有一段没抓全就整个放弃，退回单流下载。
+     */
+    private fun parallelGet(
+        src: String, dir: File, out: File, threads: Int, onTick: (Float) -> Unit
+    ): Boolean {
+        var size = 0L
+        var conn: HttpURLConnection? = null
+        try {
+            conn = (URL(src).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 8000
+                readTimeout = 12000
+                instanceFollowRedirects = true
+                setRequestProperty("User-Agent", "AnchorApp-updater")
+                setRequestProperty("Range", "bytes=0-0")
+            }
+            val code = conn.responseCode
+            if (code == 206) {
+                val cr = conn.getHeaderField("Content-Range") ?: ""
+                size = cr.substringAfterLast('/', "0").toLongOrNull() ?: 0L
+            } else if (code == 200) {
+                size = conn.contentLength.toLong()
+            }
+        } catch (_: Throwable) {
+        } finally {
+            try { conn?.disconnect() } catch (_: Throwable) {}
+        }
+        if (size < 2L * 1024 * 1024) return false
+
+        total = size
+        totalBytes = size
+        received = 0
+        gotBytes = 0
+        progress = 0f
+        val got = java.util.concurrent.atomic.AtomicLong(0)
+        val bad = java.util.concurrent.atomic.AtomicInteger(0)
+        val latch = java.util.concurrent.CountDownLatch(threads)
+        val parts = arrayOfNulls<File>(threads)
+        val t0 = System.currentTimeMillis()
+        for (k in 0 until threads) {
+            val from = size * k / threads
+            val to = size * (k + 1) / threads - 1
+            Thread {
+                val pf = File(dir, "chunk$k")
+                parts[k] = pf
+                var c: HttpURLConnection? = null
+                try {
+                    c = (URL(src).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 8000
+                        readTimeout = 18000
+                        instanceFollowRedirects = true
+                        setRequestProperty("User-Agent", "AnchorApp-updater")
+                        setRequestProperty("Range", "bytes=$from-$to")
+                    }
+                    if (c.responseCode != 206) throw java.io.IOException("no-range")
+                    var lastT = System.currentTimeMillis()
+                    var lastB = got.get()
+                    c.inputStream.use { ins ->
+                        FileOutputStream(pf).use { fos ->
+                            val buf = ByteArray(64 * 1024)
+                            while (true) {
+                                if (cancelled) throw java.io.IOException("cancelled")
+                                val r = ins.read(buf)
+                                if (r <= 0) break
+                                fos.write(buf, 0, r)
+                                val now0 = got.addAndGet(r.toLong())
+                                val nowT = System.currentTimeMillis()
+                                if (nowT - lastT >= 300) {
+                                    speed = (now0 - lastB) * 1000L / (nowT - lastT)
+                                    speedKbps = (speed / 1024L).toInt()
+                                    lastT = nowT
+                                    lastB = now0
+                                    received = now0
+                                    gotBytes = now0
+                                    progress = (now0.toFloat() / size).coerceIn(0f, 1f)
+                                    onTick(progress)
+                                }
+                            }
+                        }
+                    }
+                    val want = to - from + 1
+                    if (pf.length() != want) throw java.io.IOException("short")
+                } catch (_: Throwable) {
+                    bad.incrementAndGet()
+                } finally {
+                    try { c?.disconnect() } catch (_: Throwable) {}
+                    latch.countDown()
+                }
+            }.start()
+        }
+        try { latch.await(300, java.util.concurrent.TimeUnit.SECONDS) } catch (_: Throwable) {}
+        if (cancelled || bad.get() > 0 || parts.any { it == null || !it.exists() }) {
+            parts.forEach { try { it?.delete() } catch (_: Throwable) {} }
+            return false
+        }
+        try {
+            if (out.exists()) out.delete()
+            FileOutputStream(out).use { fos ->
+                for (pf in parts) {
+                    pf!!.inputStream().use { it.copyTo(fos) }
+                }
+            }
+            parts.forEach { try { it?.delete() } catch (_: Throwable) {} }
+        } catch (_: Throwable) {
+            try { out.delete() } catch (_: Throwable) {}
+            return false
+        }
+        if (out.length() != size) {
+            try { out.delete() } catch (_: Throwable) {}
+            return false
+        }
+        received = size
+        gotBytes = size
+        totalBytes = size
+        progress = 1f
+        speed = 0
+        speedKbps = ((size * 1000L / (System.currentTimeMillis() - t0).coerceAtLeast(1L)) / 1024L).toInt()
+        return true
+    }
 
     fun cancel() {
         cancelled = true
@@ -156,8 +344,19 @@ object Updater {
             dir.listFiles()?.forEach {
                 if (it.name.endsWith(".apk") && it.name != out.name) it.delete()
             }
-            val list = (sources + url).filter { it.startsWith("http") }.distinct()
+            val raw = (sources + url).filter { it.startsWith("http") }.distinct()
+            val list = orderBySpeed(raw)
             var lastErr = ""
+            // 先按最快的源四路并发；不行再一路一路往下退
+            for (fast in list.take(2)) {
+                if (cancelled) break
+                if (parallelGet(fast, dir, out, 4, onTick)) {
+                    file = out
+                    state = READY
+                    done(out, null)
+                    return@Thread
+                }
+            }
             for (src in list) {
                 if (cancelled) break
                 var conn: HttpURLConnection? = null

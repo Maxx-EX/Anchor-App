@@ -103,10 +103,15 @@ class MainActivity : Activity() {
                     else -> 0
                 }
                 if (v.locale.country.equals(want.country, true)) sc += 40
-                if (tag.contains("female") || tag.contains("woman") || tag.contains("jaa") ||
-                    tag.contains("kyuri") || tag.contains("nanami")) sc += 60
-                if (tag.contains("male") && !tag.contains("female")) sc -= 90
-                if (v.isNetworkConnectionRequired) sc += 10   // 神经音色通常更好听
+                // 女声优先：Google 那套名字里带 sfg / fis / htm 的基本都是女声
+                val female = tag.contains("female") || tag.contains("woman") ||
+                    tag.contains("girl") || tag.contains("sfg") || tag.contains("fis") ||
+                    tag.contains("kyuri") || tag.contains("nanami") ||
+                    tag.contains("htm") || tag.contains("ccc")
+                if (female) sc += 160
+                if (tag.contains("male") && !tag.contains("female")) sc -= 200
+                // 本地音色先说得出话，在线的音质好但没网就哑了，稍微让本地占点便宜
+                if (!v.isNetworkConnectionRequired) sc += 24
                 if (!v.features.isNullOrEmpty()) {
                     if (v.features.contains("notInstalled")) sc -= 60
                 }
@@ -115,14 +120,9 @@ class MainActivity : Activity() {
         } catch (_: Throwable) {
         }
         try {
-            if (picked != null) {
-                t.voice = picked
-                t.setPitch(if (Pref.voiceFemale) 1.06f else 1.0f)
-            } else {
-                t.language = want
-                t.setPitch(if (Pref.voiceFemale) 1.14f else 1.0f)
-            }
-            t.setSpeechRate((Pref.speechRate / 100f).coerceIn(0.6f, 1.5f))
+            if (picked != null) t.voice = picked else t.language = want
+            t.setPitch(pitchOf())
+            t.setSpeechRate(rateOf())
             voiceLang = Repo.langId
         } catch (_: Throwable) {
         }
@@ -155,7 +155,8 @@ class MainActivity : Activity() {
         if (Updater.state != Updater.IDLE) return
         Updater.check(this) {
             runOnUiThread {
-                if (Updater.state == Updater.AVAILABLE) UpdateUI.open(this)
+                if (Updater.state == Updater.AVAILABLE &&
+                    Updater.latestName != Pref.skipUpdate) UpdateUI.open(this)
             }
         }
     }
@@ -386,13 +387,31 @@ class MainActivity : Activity() {
         Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
     }
 
+    /** 三档女声，靠音高和语速拉开差别，都在女声区间里 */
+    fun pitchOf(): Float = when (Pref.voiceStyle) {
+        1 -> 1.14f
+        2 -> 0.98f
+        else -> 1.04f
+    }
+
+    fun rateOf(): Float {
+        val base = when (Pref.voiceStyle) {
+            1 -> 1.04f
+            2 -> 0.88f
+            else -> 0.94f
+        }
+        return (base * Pref.speechRate / 100f).coerceIn(0.55f, 1.4f)
+    }
+
     fun speak(text: String) {
         if (!Pref.voice) return
         try {
             val t = tts ?: return
             if (voiceLang != Repo.langId) applyVoice(t)
-            t.setSpeechRate((Pref.speechRate / 100f).coerceIn(0.6f, 1.5f))
-            t.setPitch(if (Pref.voiceFemale) 1.06f else 1.0f)
+            // 短句稍微慢一点更像人说话；成句按正常速度
+            val long = text.length > 18 || text.any { it == '。' || it == '.' || it == '，' }
+            t.setSpeechRate((rateOf() * if (long) 1.02f else 0.95f).coerceIn(0.55f, 1.4f))
+            t.setPitch(pitchOf())
             val args = android.os.Bundle()
             args.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1f)
             t.speak(text, TextToSpeech.QUEUE_FLUSH, args, "anchor-" + System.nanoTime())
