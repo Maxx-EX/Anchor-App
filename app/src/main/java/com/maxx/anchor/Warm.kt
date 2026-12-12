@@ -42,7 +42,7 @@ object Warm {
                 a.runOnUiThread { onUpdate() }
 
                 val pool = Repo.stageFilter()
-                total = minOf(pool.size, 800)
+                total = minOf(pool.size, 1500)
                 if (total <= 0) {
                     pct = 100
                     label = "没有可预热的词"
@@ -72,7 +72,7 @@ object Warm {
                 a.runOnUiThread { onUpdate() }
 
                 /* ③ 没覆盖的词，联网补；限 150 个，别把人流量吃干净 */
-                val limit = minOf(needOnline.size, 150)
+                val limit = minOf(needOnline.size, 300)
                 if (limit > 0) {
                     val cur = AtomicInteger(0)
                     val threads = ArrayList<Thread>()

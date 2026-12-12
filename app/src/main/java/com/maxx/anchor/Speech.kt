@@ -217,7 +217,16 @@ object Speech {
         return true
     }
 
-    private fun start(a: MainActivity, f: File, fallback: () -> Unit) {
+    /** 慢速再念一遍（0.7 倍），听力跟不上的时候按一下长按 */
+    fun slow(a: MainActivity, text: String): Boolean {
+        val f = cached(a, text) ?: VoicePack.file(a, Repo.langId, text) ?: return false
+        startAt(a, f, 0.7f) {}
+        return true
+    }
+
+    private fun start(a: MainActivity, f: File, fallback: () -> Unit) = startAt(a, f, 1f, fallback)
+
+    private fun startAt(a: MainActivity, f: File, speed: Float, fallback: () -> Unit) {
         try {
             mp?.release()
             val p = MediaPlayer()
@@ -228,6 +237,12 @@ object Speech {
                 fallback(); true
             }
             p.prepare()
+            if (speed != 1f) {
+                try {
+                    p.playbackParams = p.playbackParams.setSpeed(speed)
+                } catch (_: Throwable) {
+                }
+            }
             p.start()
             mp = p
             trim(a)

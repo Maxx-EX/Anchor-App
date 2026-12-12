@@ -184,7 +184,20 @@ object ScreenStudy {
 
             // 词一露面就把它的真人录音悄悄抓下来，等手指按下去已经在了
             try {
-                if (Pref.voiceSrc != 2) Speech.prefetch(a, wordOf(i))
+                if (Pref.voiceSrc != 2) {
+                    Speech.prefetch(a, wordOf(i))
+                    // 顺手把后面两个词的读音也备好，连着答的时候不用等
+                    var n = 0
+                    var k = Study.pos + 1
+                    while (n < 2 && k < Study.queue.size) {
+                        val w = Repo.word[Study.queue[k]]
+                        if (w.isNotEmpty()) {
+                            Speech.prefetch(a, w)
+                            n++
+                        }
+                        k++
+                    }
+                }
             } catch (_: Throwable) {}
 
             // 认、用 两个通道把词先读一遍，耳朵先记住形状
@@ -224,6 +237,11 @@ object ScreenStudy {
                 val row = LinearLayout(a)
                 row.gravity = Gravity.CENTER
                 val spk = ui.ghost("◍ 朗读") { a.speak(wordOf(Study.idx)) }
+                spk.setOnLongClickListener {
+                    a.speakSlow(wordOf(Study.idx))
+                    a.toast("慢速再念一遍")
+                    true
+                }
                 row.addView(spk, LinearLayout.LayoutParams(ui.dp(96f), ui.dp(34f)))
                 c.addView(row)
             }

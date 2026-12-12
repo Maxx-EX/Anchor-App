@@ -208,7 +208,7 @@ object ScreenSettings {
             when (Pref.voiceSrc) {
                 1 -> "在线女声 · 最自然，需联网"
                 2 -> "系统音色" + (if (Pref.voiceName.isNotEmpty()) "：" + Pref.voiceName.take(18) else "")
-                else -> "内置引擎 · 离线，电子女声"
+                else -> "内置引擎 · 真人优先，断网也能读"
             }, 11.5f, pal.dim))
         vr.addView(vl, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         vr.addView(ui.tv("›", 18f, pal.dim))
@@ -223,7 +223,7 @@ object ScreenSettings {
         val warmCard = ui.card(18f)
         val warmTitle = ui.tv("一键预热", 14.5f, pal.text, bold = true)
         val packed = try { VoicePack.count(a, Repo.langId) } catch (_: Throwable) { 0 }
-        val warmSub = ui.tv("随包真人：${packed} 条。点一下把当前阶段的也备到本地（最多 800 词），之后朗读不会再冒合成音，也不等网络。",
+        val warmSub = ui.tv("随包真人：${packed} 条。点一下把当前阶段的词也备到本地（最多 1500 词），之后朗读不会再冒合成音，也不等网络。",
             11.5f, pal.dim)
         warmCard.addView(warmTitle)
         warmCard.addView(ui.space(6f))

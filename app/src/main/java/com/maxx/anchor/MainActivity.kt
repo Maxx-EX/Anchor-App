@@ -440,6 +440,13 @@ class MainActivity : Activity() {
         return (base * Pref.speechRate / 100f).coerceIn(0.55f, 1.4f)
     }
 
+    /** 长按朗读：慢速再来一遍，听不懂的时候用 */
+    fun speakSlow(text: String) {
+        try { Speech.stop() } catch (_: Throwable) {}
+        val ok = try { Speech.slow(this, text) } catch (_: Throwable) { false }
+        if (!ok) speak(text)
+    }
+
     fun speak(text: String) {
         if (!Pref.voice) return
         // 任何一次新的朗读，先把上一条掐掉

@@ -10,12 +10,14 @@ import urllib.parse
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "app", "src", "main", "assets", "voice")
+OUT = os.environ.get("VOICE_OUT") or os.path.join(ROOT, "app", "src", "main", "assets", "voice")
 
-EN_N = 1200
-ZH_N = 1200
+EN_N = 6200
+ZH_N = 3000
 JA_N5 = 700
-JA_N4 = 600
+JA_N4 = 770
+JA_N3 = 800
+JA_N2 = 700
 
 
 def key(word):
@@ -52,7 +54,7 @@ def pick_en():
 
 def pick_zh():
     out, seen = [], set()
-    for stage_ok in ("h1", "h2", "h3"):
+    for stage_ok in ("h1", "h2", "h3", "h4", "h5"):
         for c in rows("words_zh.tsv"):
             if len(c) < 2 or c[0] != stage_ok:
                 continue
@@ -97,6 +99,28 @@ def pick_ja():
             n4 += 1
             if n4 >= JA_N4:
                 break
+    n3 = 0
+    for c in rows("words_ja.tsv"):
+        if len(c) < 2 or c[0] != "n3":
+            continue
+        w = c[1].strip()
+        if w and w not in seen:
+            seen.add(w)
+            out.append(w)
+            n3 += 1
+            if n3 >= JA_N3:
+                break
+    n2 = 0
+    for c in rows("words_ja.tsv"):
+        if len(c) < 2 or c[0] != "n2":
+            continue
+        w = c[1].strip()
+        if w and w not in seen:
+            seen.add(w)
+            out.append(w)
+            n2 += 1
+            if n2 >= JA_N2:
+                break
     return out
 
 
@@ -111,7 +135,7 @@ def url_for(lang, word):
 
 def fetch(lang, word):
     dest = os.path.join(OUT, lang, key(word) + ".mp3")
-    if os.path.exists(dest) and os.path.getsize(dest) > 1200:
+    if os.path.exists(dest) and os.path.getsize(dest) > 600:
         return "skip"
     req = urllib.request.Request(url_for(lang, word),
                                  headers={"User-Agent": "Mozilla/5.0 (Linux; Android 13)"})
@@ -121,7 +145,7 @@ def fetch(lang, word):
                 if r.status != 200:
                     continue
                 data = r.read()
-            if len(data) < 1200:
+            if len(data) < 600:
                 continue
             os.makedirs(os.path.dirname(dest), exist_ok=True)
             tmp = dest + ".tmp"
@@ -135,9 +159,14 @@ def fetch(lang, word):
 
 
 def main():
-    jobs = [("en", w) for w in pick_en()] + \
-           [("zh", w) for w in pick_zh()] + \
-           [("ja", w) for w in pick_ja()]
+    only = [a for a in sys.argv[1:] if a]
+    jobs = []
+    if not only or "en" in only:
+        jobs += [("en", w) for w in pick_en()]
+    if not only or "zh" in only:
+        jobs += [("zh", w) for w in pick_zh()]
+    if not only or "ja" in only:
+        jobs += [("ja", w) for w in pick_ja()]
     print("jobs", len(jobs))
     q = queue.Queue()
     for j in jobs:
@@ -158,7 +187,7 @@ def main():
                 if done % 100 == 0:
                     print(done, stat, flush=True)
 
-    threads = [threading.Thread(target=worker) for _ in range(8)]
+    threads = [threading.Thread(target=worker) for _ in range(10)]
     for t in threads:
         t.start()
     for t in threads:

@@ -41,15 +41,15 @@ object VoicePack {
     fun file(ctx: Context, lang: String, text: String): File? {
         if (!has(ctx, lang, text)) return null
         val name = digest(text) + ".mp3"
-        val dir = File(ctx.cacheDir, "vp/$lang").apply { mkdirs() }
+        val dir = File(ctx.cacheDir, "vp5/$lang").apply { mkdirs() }
         val out = File(dir, name)
-        if (out.isFile && out.length() > 1200) return out
+        if (out.isFile && out.length() > 600) return out
         return try {
             val tmp = File(dir, name + ".tmp")
             ctx.assets.open("voice/$lang/$name").use { ins ->
                 tmp.outputStream().use { fos -> ins.copyTo(fos) }
             }
-            if (tmp.length() < 1200) {
+            if (tmp.length() < 600) {
                 tmp.delete()
                 null
             } else {
