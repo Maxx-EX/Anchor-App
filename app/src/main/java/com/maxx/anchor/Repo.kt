@@ -460,11 +460,26 @@ object Repo {
 
     val todayLog = ArrayList<Answer>()
 
+    private var logDirty = false
+    private var logWrites = 0
+
     fun logAnswer(idx: Int, ch: Int, ok: Boolean) {
         if (todayLog.size >= 4 && todayLog.last().idx == idx && todayLog.last().ok == ok) return
         todayLog.add(Answer(idx, ch, ok, System.currentTimeMillis()))
-        if (todayLog.size > 600) todayLog.removeAt(0)
-        Pref.p(ctx).edit().putString("log_$langId", encodeLog()).apply()
+        if (todayLog.size > 400) todayLog.removeAt(0)
+        logDirty = true
+        // 每道题都把整串流水写一遍太浪费，攒 8 题再落盘
+        if (++logWrites % 8 == 0) flushLog()
+    }
+
+    /** 把攒着的答题流水写下去；离开页面、切后台时也要调 */
+    fun flushLog() {
+        if (!logDirty) return
+        logDirty = false
+        try {
+            Pref.p(ctx).edit().putString("log_$langId", encodeLog()).apply()
+        } catch (_: Throwable) {
+        }
     }
 
     private fun encodeLog(): String =

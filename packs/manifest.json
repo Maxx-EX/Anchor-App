@@ -1,15 +1,15 @@
 {
   "app": {
-    "versionCode": 22,
-    "versionName": "1.13.1",
-    "updated": "2026-12-10",
-    "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.13.1/Anchor-v1.13.1.apk",
+    "versionCode": 24,
+    "versionName": "1.14.0",
+    "updated": "2026-12-12",
+    "apk": "https://github.com/Maxx-EX/Anchor-App/releases/download/v1.14.0/Anchor-v1.14.0.apk",
     "mirrors": [
-      "https://ghfast.top/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.13.1/Anchor-v1.13.1.apk",
-      "https://gh-proxy.com/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.13.1/Anchor-v1.13.1.apk",
-      "https://ghproxy.net/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.13.1/Anchor-v1.13.1.apk"
+      "https://ghfast.top/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.14.0/Anchor-v1.14.0.apk",
+      "https://gh-proxy.com/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.14.0/Anchor-v1.14.0.apk",
+      "https://ghproxy.net/https://github.com/Maxx-EX/Anchor-App/releases/download/v1.14.0/Anchor-v1.14.0.apk"
     ],
-    "notes": "日语真人读音补到 1833 条，预热上限 800 词"
+    "notes": "1.14.0：干扰项分层修正 · 无例句不再出「用」题 · 长释义自动缩字号 · 答题流水批量落盘 · 选项触感"
   },
   "schema": 1,
   "packs": [

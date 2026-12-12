@@ -518,12 +518,18 @@ class MainActivity : Activity() {
         super.onPause()
         try { Speech.stop() } catch (_: Throwable) {}
         try { OfflineTts.stop() } catch (_: Throwable) {}
-        if (Repo.ready) Repo.saveState()
+        if (Repo.ready) {
+            try { Repo.flushLog() } catch (_: Throwable) {}
+            Repo.saveState()
+        }
     }
 
     override fun onDestroy() {
         tts?.shutdown()
-        if (Repo.ready) Repo.saveState()
+        if (Repo.ready) {
+            try { Repo.flushLog() } catch (_: Throwable) {}
+            Repo.saveState()
+        }
         super.onDestroy()
     }
 }

@@ -146,6 +146,10 @@ object ScreenStudy {
             if ((Repo.stageId == "p" || Repo.stageId == "j") && Study.channel >= 2) {
                 Study.channel = if (Study.channel == 2) 1 else 0
             }
+            // 这条词没有例句，就出不了「用」题，退回最容易的「认」
+            if (Study.channel == 3 && Repo.exOf(i).isEmpty()) Study.channel = 0
+            // 太长的词默写太虐，改成看义选词（日语/中文尤其）
+            if (Study.channel == 2 && wordOf(i).length > 14) Study.channel = 0
             Study.startAt = now
 
             val top = LinearLayout(a)
@@ -249,9 +253,16 @@ object ScreenStudy {
             val opts = pickOptions(i, answer) { idx -> if (reverse) Repo.word[idx] else Repo.glossFast(idx).trim() }
 
             opts.forEachIndexed { k, o ->
-                val t = ui.tv(o, 14.5f, pal.text)
+                // 释义长了就自动缩字号，别把最后半句吃掉
+                val fs = when {
+                    o.length <= 12 -> 15.5f
+                    o.length <= 24 -> 14.5f
+                    o.length <= 38 -> 13.5f
+                    else -> 12.5f
+                }
+                val t = ui.tv(o, fs, pal.text)
                 t.gravity = Gravity.CENTER_VERTICAL
-                t.maxLines = 2
+                t.maxLines = 3
                 t.ellipsize = TextUtils.TruncateAt.END
                 t.setLineSpacing(ui.dp(2f).toFloat(), 1f)
                 t.setPadding(ui.dp(15f), ui.dp(14f), ui.dp(15f), ui.dp(14f))
@@ -260,6 +271,7 @@ object ScreenStudy {
                 t.isClickable = true
                 t.setOnClickListener {
                     if (Study.answered) return@setOnClickListener
+                    try { t.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY) } catch (_: Throwable) {}
                     Study.answered = true
                     t.animate().scaleX(0.985f).scaleY(0.985f).setDuration(70)
                         .withEndAction { t.animate().scaleX(1f).scaleY(1f).setDuration(90).start() }
@@ -326,14 +338,14 @@ object ScreenStudy {
 
             /* 一轮比一轮松：同词性同长度 → 同词性 → 同长度 → 随便 */
             val tiers = arrayOf(
-                Triple(1, Math.max(3, ansLen / 4), 26),
-                Triple(2, Math.max(6, ansLen / 2), 30),
-                Triple(0, Math.max(6, ansLen / 2), 30),
-                Triple(0, 9999, 40)
+                Triple(1, Math.max(3, ansLen / 4), 26),   // 同词性 + 长度接近
+                Triple(2, Math.max(6, ansLen / 2), 30),   // 只要长度接近
+                Triple(3, 9999, 30),                      // 同阶段随便
+                Triple(0, 9999, 40)                       // 全库兜底
             )
             for ((posStrict, slack, cap) in tiers) {
                 var guard = 0
-                while (out.size < 4 && guard < 900) {
+                while (out.size < 4 && guard < 600) {
                     guard++
                     var idx = (Math.random() * Repo.n).toInt()
                     // 七成从当前阶段里挑，剩下的才撒到全库，避免选项跨度太大
@@ -342,7 +354,7 @@ object ScreenStudy {
                         if (pool.isNotEmpty()) idx = pool[(Math.random() * pool.size).toInt()]
                     }
                     if (posStrict == 1 && myPos.isNotEmpty() && posKey(idx) != myPos) continue
-                    if (posStrict == 2 && myPos.isNotEmpty() && posKey(idx) != myPos) continue
+                    // posStrict 2：不挑词性；3：只保证同阶段（下面已经按阶段抽）
                     take(idx, slack, cap)
                 }
                 if (out.size >= 4) break
